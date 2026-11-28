@@ -161,6 +161,15 @@ wsl_mirrored_howto() {
   say "  then run 'wsl --shutdown' in Windows, open WSL again and run this script again."
 }
 
+# dds_ports: "FIRST LAST", the UDP ports of PAIR_DOMAIN's DDS traffic (250 from
+# 7400 + 250 x domain), capped at 65535 for the highest domains.
+dds_ports() {
+  local first=$((7400 + 250 * PAIR_DOMAIN)) last
+  last=$((first + 249))
+  ((last <= 65535)) || last=65535
+  say "$first $last"
+}
+
 # DDS over WSL 2 NAT networking never reaches the iPhone: stop with the fixes.
 check_wsl_transport() {
   [[ "${PAIR_WSL:-}" == nat && "$PAIR_RMW" != zenoh ]] || return 0
@@ -206,8 +215,11 @@ win_ps() {
 }
 
 # wsl_windows_addresses: "kind alias ip" lines for Windows' own adapters that
-# are up: kind is lan (has a default gateway, lowest metric first) or ts
-# (Tailscale). Spaces in the alias become underscores.
+# are up: kind is lan or ts (Tailscale). LAN adapters with a default gateway
+# come first, lowest metric first, then those without one (a static address
+# on a LAN with no router). Hyper-V's virtual adapters (vEthernet, the one WSL
+# itself sits behind among them) never reach the iPhone and are left out.
+# Spaces in the alias become underscores.
 wsl_windows_addresses() {
   local kind alias ip
   # shellcheck disable=SC2016 # the $ belong to PowerShell
@@ -218,7 +230,7 @@ wsl_windows_addresses() {
 Get-NetIPConfiguration | Where-Object { $_.NetAdapter.Status -eq "Up" -and $_.IPv4Address } |
   Sort-Object { if ($_.IPv4DefaultGateway) { [int]($_.IPv4DefaultGateway | Select-Object -First 1).RouteMetric + [int]$_.NetIPv4Interface.InterfaceMetric } else { [int]::MaxValue } } |
   ForEach-Object {
-    $kind = if ($_.InterfaceAlias -like "Tailscale*") { "ts" } elseif ($_.IPv4DefaultGateway) { "lan" } else { "" }
+    $kind = if ($_.InterfaceAlias -like "Tailscale*") { "ts" } elseif ($_.InterfaceAlias -notlike "vEthernet*") { "lan" } else { "" }
     if ($kind) { foreach ($a in $_.IPv4Address) { "{0}`t{1}`t{2}" -f $kind, $_.InterfaceAlias, $a.IPAddress } }
   }' 30 || true)
 }
@@ -287,14 +299,21 @@ foreach (\$n in @($(printf '"%s",' "$@" | sed 's/,$//'))) {
     header="WSL 2 runs with NAT networking, so the iPhone reaches Windows, not WSL."$'\n'
     header+="Windows must forward TCP port(s) ${missing[*]:-} to WSL ($vmip) and allow them in its firewall."
   else
+    # DONE marks a probe that ran to the end; without it nothing is known, so
+    # every port counts as missing (as on NAT, where an empty state does too).
     state="$(win_ps "
 \$s = Get-NetFirewallHyperVVMSetting -PolicyStore ActiveStore -Name '$PAIR_WSL_VM_CREATOR' -ErrorAction SilentlyContinue
 if (\$s -and \"\$(\$s.DefaultInboundAction)\" -eq 'Allow') { 'ALLOW' }
 foreach (\$n in @($(printf '"%s",' "$@" | sed 's/,$//'))) {
   \$r = \$n.Replace(':', '-')
   if (-not (Get-NetFirewallHyperVRule -Name \"Conduit-WSL-\$r\" -ErrorAction SilentlyContinue)) { \"FW \$n\" }
-}" || true)"
-    ! grep -qx ALLOW <<< "$state" || return 0
+}
+'DONE'" || true)"
+    if grep -qx DONE <<< "$state"; then
+      ! grep -qx ALLOW <<< "$state" || return 0
+    else
+      state="$(printf 'FW %s\n' "$@")"
+    fi
     for spec in "$@"; do
       grep -qxF "FW $spec" <<< "$state" || continue
       proto="${spec%%:*}"
@@ -1436,7 +1455,8 @@ wsl_causes() {
 
 # causes STAGE (no_checkin|no_node|no_data): what to check, firewall first.
 causes() {
-  local stage="$1" dds_port=$((7400 + 250 * PAIR_DOMAIN))
+  local stage="$1" dds_port dds_last
+  read -r dds_port dds_last <<< "$(dds_ports)"
   if [[ "${PAIR_CONTAINER_PATH:-0}" == 1 ]]; then
     container_causes "$stage"
     return 0
@@ -1455,7 +1475,7 @@ causes() {
     if [[ "$PAIR_RMW" == zenoh ]]; then
       say "    sudo ufw allow 7447/tcp"
     else
-      say "    sudo ufw allow $dds_port:$((dds_port + 249))/udp"
+      say "    sudo ufw allow $dds_port:$dds_last/udp"
     fi
   fi
   wsl_causes
@@ -1467,7 +1487,7 @@ causes() {
     if [[ "$PAIR_RMW" == zenoh ]]; then
       say "    sudo firewall-cmd --add-port=7447/tcp"
     else
-      say "    sudo firewall-cmd --add-port=$dds_port-$((dds_port + 249))/udp"
+      say "    sudo firewall-cmd --add-port=$dds_port-$dds_last/udp"
     fi
   fi
   case "$stage" in
@@ -2255,7 +2275,7 @@ apply_host_peers() {
 
 main() {
   local link_style=https no_qr=0 checkin_port="$PAIR_DEFAULT_CHECKIN_PORT" demo=0 container=0 distro=""
-  local transport=dds port="" token link
+  local transport=dds port="" token link first last
   PAIR_FORCE_VIA=""
   while (($#)); do
     case "$1" in
@@ -2342,7 +2362,8 @@ main() {
   if [[ "$transport" == zenoh ]]; then
     wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "TCP:$port"
   else
-    wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "UDP:$((7400 + 250 * PAIR_DOMAIN))-$((7400 + 250 * PAIR_DOMAIN + 249))"
+    read -r first last <<< "$(dds_ports)"
+    wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "UDP:$first-$last"
   fi
   link="$(build_link "$link_style" "$transport" "$PAIR_DISTRO" "$PAIR_DOMAIN" "$PAIR_HOST" "$port" \
     "$PAIR_HOST:$PAIR_CHECKIN_PORT" "$token" "$(hostname)")"
