@@ -12,7 +12,8 @@ changed for the Conduit Robots demo:
   /joint_states belong to the demo arm.
 - initial_pose places the robot at tb3_sandbox's spawn point: the loopback simulator
   publishes no odometry, scan or transforms until it has an initial pose.
-- map_camera (/camera/image_raw), battery (/battery_state) and teleop_twist_joy
+- map_camera (/camera/image_raw, and JPEG on /camera/image_raw/compressed through
+  image_transport republish), battery (/battery_state) and teleop_twist_joy
   (/joy -> /cmd_vel, with Conduit's Joy layout) are added. The model's camera_link
   is the map camera's frame.
 
@@ -140,6 +141,17 @@ def generate_launch_description():
         parameters=[{'rate_hz': 10.0, 'width': 320, 'height': 240, 'use_sim_time': False}],
     )
 
+    map_camera_compressed = Node(
+        package='image_transport',
+        executable='republish',
+        name='camera_compressed',
+        output='screen',
+        parameters=[{'in_transport': 'raw', 'out_transport': 'compressed',
+                     'use_sim_time': False}],
+        remappings=[('in', '/camera/image_raw'),
+                    ('out/compressed', '/camera/image_raw/compressed')],
+    )
+
     battery = Node(
         package='conduit_demo',
         executable='battery',
@@ -167,6 +179,7 @@ def generate_launch_description():
         nav2,
         initial_pose,
         map_camera,
+        map_camera_compressed,
         battery,
         teleop,
     ])

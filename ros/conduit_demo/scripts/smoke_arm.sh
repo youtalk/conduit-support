@@ -7,8 +7,9 @@
 # Starts <image> in mode `arm` with its Zenoh router published on <host-port>, then
 # checks the arm from a second container of the same image, a Zenoh client of that
 # router on the host network:
-#   - the topics /joint_states, /wrist_camera/image_raw, /wrist_camera/camera_info,
-#     /head_camera/image_raw, /head_camera/camera_info, /robot_description,
+#   - the topics /joint_states, /wrist_camera/image_raw (and /compressed),
+#     /wrist_camera/camera_info, /head_camera/image_raw (and /compressed),
+#     /head_camera/camera_info, /robot_description,
 #     /robot_description_semantic, /servo_node/status, /clock and /diagnostics, and the
 #     actions /move_action and /panda_hand_controller/gripper_cmd,
 #     with their types;
@@ -16,7 +17,8 @@
 #   - /diagnostics carries the controller manager's status;
 #   - /joint_states carries panda_finger_joint1;
 #   - /wrist_camera/image_raw and /head_camera/image_raw are 320 x 240 at 8 Hz or more,
-#     and their camera_info topics publish;
+#     and their camera_info topics publish; their /compressed topics carry JPEG at 8 Hz
+#     or more;
 #   - /robot_description_semantic (transient local) has the panda_arm states
 #     `extended` and `ready`;
 #   - the launch switched Servo to TWIST commands;
@@ -202,6 +204,32 @@ def camera(node, topic, info_topic, width, height, min_hz, window_s=5.0):
     return None
 
 
+def jpeg(node, topic, min_hz, window_s=5.0):
+    """A CompressedImage topic carries JPEG images at min_hz or more."""
+    from sensor_msgs.msg import CompressedImage
+    arrivals = []
+    formats = set()
+    starts = set()
+    def on_image(msg):
+        arrivals.append(time.monotonic())
+        formats.add(msg.format)
+        starts.add(bytes(msg.data[:2]))
+    node.create_subscription(CompressedImage, topic, on_image, qos_profile_sensor_data)
+    if not spin_until(node, lambda: arrivals, 30.0):
+        return f'no message on {topic} within 30 s'
+    arrivals.clear()
+    spin_until(node, lambda: False, window_s)
+    if len(arrivals) < 2:
+        return f'{topic}: {len(arrivals)} messages in {window_s:.0f} s'
+    hz = (len(arrivals) - 1) / (arrivals[-1] - arrivals[0])
+    print(f'{topic}: {hz:.1f} Hz over {window_s:.0f} s, formats {sorted(formats)}')
+    if starts != {b'\xff\xd8'}:
+        return f'{topic} carries data that is not JPEG (starts {sorted(starts)})'
+    if hz < min_hz:
+        return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
+    return None
+
+
 def semantic(node):
     """The SRDF from /robot_description_semantic: {state name: {joint: value}} for the arm."""
     from std_msgs.msg import String
@@ -378,6 +406,8 @@ def main():
             error = diagnostics(node, args[0])
         elif name == 'camera':
             error = camera(node, args[0], args[1], int(args[2]), int(args[3]), float(args[4]))
+        elif name == 'jpeg':
+            error = jpeg(node, args[0], float(args[1]))
         elif name == 'poses':
             error = poses(node, args)
         elif name == 'gripper':
@@ -416,8 +446,10 @@ docker run -d --name "$CLIENT" --network host --entrypoint sleep \
 EXPECTED_TOPICS=(
   "/joint_states [sensor_msgs/msg/JointState]"
   "/wrist_camera/image_raw [sensor_msgs/msg/Image]"
+  "/wrist_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   "/wrist_camera/camera_info [sensor_msgs/msg/CameraInfo]"
   "/head_camera/image_raw [sensor_msgs/msg/Image]"
+  "/head_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   "/head_camera/camera_info [sensor_msgs/msg/CameraInfo]"
   "/robot_description [std_msgs/msg/String]"
   "/robot_description_semantic [std_msgs/msg/String]"
@@ -458,6 +490,8 @@ check 90 camera /wrist_camera/image_raw /wrist_camera/camera_info 320 240 8 \
   || fail "wrist camera"
 check 90 camera /head_camera/image_raw /head_camera/camera_info 320 240 8 \
   || fail "head camera"
+check 60 jpeg /wrist_camera/image_raw/compressed 8 || fail "wrist camera JPEG"
+check 60 jpeg /head_camera/image_raw/compressed 8 || fail "head camera JPEG"
 
 # 4. Servo takes twists: the launch switched its command type to TWIST.
 servo_deadline=$((SECONDS + 60))
