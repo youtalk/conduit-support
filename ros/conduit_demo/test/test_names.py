@@ -47,13 +47,15 @@ def test_the_names_the_demo_uses_conflict():
     # The spec's names table and what the demo publishes besides (/initialpose, the
     # broadcaster's and Servo's raw outputs, the parallel gripper action, Nav2's cmd_vel).
     topics = [
-        '/map', '/odom', '/scan', '/battery_state', '/camera/image_raw', '/joy', '/cmd_vel',
+        '/map', '/odom', '/scan', '/battery_state', '/camera/image_raw',
+        '/camera/image_raw/compressed', '/joy', '/cmd_vel',
         '/initialpose', '/turtlebot3/robot_description', '/turtlebot3/joint_states',
         '/robot_description', '/robot_description_semantic', '/joint_states',
         '/joint_state_broadcaster/joint_states', '/servo_node/joint_trajectory',
         '/panda_arm_controller/joint_trajectory', '/wrist_camera/image_raw',
-        '/wrist_camera/camera_info', '/head_camera/image_raw', '/head_camera/camera_info',
-        '/clock',
+        '/wrist_camera/image_raw/compressed', '/wrist_camera/camera_info',
+        '/head_camera/image_raw', '/head_camera/image_raw/compressed',
+        '/head_camera/camera_info', '/clock',
     ]
     services = ['/controller_manager/list_controllers', '/servo_node/switch_command_type']
     actions = [

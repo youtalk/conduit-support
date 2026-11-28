@@ -32,6 +32,12 @@ Launch arguments: `gpu:=true` raises both cameras to 640 x 480 at 15 Hz with ful
 (needs a GPU in the container); the default light setting is 320 x 240 at 10 Hz, rendered in
 software.
 
+Every camera has a JPEG copy beside its raw image: `image_transport republish`
+(`compressed_image_transport`) publishes `/camera/image_raw/compressed`,
+`/wrist_camera/image_raw/compressed` and `/head_camera/image_raw/compressed`
+(`sensor_msgs/msg/CompressedImage`), so Conduit's camera fields list both. Conduit's profile
+auto-fill still takes the raw topic, the usual name.
+
 `docker stop -t 30 conduit-demo` stops it (the image's stop signal is SIGINT; the full demo
 takes up to about 20 s to shut down). Gazebo's own transport stays in the container:
 `GZ_PARTITION=conduit_demo` and `GZ_IP=127.0.0.1` are set in the image.

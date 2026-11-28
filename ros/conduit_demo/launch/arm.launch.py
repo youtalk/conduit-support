@@ -12,6 +12,8 @@ mock-hardware Servo harness), so a Conduit arm profile fills itself in:
   hand controller's ParallelGripperCommand server;
 - ros_gz_bridge (config/gz_bridge.yaml): /clock, /wrist_camera/image_raw,
   /wrist_camera/camera_info, /head_camera/image_raw and /head_camera/camera_info;
+- image_transport republish for each camera: JPEG on /wrist_camera/image_raw/compressed
+  and /head_camera/image_raw/compressed (sensor_msgs/CompressedImage);
 - robot_state_publisher (/robot_description, /tf, /tf_static with world -> panda_link0);
 - MoveIt Servo (servo_node) with moveit_servo's panda_simulated_config.yaml and
   conduit_teleop's config/servo_overlay.yaml last, switched to TWIST commands by
@@ -147,6 +149,18 @@ def launch_setup(context):
         parameters=[{'config_file': bridge_config}, gazebo_clock],
     )
 
+    def compressed(camera):
+        # JPEG beside the raw image, with the raw image's stamps (Gazebo's clock).
+        return Node(
+            package='image_transport',
+            executable='republish',
+            name=f'{camera}_compressed',
+            output='screen',
+            parameters=[{'in_transport': 'raw', 'out_transport': 'compressed'}, gazebo_clock],
+            remappings=[('in', f'/{camera}/image_raw'),
+                        ('out/compressed', f'/{camera}/image_raw/compressed')],
+        )
+
     def spawner(controller, *extra):
         return Node(
             package='controller_manager',
@@ -219,6 +233,8 @@ def launch_setup(context):
         robot_state_publisher,
         arm_clock,
         bridge,
+        compressed('wrist_camera'),
+        compressed('head_camera'),
         spawn,
         move_group,
         gripper_command,

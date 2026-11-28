@@ -47,6 +47,7 @@ DEMO_TOPICS = frozenset({
     '/bt_navigator_navigate_through_poses_rclcpp_node/transition_event',
     '/bt_navigator_navigate_to_pose_rclcpp_node/transition_event',
     '/camera/image_raw',
+    '/camera/image_raw/compressed',
     '/clock',
     '/cmd_vel',
     '/cmd_vel_nav',
@@ -98,6 +99,7 @@ DEMO_TOPICS = frozenset({
     '/goal_pose',
     '/head_camera/camera_info',
     '/head_camera/image_raw',
+    '/head_camera/image_raw/compressed',
     '/initialpose',
     '/joint_state_broadcaster/dynamic_joint_states',
     '/joint_state_broadcaster/joint_states',
@@ -166,6 +168,7 @@ DEMO_TOPICS = frozenset({
     '/waypoint_follower/transition_event',
     '/wrist_camera/camera_info',
     '/wrist_camera/image_raw',
+    '/wrist_camera/image_raw/compressed',
 })
 
 DEMO_ACTIONS = frozenset({

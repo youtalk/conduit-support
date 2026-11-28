@@ -7,12 +7,12 @@
 # Starts <image> in mode `mobile` with its Zenoh router published on <host-port>, then
 # checks the robot from a second container of the same image, a Zenoh client of that
 # router on the host network:
-#   - the names table: /map, /odom, /scan, /camera/image_raw (the only image topic),
-#     /battery_state, /joy, /turtlebot3/{robot_description,joint_states} and the
+#   - the names table: /map, /odom, /scan, /camera/image_raw and
+#     /camera/image_raw/compressed (the only image topics), /battery_state, /joy, /turtlebot3/{robot_description,joint_states} and the
 #     /navigate_to_pose action, with their types;
 #   - no /clock, /robot_description or /joint_states;
 #   - /diagnostics carries a status of one of Nav2's lifecycle managers;
-#   - /camera/image_raw at 8 Hz or more;
+#   - /camera/image_raw at 8 Hz or more, and JPEG on /camera/image_raw/compressed too;
 #   - a NavigateToPose goal to a free point of the map succeeds within 60 s;
 #   - a /joy message with the deadman held and the stick forward moves /odom;
 #   - no ROS 2 daemon was started.
@@ -25,7 +25,8 @@
 # own, published there, or the one it joined. That container is left running. With the
 # arm on the same graph (any mode but mobile), /clock, /robot_description and
 # /joint_states must come from the arm alone (ros_gz_bridge, robot_state_publisher and
-# arm_clock), and /head_camera/image_raw and /wrist_camera/image_raw are image topics too.
+# arm_clock), and /head_camera/image_raw and /wrist_camera/image_raw, each with its
+# /compressed, are image topics too.
 set -u
 
 if [ $# -ne 3 ]; then
@@ -121,6 +122,32 @@ def rate(node, topic, min_hz, window_s=5.0):
         return f'{topic}: {len(arrivals)} messages in {window_s:.0f} s'
     hz = (len(arrivals) - 1) / (arrivals[-1] - arrivals[0])
     print(f'{topic}: {hz:.1f} Hz over {window_s:.0f} s')
+    if hz < min_hz:
+        return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
+    return None
+
+
+def jpeg(node, topic, min_hz, window_s=5.0):
+    """A CompressedImage topic carries JPEG images at min_hz or more."""
+    from sensor_msgs.msg import CompressedImage
+    arrivals = []
+    formats = set()
+    starts = set()
+    def on_image(msg):
+        arrivals.append(time.monotonic())
+        formats.add(msg.format)
+        starts.add(bytes(msg.data[:2]))
+    node.create_subscription(CompressedImage, topic, on_image, qos_profile_sensor_data)
+    if not spin_until(node, lambda: arrivals, 30.0):
+        return f'no message on {topic} within 30 s'
+    arrivals.clear()
+    spin_until(node, lambda: False, window_s)
+    if len(arrivals) < 2:
+        return f'{topic}: {len(arrivals)} messages in {window_s:.0f} s'
+    hz = (len(arrivals) - 1) / (arrivals[-1] - arrivals[0])
+    print(f'{topic}: {hz:.1f} Hz over {window_s:.0f} s, formats {sorted(formats)}')
+    if starts != {b'\xff\xd8'}:
+        return f'{topic} carries data that is not JPEG (starts {sorted(starts)})'
     if hz < min_hz:
         return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
     return None
@@ -242,6 +269,8 @@ def main():
             error = action(node, args[0], args[1])
         elif name == 'rate':
             error = rate(node, args[0], float(args[1]))
+        elif name == 'jpeg':
+            error = jpeg(node, args[0], float(args[1]))
         elif name == 'navigate':
             error = navigate(node, float(args[0]), float(args[1]))
         elif name == 'drive':
@@ -290,6 +319,7 @@ EXPECTED_TOPICS=(
   "/odom [nav_msgs/msg/Odometry]"
   "/scan [sensor_msgs/msg/LaserScan]"
   "/camera/image_raw [sensor_msgs/msg/Image]"
+  "/camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   "/battery_state [sensor_msgs/msg/BatteryState]"
   "/joy [sensor_msgs/msg/Joy]"
   "/turtlebot3/robot_description [std_msgs/msg/String]"
@@ -297,16 +327,18 @@ EXPECTED_TOPICS=(
   "/diagnostics [diagnostic_msgs/msg/DiagnosticArray]"
 )
 ABSENT_TOPICS=(/clock /robot_description /joint_states)
-EXPECTED_IMAGES="/camera/image_raw "
+EXPECTED_IMAGES="/camera/image_raw /camera/image_raw/compressed "
 if [ "$WITH_ARM" = true ]; then
   EXPECTED_TOPICS+=(
     "/clock [rosgraph_msgs/msg/Clock]"
     "/robot_description [std_msgs/msg/String]"
     "/joint_states [sensor_msgs/msg/JointState]"
     "/head_camera/image_raw [sensor_msgs/msg/Image]"
+    "/head_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
     "/wrist_camera/image_raw [sensor_msgs/msg/Image]"
+    "/wrist_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   )
-  EXPECTED_IMAGES="/camera/image_raw /head_camera/image_raw /wrist_camera/image_raw "
+  EXPECTED_IMAGES="/camera/image_raw /camera/image_raw/compressed /head_camera/image_raw /head_camera/image_raw/compressed /wrist_camera/image_raw /wrist_camera/image_raw/compressed "
 fi
 
 topics=""
@@ -348,6 +380,7 @@ check 40 diagnostics lifecycle_manager_ || fail "/diagnostics"
 
 # 2. The map camera's rate.
 check 60 rate /camera/image_raw 8 || fail "/camera/image_raw rate"
+check 60 jpeg /camera/image_raw/compressed 8 || fail "/camera/image_raw/compressed"
 
 # 3. A goal to a free point of tb3_sandbox (0.6 m from the nearest wall).
 check 160 navigate 0.6 -0.6 || fail "NavigateToPose"
