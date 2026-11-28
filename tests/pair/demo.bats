@@ -10,8 +10,8 @@ load helpers
 ROUTE='1.1.1.1 via 192.168.1.1 dev wlp130s0f0 src 192.168.1.85 uid 1000'
 LAN_ADDR='3: wlp130s0f0    inet 192.168.1.85/24 scope global wlp130s0f0'
 GOOD_CHECKIN='CHECKIN phone_ip=192.168.1.50 node=conduit_node namespace=conduit device=iPhone app_version=3.0.0'
-LYRICAL_IMAGE='ghcr.io/youtalk/conduit-demo:lyrical-0.1.0'
-JAZZY_IMAGE='ghcr.io/youtalk/conduit-demo:jazzy-0.1.0'
+LYRICAL_IMAGE='ghcr.io/youtalk/conduit-demo:lyrical-0.2.0'
+JAZZY_IMAGE='ghcr.io/youtalk/conduit-demo:jazzy-0.2.0'
 ROUTER_IMAGE='ghcr.io/youtalk/conduit-router:lyrical-0.1.0'
 ZENOH_CLIENT='ZENOH_CONFIG_OVERRIDE=mode="client";connect/endpoints=["tcp/127.0.0.1:7447"]'
 
