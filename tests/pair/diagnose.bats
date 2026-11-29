@@ -128,6 +128,26 @@ STUB
   [[ "$output" == *"sudo ufw allow 7400:7649/udp"* ]]
 }
 
+@test "Fast DDS also needs its unique-flow ports in ufw and firewalld" {
+  ufw_on
+  firewalld_state running
+  PAIR_RMW=fastdds PAIR_DOMAIN=0
+  run causes no_node
+  has "sudo ufw allow 7400:7649/udp"
+  has "sudo ufw allow 7000:7399/udp"
+  has "sudo firewall-cmd --add-port=7400-7649/udp"
+  has "sudo firewall-cmd --add-port=7000-7399/udp"
+}
+
+@test "CycloneDDS needs no unique-flow ports" {
+  ufw_on
+  firewalld_state running
+  PAIR_RMW=cyclonedds PAIR_DOMAIN=0
+  run causes no_node
+  lacks "7000:7399"
+  lacks "7000-7399"
+}
+
 @test "wait_for_node finds the node" {
   stub_ros2 $'/other\n/conduit/conduit_node' ''
   run wait_for_node conduit_node conduit 10

@@ -170,6 +170,15 @@ dds_ports() {
   say "$first $last"
 }
 
+# fastdds_flow_ports: "FIRST LAST", the UDP ports Fast DDS gives an endpoint that
+# asks for a unique network flow: portBase - 400 up to portBase (7400), for any
+# domain. rmw_fastrtps asks for one for its ros_discovery_info reader (one port
+# per process, from 7000), so a firewall that only allows dds_ports keeps
+# Conduit out of `ros2 node list` although its data arrives.
+fastdds_flow_ports() {
+  say "7000 7399"
+}
+
 # DDS over WSL 2 NAT networking never reaches the iPhone: stop with the fixes.
 check_wsl_transport() {
   [[ "${PAIR_WSL:-}" == nat && "$PAIR_RMW" != zenoh ]] || return 0
@@ -1511,8 +1520,9 @@ wsl_causes() {
 
 # causes STAGE (no_checkin|no_node|no_data): what to check, firewall first.
 causes() {
-  local stage="$1" dds_port dds_last
+  local stage="$1" dds_port dds_last flow_port flow_last
   read -r dds_port dds_last <<< "$(dds_ports)"
+  read -r flow_port flow_last <<< "$(fastdds_flow_ports)"
   if [[ "${PAIR_CONTAINER_PATH:-0}" == 1 ]]; then
     container_causes "$stage"
     return 0
@@ -1532,6 +1542,7 @@ causes() {
       say "    sudo ufw allow 7447/tcp"
     else
       say "    sudo ufw allow $dds_port:$dds_last/udp"
+      [[ "$PAIR_RMW" != fastdds ]] || say "    sudo ufw allow $flow_port:$flow_last/udp"
     fi
   fi
   wsl_causes
@@ -1544,6 +1555,7 @@ causes() {
       say "    sudo firewall-cmd --add-port=7447/tcp"
     else
       say "    sudo firewall-cmd --add-port=$dds_port-$dds_last/udp"
+      [[ "$PAIR_RMW" != fastdds ]] || say "    sudo firewall-cmd --add-port=$flow_port-$flow_last/udp"
     fi
   fi
   case "$stage" in
@@ -2332,7 +2344,7 @@ apply_host_peers() {
 
 main() {
   local link_style=https no_qr=0 checkin_port="$PAIR_DEFAULT_CHECKIN_PORT" demo=0 container=0 distro=""
-  local transport=dds port="" token link first last
+  local transport=dds port="" token link first last specs=()
   PAIR_FORCE_VIA=""
   while (($#)); do
     case "$1" in
@@ -2421,7 +2433,12 @@ main() {
     wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "TCP:$port"
   else
     read -r first last <<< "$(dds_ports)"
-    wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "UDP:$first-$last"
+    specs=("TCP:$PAIR_CHECKIN_PORT" "UDP:$first-$last")
+    if [[ "$PAIR_RMW" == fastdds ]]; then
+      read -r first last <<< "$(fastdds_flow_ports)"
+      specs+=("UDP:$first-$last")
+    fi
+    wsl_open_ports "${specs[@]}"
   fi
   link="$(build_link "$link_style" "$transport" "$PAIR_DISTRO" "$PAIR_DOMAIN" "$PAIR_HOST" "$port" \
     "$PAIR_HOST:$PAIR_CHECKIN_PORT" "$token" "$(hostname)")"
