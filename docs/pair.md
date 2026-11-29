@@ -39,11 +39,11 @@ A script on your ROS 2 PC checks the setup, shows a QR code, and waits for Condu
 
 ## Requirements
 
-Either a PC with ROS 2 installed, or a Mac or Linux PC with Docker (see [Without ROS 2 on the PC](#without-ros-2-on-the-pc)).
+Either a PC with ROS 2 installed, or a Mac or Linux PC with Docker (see [Without ROS 2 on the PC](#without-ros-2-on-the-pc)). On Windows, run the script in WSL (see [Windows (WSL)](#windows-wsl)).
 
 With ROS 2 on the PC:
 
-- A native PC (not WSL, not inside a container) running Ubuntu, RHEL or Fedora, with ROS 2 sourced in the shell you run the script from:
+- A PC (native, or [WSL](#windows-wsl) on Windows, but not inside a container) running Ubuntu, RHEL or Fedora, with ROS 2 sourced in the shell you run the script from:
 
     | System | ROS 2 |
     |---|---|
@@ -53,7 +53,7 @@ With ROS 2 on the PC:
     | RHEL 10 | Lyrical |
     | Fedora | Lyrical |
 
-    RHEL rebuilds such as Rocky Linux and AlmaLinux count as RHEL. Install ROS 2 with the [official instructions](https://docs.ros.org/en/lyrical/Get-Started/Installation.html). Windows is not supported yet.
+    RHEL rebuilds such as Rocky Linux and AlmaLinux count as RHEL. Install ROS 2 with the [official instructions](https://docs.ros.org/en/lyrical/Get-Started/Installation.html).
 
 - `RMW_IMPLEMENTATION` set to `rmw_zenoh_cpp` or `rmw_cyclonedds_cpp`. Fast DDS (the default when it is unset) works, but may drop or delay high-rate topics such as the camera and LiDAR.
 - The iPhone and the PC on the same Wi-Fi, or on the same Tailscale tailnet.
@@ -74,7 +74,7 @@ The script is a single file. To read it before running it:
 curl -fsSL https://conduit.direct/pair.sh | less
 ```
 
-It installs nothing and never uses `sudo`. It asks before it changes anything outside its own run (for example before adding the iPhone to `~/.bashrc`, or before starting the router container), and the only things it leaves running are the ones it asked about: a Zenoh router it started for you, or the router container.
+It installs nothing and never uses `sudo`. It asks before it changes anything outside its own run (for example before adding the iPhone to `~/.bashrc`, or before starting the router container), and the only things it leaves running are the ones it asked about: a Zenoh router it started for you, or the router container. On WSL 2 it may also ask to change Windows' network settings, which Windows asks you to approve as administrator (see [Windows (WSL)](#windows-wsl)).
 
 ## What it asks
 
@@ -120,6 +120,36 @@ The router keeps running after the script ends, and starts again with Docker, so
 To pair over the internet or across subnets, put the iPhone and the PC on one tailnet and run the script with `--tailscale`. Tailscale works with Zenoh only, so set `RMW_IMPLEMENTATION=rmw_zenoh_cpp` first.
 
 <div class="conduit-video conduit-video--short"><iframe src="https://www.youtube.com/embed/cSFEgzGbak8" title="Pair your iPhone over Tailscale" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+
+## Windows (WSL) {: #windows-wsl }
+
+On Windows, run the script in a WSL terminal, with ROS 2 installed in WSL as on Ubuntu (or with Docker, as in [Without ROS 2 on the PC](#without-ros-2-on-the-pc)). The iPhone reaches Windows, not WSL, so what works depends on WSL's networking mode:
+
+| WSL | Zenoh | DDS | What the script sets up on Windows |
+|---|---|---|---|
+| WSL 2, NAT networking (the default) | Yes | No | Forwards Conduit's TCP ports from Windows to WSL, and allows them in Windows' firewall |
+| WSL 2, mirrored networking | Yes | Yes | Allows Conduit's ports in the Hyper-V firewall |
+
+DDS discovery cannot cross NAT networking. To use DDS, switch WSL to mirrored networking (Windows 11 22H2 or later): in `%UserProfile%\.wslconfig` on Windows, set
+
+```ini
+[wsl2]
+networkingMode=mirrored
+```
+
+then run `wsl --shutdown` in Windows and open WSL again.
+
+The script shows the PowerShell commands it needs and offers to run them; Windows asks you to approve them as administrator. You can also run them yourself in an administrator PowerShell. They open the ports on Private and Domain networks only: if Windows treats your Wi-Fi as Public, set it to Private (Settings > Network & internet > Wi-Fi), or the iPhone cannot connect. A Tailscale network that Windows treats as Public needs the same.
+
+The settings stay on Windows after the script ends, and the script prints the commands that remove them. With NAT networking, WSL's address changes when WSL restarts: run the script again to forward the ports to the new address.
+
+After a switch from NAT to mirrored networking, the script finds the port forwarding that NAT left on Windows and offers to remove it: with mirrored networking it would hold Conduit's ports.
+
+With mirrored networking, a `ros2` command that finds no ros2 daemon running (for example `ros2 topic list`) can wait about 2 minutes before it answers. Add `--no-daemon` to skip the daemon:
+
+```bash
+ros2 topic list --no-daemon
+```
 
 ## Troubleshooting
 

@@ -161,6 +161,15 @@ wsl_mirrored_howto() {
   say "  then run 'wsl --shutdown' in Windows, open WSL again and run this script again."
 }
 
+# dds_ports: "FIRST LAST", the UDP ports of PAIR_DOMAIN's DDS traffic (250 from
+# 7400 + 250 x domain), capped at 65535 for the highest domains.
+dds_ports() {
+  local first=$((7400 + 250 * PAIR_DOMAIN)) last
+  last=$((first + 249))
+  ((last <= 65535)) || last=65535
+  say "$first $last"
+}
+
 # DDS over WSL 2 NAT networking never reaches the iPhone: stop with the fixes.
 check_wsl_transport() {
   [[ "${PAIR_WSL:-}" == nat && "$PAIR_RMW" != zenoh ]] || return 0
@@ -206,8 +215,11 @@ win_ps() {
 }
 
 # wsl_windows_addresses: "kind alias ip" lines for Windows' own adapters that
-# are up: kind is lan (has a default gateway, lowest metric first) or ts
-# (Tailscale). Spaces in the alias become underscores.
+# are up: kind is lan or ts (Tailscale). LAN adapters with a default gateway
+# come first, lowest metric first, then those without one (a static address
+# on a LAN with no router). Hyper-V's virtual adapters (vEthernet, the one WSL
+# itself sits behind among them) never reach the iPhone and are left out.
+# Spaces in the alias become underscores.
 wsl_windows_addresses() {
   local kind alias ip
   # shellcheck disable=SC2016 # the $ belong to PowerShell
@@ -218,7 +230,7 @@ wsl_windows_addresses() {
 Get-NetIPConfiguration | Where-Object { $_.NetAdapter.Status -eq "Up" -and $_.IPv4Address } |
   Sort-Object { if ($_.IPv4DefaultGateway) { [int]($_.IPv4DefaultGateway | Select-Object -First 1).RouteMetric + [int]$_.NetIPv4Interface.InterfaceMetric } else { [int]::MaxValue } } |
   ForEach-Object {
-    $kind = if ($_.InterfaceAlias -like "Tailscale*") { "ts" } elseif ($_.IPv4DefaultGateway) { "lan" } else { "" }
+    $kind = if ($_.InterfaceAlias -like "Tailscale*") { "ts" } elseif ($_.InterfaceAlias -notlike "vEthernet*") { "lan" } else { "" }
     if ($kind) { foreach ($a in $_.IPv4Address) { "{0}`t{1}`t{2}" -f $kind, $_.InterfaceAlias, $a.IPAddress } }
   }' 30 || true)
 }
@@ -235,6 +247,58 @@ wsl_ip() {
   local src="" dev=""
   read -r src dev < <(ip route get 1.1.1.1 2> /dev/null | parse_route_get || true) || true
   printf '%s\n' "$src"
+}
+
+# wsl_run_admin SCRIPT: run SCRIPT in a hidden administrator PowerShell on
+# Windows, after Windows' prompt; returns when it ends or is declined.
+wsl_run_admin() {
+  say "Approve the prompt on Windows..."
+  win_ps "Start-Process powershell.exe -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile','-EncodedCommand','$(ps_encode "\$ErrorActionPreference='Continue'"$'\n'"$1")'" 300 > /dev/null || true
+}
+
+# wsl_portproxies PORT...: mirrored WSL only. The PORTs that a portproxy on
+# Windows listens on (0.0.0.0:PORT), one per line: a NAT run left it behind,
+# and it forwards to WSL's old NAT address. Nothing when Windows cannot be asked.
+wsl_portproxies() {
+  local state port
+  [[ "${PAIR_WSL:-}" == mirrored ]] || return 0
+  win_powershell > /dev/null || return 0
+  # shellcheck disable=SC2016 # the $ belongs to PowerShell
+  state="$(win_ps 'netsh interface portproxy show v4tov4 | ForEach-Object { "PP $_" }' || true)"
+  for port in "$@"; do
+    if awk -v p="$port" '$1 == "PP" && ($2 == "0.0.0.0" || $2 == "*") && $3 == p { f = 1 } END { exit !f }' <<< "$state"; then
+      say "$port"
+    fi
+  done
+}
+
+# wsl_clear_portproxies PORT...: with mirrored networking, a portproxy left on
+# Windows by a NAT run holds its port on 127.0.0.1 too: the check-in listener
+# moves to another port, and the Zenoh router check finds the proxy instead of
+# a router. Offers to delete them; stops while they stay.
+wsl_clear_portproxies() {
+  local port ports=() fix="" line
+  while IFS= read -r port; do
+    [[ -z "$port" ]] || ports+=("$port")
+  done < <(wsl_portproxies "$@")
+  ((${#ports[@]})) || return 0
+  for port in "${ports[@]}"; do
+    fix+="netsh interface portproxy delete v4tov4 listenport=$port listenaddress=0.0.0.0"$'\n'
+  done
+  say "Windows still forwards port(s) ${ports[*]} to WSL's old NAT address, left by an earlier run with NAT networking."
+  say "With mirrored networking they keep Conduit from these ports. In an administrator PowerShell on Windows, remove them:"
+  while IFS= read -r line; do
+    [[ -z "$line" ]] || say "  $line"
+  done <<< "$fix"
+  if ask_yes_no "Run it now? (Windows asks for administrator permission)" y; then
+    wsl_run_admin "$fix"
+    if [[ -z "$(wsl_portproxies "${ports[@]}")" ]]; then
+      say "Removed."
+      return 0
+    fi
+    say "They were not removed (was the prompt declined?)."
+  fi
+  die 1 "Remove them and run this script again."
 }
 
 # wsl_open_ports PROTO:PORT[-LAST]...: on WSL 2, let the iPhone reach these
@@ -287,14 +351,21 @@ foreach (\$n in @($(printf '"%s",' "$@" | sed 's/,$//'))) {
     header="WSL 2 runs with NAT networking, so the iPhone reaches Windows, not WSL."$'\n'
     header+="Windows must forward TCP port(s) ${missing[*]:-} to WSL ($vmip) and allow them in its firewall."
   else
+    # DONE marks a probe that ran to the end; without it nothing is known, so
+    # every port counts as missing (as on NAT, where an empty state does too).
     state="$(win_ps "
 \$s = Get-NetFirewallHyperVVMSetting -PolicyStore ActiveStore -Name '$PAIR_WSL_VM_CREATOR' -ErrorAction SilentlyContinue
 if (\$s -and \"\$(\$s.DefaultInboundAction)\" -eq 'Allow') { 'ALLOW' }
 foreach (\$n in @($(printf '"%s",' "$@" | sed 's/,$//'))) {
   \$r = \$n.Replace(':', '-')
   if (-not (Get-NetFirewallHyperVRule -Name \"Conduit-WSL-\$r\" -ErrorAction SilentlyContinue)) { \"FW \$n\" }
-}" || true)"
-    ! grep -qx ALLOW <<< "$state" || return 0
+}
+'DONE'" || true)"
+    if grep -qx DONE <<< "$state"; then
+      ! grep -qx ALLOW <<< "$state" || return 0
+    else
+      state="$(printf 'FW %s\n' "$@")"
+    fi
     for spec in "$@"; do
       grep -qxF "FW $spec" <<< "$state" || continue
       proto="${spec%%:*}"
@@ -324,8 +395,7 @@ foreach (\$n in @($(printf '"%s",' "$@" | sed 's/,$//'))) {
     [[ -z "$line" ]] || say "  $line"
   done <<< "$undo"
   if ask_yes_no "Run it now? (Windows asks for administrator permission)" y; then
-    say "Approve the prompt on Windows..."
-    win_ps "Start-Process powershell.exe -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile','-EncodedCommand','$(ps_encode "\$ErrorActionPreference='Continue'"$'\n'"$fix")'" 300 > /dev/null || true
+    wsl_run_admin "$fix"
     # Check again: the prompt may have been declined.
     PAIR_WSL_RECHECK=1
     wsl_open_ports "$@" > /dev/null 2>&1 || true
@@ -1190,10 +1260,10 @@ HOST_PEERS_REQUIRED_FASTDDS=true
 RESTART_NOTE="Restart ROS 2 nodes that were already running, and run 'ros2 daemon stop', so they pick up the iPhone. Run this script again if the iPhone's address changes."
 
 # zenoh_router_listening [PORT]: 0 when 127.0.0.1:PORT accepts a connection.
+# Bounded: under WSL 2 with mirrored networking, a connection to a closed port
+# on 127.0.0.1 hangs for about 2 minutes instead of being refused.
 zenoh_router_listening() {
-  local port="${1:-7447}"
-  # shellcheck disable=SC2261
-  (exec 3<> "/dev/tcp/127.0.0.1/$port") 2> /dev/null
+  bounded 2 tcp_open 127.0.0.1 "${1:-7447}"
 }
 
 # zenoh_router_executable: the rmw_zenohd binary of the sourced ROS 2.
@@ -1386,7 +1456,7 @@ wait_for_node() {
 
 # wait_for_data TIMEOUT: 0 once Conduit's latched /tf_static arrives.
 wait_for_data() {
-  local status=0
+  local status=0 no_daemon=""
   # grep's status decides, whatever ros2 exits with: pipefail is off for the
   # pipeline. (Not PIPESTATUS: bash 3.2 resets it when a DEBUG trap runs.)
   set +o pipefail
@@ -1399,7 +1469,12 @@ wait_for_data() {
     "${PAIR_ROS[@]}" timeout -k 5 "$1" ros2 topic echo --qos-durability transient_local --qos-reliability reliable \
       /tf_static tf2_msgs/msg/TFMessage < /dev/null 2> /dev/null | grep -q -m1 'frame_id: conduit_base_link' || status=$?
   else
-    PYTHONUNBUFFERED=1 timeout --foreground -k 5 "$1" ros2 topic echo --qos-durability transient_local --qos-reliability reliable \
+    # --no-daemon where the CLI has it: with no ros2 daemon running, asking
+    # for one hangs for about 2 minutes under WSL 2 with mirrored networking.
+    if timeout -k 1 5 ros2 topic echo --help 2> /dev/null | grep -q -- '--no-daemon'; then
+      no_daemon=1
+    fi
+    PYTHONUNBUFFERED=1 timeout --foreground -k 5 "$1" ros2 topic echo ${no_daemon:+--no-daemon} --qos-durability transient_local --qos-reliability reliable \
       /tf_static tf2_msgs/msg/TFMessage 2> /dev/null | grep -q -m1 'frame_id: conduit_base_link' || status=$?
   fi
   set -o pipefail
@@ -1436,7 +1511,8 @@ wsl_causes() {
 
 # causes STAGE (no_checkin|no_node|no_data): what to check, firewall first.
 causes() {
-  local stage="$1" dds_port=$((7400 + 250 * PAIR_DOMAIN))
+  local stage="$1" dds_port dds_last
+  read -r dds_port dds_last <<< "$(dds_ports)"
   if [[ "${PAIR_CONTAINER_PATH:-0}" == 1 ]]; then
     container_causes "$stage"
     return 0
@@ -1455,7 +1531,7 @@ causes() {
     if [[ "$PAIR_RMW" == zenoh ]]; then
       say "    sudo ufw allow 7447/tcp"
     else
-      say "    sudo ufw allow $dds_port:$((dds_port + 249))/udp"
+      say "    sudo ufw allow $dds_port:$dds_last/udp"
     fi
   fi
   wsl_causes
@@ -1467,7 +1543,7 @@ causes() {
     if [[ "$PAIR_RMW" == zenoh ]]; then
       say "    sudo firewall-cmd --add-port=7447/tcp"
     else
-      say "    sudo firewall-cmd --add-port=$dds_port-$((dds_port + 249))/udp"
+      say "    sudo firewall-cmd --add-port=$dds_port-$dds_last/udp"
     fi
   fi
   case "$stage" in
@@ -1971,6 +2047,7 @@ container_path() {
   pick_address
   docker_ready
   if ((demo)); then demo_check_old; fi
+  wsl_clear_portproxies "$first_checkin" 7447
   router_start "$PAIR_DISTRO" "$first_checkin"
   if ((demo)); then
     demo_join "container:$PAIR_ROUTER_CONTAINER"
@@ -2255,7 +2332,7 @@ apply_host_peers() {
 
 main() {
   local link_style=https no_qr=0 checkin_port="$PAIR_DEFAULT_CHECKIN_PORT" demo=0 container=0 distro=""
-  local transport=dds port="" token link
+  local transport=dds port="" token link first last
   PAIR_FORCE_VIA=""
   while (($#)); do
     case "$1" in
@@ -2307,6 +2384,7 @@ main() {
   check_environment
   check_terminal
   pick_address
+  wsl_clear_portproxies "$checkin_port" 7447
 
   if [[ "$PAIR_VIA" == tailscale && "$PAIR_RMW" != zenoh ]]; then
     tailscale_needs_zenoh
@@ -2342,7 +2420,8 @@ main() {
   if [[ "$transport" == zenoh ]]; then
     wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "TCP:$port"
   else
-    wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "UDP:$((7400 + 250 * PAIR_DOMAIN))-$((7400 + 250 * PAIR_DOMAIN + 249))"
+    read -r first last <<< "$(dds_ports)"
+    wsl_open_ports "TCP:$PAIR_CHECKIN_PORT" "UDP:$first-$last"
   fi
   link="$(build_link "$link_style" "$transport" "$PAIR_DISTRO" "$PAIR_DOMAIN" "$PAIR_HOST" "$port" \
     "$PAIR_HOST:$PAIR_CHECKIN_PORT" "$token" "$(hostname)")"
