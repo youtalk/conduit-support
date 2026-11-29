@@ -304,3 +304,86 @@ stub_wslinfo() {
   has "Windows was not set up"
   [[ "$PAIR_WSL_FIX" == *"Conduit-WSL-TCP-7449"* ]]
 }
+
+# --- mirrored after NAT ----------------------------------------------------------
+
+@test "mirrored: a portproxy left by NAT is found and removed" {
+  PAIR_WSL=mirrored
+  printf 'PP Address Port Address Port\nPP 0.0.0.0 7449 172.28.1.2 7449\nPP 0.0.0.0 7447 172.28.1.2 7447\nPP 0.0.0.0 8080 172.28.1.2 8080\n' > "$PS_STUB/nat"
+  printf 'PP 0.0.0.0 8080 172.28.1.2 8080\n' > "$PS_STUB/nat_after"
+  echo y > "$PAIR_TTY"
+  run wsl_clear_portproxies 7449 7447
+  [ "$status" -eq 0 ]
+  has "port(s) 7449 7447 to WSL's old NAT address"
+  has "netsh interface portproxy delete v4tov4 listenport=7449 listenaddress=0.0.0.0"
+  has "netsh interface portproxy delete v4tov4 listenport=7447 listenaddress=0.0.0.0"
+  lacks "listenport=8080"
+  has "Removed."
+}
+
+@test "mirrored: a portproxy that stays stops the script" {
+  PAIR_WSL=mirrored
+  printf 'PP 0.0.0.0 7447 172.28.1.2 7447\n' > "$PS_STUB/nat"
+  echo n > "$PAIR_TTY"
+  run wsl_clear_portproxies 7449 7447
+  [ "$status" -eq 1 ]
+  has "listenport=7447"
+  has "Remove them and run this script again."
+}
+
+@test "mirrored: no portproxy, nothing to do" {
+  PAIR_WSL=mirrored
+  run wsl_clear_portproxies 7449 7447
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "NAT keeps its portproxies" {
+  PAIR_WSL=nat
+  printf 'PP 0.0.0.0 7447 172.28.1.2 7447\n' > "$PS_STUB/nat"
+  run wsl_clear_portproxies 7449 7447
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  [ ! -e "$PS_STUB/calls" ]
+}
+
+# --- connections that hang -------------------------------------------------------
+
+@test "the Zenoh router check gives up on a connection that hangs" {
+  # Like the real one, the connect is the background process itself.
+  tcp_open() { exec sleep 30; }
+  local start=$SECONDS
+  run zenoh_router_listening 7447
+  [ "$status" -ne 0 ]
+  ((SECONDS - start < 10))
+}
+
+@test "wait_for_data skips the ros2 daemon where the CLI can" {
+  cat > "$STUBS/ros2" << STUB
+#!/usr/bin/env bash
+echo "\$*" >> "$BATS_TEST_TMPDIR/ros2.log"
+case "\$*" in
+  "topic echo --help") echo "  --no-daemon           Do not spawn nor use an already running daemon" ;;
+  "topic echo"*) echo "    frame_id: conduit_base_link" ;;
+esac
+STUB
+  chmod +x "$STUBS/ros2"
+  run wait_for_data 5
+  [ "$status" -eq 0 ]
+  grep -q -- '^topic echo --no-daemon --qos-durability transient_local' "$BATS_TEST_TMPDIR/ros2.log"
+}
+
+@test "wait_for_data keeps the daemon where the CLI has no --no-daemon" {
+  cat > "$STUBS/ros2" << STUB
+#!/usr/bin/env bash
+echo "\$*" >> "$BATS_TEST_TMPDIR/ros2.log"
+case "\$*" in
+  "topic echo --help") echo "  --qos-durability" ;;
+  "topic echo"*) echo "    frame_id: conduit_base_link" ;;
+esac
+STUB
+  chmod +x "$STUBS/ros2"
+  run wait_for_data 5
+  [ "$status" -eq 0 ]
+  grep -q -- '^topic echo --qos-durability transient_local' "$BATS_TEST_TMPDIR/ros2.log"
+}

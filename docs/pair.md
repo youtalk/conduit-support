@@ -143,6 +143,14 @@ The script shows the PowerShell commands it needs and offers to run them; Window
 
 The settings stay on Windows after the script ends, and the script prints the commands that remove them. With NAT networking, WSL's address changes when WSL restarts: run the script again to forward the ports to the new address.
 
+After a switch from NAT to mirrored networking, the script finds the port forwarding that NAT left on Windows and offers to remove it: with mirrored networking it would hold Conduit's ports.
+
+With mirrored networking, a `ros2` command that finds no ros2 daemon running (for example `ros2 topic list`) can wait about 2 minutes before it answers. Add `--no-daemon` to skip the daemon:
+
+```bash
+ros2 topic list --no-daemon
+```
+
 ## Troubleshooting
 
 If nothing happens after you scan the QR code, the script prints what to check. In short:
