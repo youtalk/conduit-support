@@ -179,6 +179,13 @@ stub_wslinfo() {
   [ "$(dds_ports)" = "65400 65535" ]
 }
 
+@test "Fast DDS unique-flow ports: 7000-7399 for any domain" {
+  PAIR_DOMAIN=0
+  [ "$(fastdds_flow_ports)" = "7000 7399" ]
+  PAIR_DOMAIN=123
+  [ "$(fastdds_flow_ports)" = "7000 7399" ]
+}
+
 # --- Windows setup: NAT ---------------------------------------------------------
 
 @test "NAT: nothing to do when the ports are forwarded to this WSL and allowed" {

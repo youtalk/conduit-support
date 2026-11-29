@@ -139,7 +139,7 @@ networkingMode=mirrored
 
 then run `wsl --shutdown` in Windows and open WSL again.
 
-The script shows the PowerShell commands it needs and offers to run them; Windows asks you to approve them as administrator. You can also run them yourself in an administrator PowerShell. They open the ports on Private and Domain networks only: if Windows treats your Wi-Fi as Public, set it to Private (Settings > Network & internet > Wi-Fi), or the iPhone cannot connect. A Tailscale network that Windows treats as Public needs the same.
+The script shows the PowerShell commands it needs and offers to run them; Windows asks you to approve them as administrator. You can also run them yourself in an administrator PowerShell. They open the ports on Private and Domain networks only: if Windows treats your Wi-Fi as Public, set it to Private (Settings > Network & internet > Wi-Fi), or the iPhone cannot connect. A Tailscale network that Windows treats as Public needs the same. With Fast DDS, the script also allows UDP 7000-7399, where Fast DDS listens for the node list.
 
 The settings stay on Windows after the script ends, and the script prints the commands that remove them. With NAT networking, WSL's address changes when WSL restarts: run the script again to forward the ports to the new address.
 
@@ -157,7 +157,7 @@ If nothing happens after you scan the QR code, the script prints what to check. 
 
 **Conduit never checks in**
 
-- If the firewall (`ufw` on Ubuntu, `firewalld` on RHEL and Fedora) is on, allow the check-in port (7449 by default, TCP) and Conduit's ports: TCP 7447 for Zenoh, or UDP `7400 + 250 x domain` through the next 249 ports for DDS. The script prints the exact commands when the iPhone does not show up.
+- If the firewall (`ufw` on Ubuntu, `firewalld` on RHEL and Fedora) is on, allow the check-in port (7449 by default, TCP) and Conduit's ports: TCP 7447 for Zenoh, or UDP `7400 + 250 x domain` through the next 249 ports for DDS. With Fast DDS, also allow UDP 7000-7399: Fast DDS gives the reader of the node list (`ros_discovery_info`) its own port there, and without it Conduit's data arrives but its node never shows up. The script prints the exact commands when the iPhone does not show up.
 - The iPhone must be on the same Wi-Fi as the PC. Guest and office Wi-Fi often isolate clients from each other; try another network or a hotspot.
 - Allow Local Network access for Conduit: iPhone Settings > Privacy & Security > Local Network.
 - With Tailscale, open the Tailscale app on the iPhone and connect it to the same tailnet as the PC.
