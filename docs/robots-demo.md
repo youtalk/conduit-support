@@ -86,6 +86,10 @@ themselves in. See [Robots](robots.md#create-a-profile).
 
 Both robots report to **Diagnostics**, so the diagnostics view lists both.
 
+Every camera also publishes a JPEG copy next to its raw image: `/camera/image_raw/compressed`
+on the mobile robot, `/wrist_camera/image_raw/compressed` and `/head_camera/image_raw/compressed`
+on the arm. The profiles use the raw images; pick the compressed topic in a camera field to try it.
+
 ## With ROS 2 on the PC
 
 On a Linux PC with ROS 2, the script with `--demo` pairs your phone with that PC as usual and adds

@@ -17,7 +17,7 @@ readonly PAIR_SUPPORTED_DISTROS="humble jazzy kilted lyrical rolling"
 # --demo: the version of the Robots demo images,
 # ghcr.io/youtalk/conduit-demo:<distro>-<version>. CONDUIT_DEMO_IMAGE, when set,
 # names the image for every distribution instead.
-readonly PAIR_DEMO_VERSION=0.1.0
+readonly PAIR_DEMO_VERSION=0.2.0
 # The container path: the version of the router images,
 # ghcr.io/youtalk/conduit-router:<distro>-<version>. CONDUIT_ROUTER_IMAGE, when
 # set, names the image for every distribution instead.
