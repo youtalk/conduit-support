@@ -17,7 +17,7 @@ readonly PAIR_SUPPORTED_DISTROS="humble jazzy kilted lyrical rolling"
 # --demo: the version of the Robots demo images,
 # ghcr.io/youtalk/conduit-demo:<distro>-<version>. CONDUIT_DEMO_IMAGE, when set,
 # names the image for every distribution instead.
-readonly PAIR_DEMO_VERSION=0.2.0
+readonly PAIR_DEMO_VERSION=0.3.0
 # The container path: the version of the router images,
 # ghcr.io/youtalk/conduit-router:<distro>-<version>. CONDUIT_ROUTER_IMAGE, when
 # set, names the image for every distribution instead.
@@ -1601,6 +1601,8 @@ causes() {
 # the demo joins the router's graph (--network container:conduit-router). On a
 # Linux PC with ROS 2 the script pairs natively and the demo joins the PC's own
 # graph (host network), unless that graph already uses one of their names.
+# The mobile robot drives laps by itself (patrol:=true) on the router's graph
+# only: on a PC's own graph nothing sends velocities that nobody asked for.
 
 readonly PAIR_ROUTER_CONTAINER=conduit-router
 readonly PAIR_ROUTER_STOP="docker stop $PAIR_ROUTER_CONTAINER"
@@ -2214,6 +2216,10 @@ demo_join() {
     done
   fi
   args+=("$image" join)
+  # The mobile robot's patrol (docker/demo/README.md): on the router's graph it
+  # keeps the camera picture moving while nobody drives. This PC's own graph may
+  # carry a real robot, so there the demo robot stands until someone drives it.
+  [[ "$network" == host ]] || args+=("patrol:=true")
   say "Starting the demo robots on $PAIR_GRAPH (container $PAIR_DEMO_CONTAINER)..."
   if ! container_run "$PAIR_DEMO_CONTAINER" "${args[@]}"; then
     say "The demo container did not start: $PAIR_RUN_ERROR"
