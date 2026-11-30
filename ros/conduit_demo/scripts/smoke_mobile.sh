@@ -4,16 +4,19 @@
 #   bash smoke_mobile.sh <image> <host-port> <domain>
 #   bash smoke_mobile.sh conduit-demo:lyrical-dev 7470 130
 #
-# Starts <image> in mode `mobile` with its Zenoh router published on <host-port>, then
-# checks the robot from a second container of the same image, a Zenoh client of that
-# router on the host network:
+# Starts <image> in mode `mobile` with patrol:=true and its Zenoh router published on
+# <host-port>, then checks the robot from a second container of the same image, a Zenoh
+# client of that router on the host network:
 #   - the names table: /map, /odom, /scan, /camera/image_raw and
 #     /camera/image_raw/compressed (the only image topics), /battery_state, /joy, /turtlebot3/{robot_description,joint_states} and the
 #     /navigate_to_pose action, with their types;
 #   - no /clock, /robot_description or /joint_states;
 #   - /diagnostics carries a status of one of Nav2's lifecycle managers;
 #   - /camera/image_raw at 8 Hz or more, and JPEG on /camera/image_raw/compressed too;
-#   - a NavigateToPose goal to a free point of the map succeeds within 60 s;
+#   - the patrol: /odom moves by itself, stands while /joy carries released Joy and
+#     while /cmd_vel has a second subscriber, and moves again after each;
+#   - a NavigateToPose goal to a free point of the map succeeds within 60 s (the patrol
+#     gives way to Nav2);
 #   - a /joy message with the deadman held and the stick forward moves /odom;
 #   - no ROS 2 daemon was started.
 # Prints `SMOKE MOBILE PASS` or `SMOKE MOBILE FAIL: <check>`; exit 0 on pass. Both
@@ -26,7 +29,8 @@
 # arm on the same graph (any mode but mobile), /clock, /robot_description and
 # /joint_states must come from the arm alone (ros_gz_bridge, robot_state_publisher and
 # arm_clock), and /head_camera/image_raw and /wrist_camera/image_raw, each with its
-# /compressed, are image topics too.
+# /compressed, are image topics too. The patrol is checked when that container runs it
+# (a node named patrol) and skipped otherwise.
 set -u
 
 if [ $# -ne 3 ]; then
@@ -77,6 +81,7 @@ read -r -d '' CHECKS_PY <<'PY' || true
 """rclpy checks for smoke_mobile.sh (no ros2 CLI, so no daemon)."""
 
 import math
+import os
 import sys
 import time
 
@@ -260,6 +265,96 @@ def drive(node, enable_button, linear_axis, seconds=3.0, min_distance=0.3):
     return None
 
 
+def patrol(node, required, idle_s=5.0):
+    """The patrol drives the robot by itself (0.3 m/s), stands while /joy carries
+    messages and while /cmd_vel has a second subscriber, and drives again after each.
+    `required` false: skipped when no node named patrol runs."""
+    from geometry_msgs.msg import Twist, TwistStamped
+    from nav_msgs.msg import Odometry
+    from sensor_msgs.msg import Joy
+    if not spin_until(node, lambda: 'patrol' in node.get_node_names(), 10.0):
+        if required:
+            return f'no node named patrol (nodes: {sorted(node.get_node_names())})'
+        print('no node named patrol: the patrol checks are skipped')
+        return None
+    poses = []
+    node.create_subscription(
+        Odometry, '/odom', lambda m: poses.append(m.pose.pose.position),
+        qos_profile_sensor_data)
+    joy_pub = node.create_publisher(Joy, '/joy', 10)
+    if not spin_until(node, lambda: poses, 10.0):
+        return 'no /odom message within 10 s'
+
+    def moved(seconds, tick=None):
+        start = poses[-1]
+        end_time = time.monotonic() + seconds
+        while time.monotonic() < end_time:
+            if tick:
+                tick()
+            spin_until(node, lambda: False, 0.05)
+        return math.hypot(poses[-1].x - start.x, poses[-1].y - start.y)
+
+    def drives(limit_s):
+        """The distance of the first 3 s window, within limit_s, in which /odom moved
+        0.3 m (0.9 m at the lap's speed), else of the last window."""
+        deadline = time.monotonic() + limit_s
+        while True:
+            distance = moved(3.0)
+            if distance >= 0.3 or time.monotonic() > deadline:
+                return distance
+
+    distance = drives(30.0)
+    if distance < 0.3:
+        return f'the patrol does not move /odom ({distance:.2f} m in 3 s)'
+    print(f'the patrol moves /odom by itself: {distance:.2f} m in 3 s')
+
+    # Released Joy, as Conduit's drive view sends it while nobody holds the deadman.
+    joy = Joy()
+    joy.axes = [0.0] * 6
+    joy.buttons = [0] * 15
+
+    def send_joy():
+        joy.header.stamp = node.get_clock().now().to_msg()
+        joy_pub.publish(joy)
+
+    moved(2.0, send_joy)
+    distance = moved(3.0, send_joy)
+    if distance > 0.05:
+        return f'the patrol drives while /joy carries messages ({distance:.2f} m in 3 s)'
+    print(f'the patrol stands while /joy carries messages: {distance:.2f} m in 3 s')
+    distance = drives(idle_s + 10.0)
+    if distance < 0.3:
+        return f'the patrol does not start again after /joy went quiet ({distance:.2f} m in 3 s)'
+    print(f'the patrol drives again after /joy went quiet: {distance:.2f} m in 3 s')
+
+    # A second subscriber of /cmd_vel, as a real robot on the same graph would be.
+    # Nav2's cmd_vel is TwistStamped from Kilted on, Twist before.
+    stamped = os.environ.get('ROS_DISTRO') not in ('humble', 'jazzy')
+    commands = []
+
+    def on_command(msg):
+        twist = msg.twist if stamped else msg
+        commands.append((time.monotonic(), twist.linear.x, twist.angular.z))
+
+    other = node.create_subscription(
+        TwistStamped if stamped else Twist, '/cmd_vel', on_command, 10)
+    moved(2.0)
+    settled = time.monotonic()
+    distance = moved(3.0)
+    late = [c for c in commands if c[0] >= settled and (c[1] != 0.0 or c[2] != 0.0)]
+    if distance > 0.05 or late:
+        return (f'the patrol drives while /cmd_vel has a second subscriber '
+                f'({distance:.2f} m in 3 s, {len(late)} velocity commands)')
+    print(f'the patrol stands while /cmd_vel has a second subscriber: {distance:.2f} m in '
+          f'3 s, {len(commands)} commands received, none with a velocity after 2 s')
+    node.destroy_subscription(other)
+    distance = drives(15.0)
+    if distance < 0.3:
+        return f'the patrol does not start again after the subscriber left ({distance:.2f} m in 3 s)'
+    print(f'the patrol drives again after the subscriber left: {distance:.2f} m in 3 s')
+    return None
+
+
 def main():
     rclpy.init()
     node = rclpy.create_node('conduit_demo_smoke')
@@ -275,6 +370,8 @@ def main():
             error = navigate(node, float(args[0]), float(args[1]))
         elif name == 'drive':
             error = drive(node, int(args[0]), int(args[1]))
+        elif name == 'patrol':
+            error = patrol(node, args[0] == 'required')
         elif name == 'diagnostics':
             error = diagnostics(node, args[0])
         elif name == 'publishers':
@@ -302,9 +399,10 @@ if [ -n "$EXISTING" ]; then
     "host port ${PORT}, domain ${DOMAIN}"
 else
   MODE=mobile
-  echo "Starting ${IMAGE} (mode mobile, router on host port ${PORT}, domain ${DOMAIN})"
+  echo "Starting ${IMAGE} (mode mobile with the patrol, router on host port ${PORT}," \
+    "domain ${DOMAIN})"
   docker run -d --name "$ROBOT" -p "${PORT}:7447" -e ROS_DOMAIN_ID="$DOMAIN" \
-    "$IMAGE" mobile >/dev/null || fail "docker run ${IMAGE} mobile"
+    "$IMAGE" mobile patrol:=true >/dev/null || fail "docker run ${IMAGE} mobile patrol:=true"
 fi
 WITH_ARM=false
 [ "$MODE" = mobile ] || WITH_ARM=true
@@ -382,14 +480,21 @@ check 40 diagnostics lifecycle_manager_ || fail "/diagnostics"
 check 60 rate /camera/image_raw 8 || fail "/camera/image_raw rate"
 check 60 jpeg /camera/image_raw/compressed 8 || fail "/camera/image_raw/compressed"
 
-# 3. A goal to a free point of tb3_sandbox (0.6 m from the nearest wall).
+# 3. The patrol: required in the container this script started, checked in a running one
+#    when it has the node.
+PATROL=required
+[ -z "$EXISTING" ] || PATROL=if-running
+check 120 patrol "$PATROL" || fail "the patrol"
+
+# 4. A goal to a free point of tb3_sandbox (0.6 m from the nearest wall). With the
+#    patrol it starts from wherever the lap has taken the robot, and the patrol gives way.
 check 160 navigate 0.6 -0.6 || fail "NavigateToPose"
 
-# 4. Joy drives the robot. Conduit's layout, as in conduit_teleop's
+# 5. Joy drives the robot. Conduit's layout, as in conduit_teleop's
 #    config/teleop_twist_joy.yaml: enable_button 9 (deadman), axis_linear.x 1.
 check 40 drive 9 1 || fail "/joy -> /odom"
 
-# 5. No ROS 2 daemon: the client shares the host network, so a daemon there would
+# 6. No ROS 2 daemon: the client shares the host network, so a daemon there would
 #    serve the host's ros2 CLI. The daemon's command line holds `_ros2_daemon` (Jazzy)
 #    or `--name ros2-daemon` (Lyrical); the brackets keep grep from finding itself.
 DAEMON_PATTERN='ros2[-_][d]aemon'

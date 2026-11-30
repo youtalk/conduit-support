@@ -3,7 +3,8 @@
 #
 #   standalone  a Zenoh router on port 7447 inside the container, then both robots
 #               (demo.launch.py: the TurtleBot3 and the Panda; arguments such as
-#               gpu:=true go to it). For a PC without ROS 2: publish the router's port.
+#               gpu:=true or patrol:=true go to it). For a PC without ROS 2: publish
+#               the router's port.
 #   join        both robots on the ROS 2 graph the environment describes, for a PC with
 #               ROS 2 (run on the host network): RMW_IMPLEMENTATION, ROS_DOMAIN_ID and
 #               ZENOH_CONFIG_OVERRIDE (a client of the PC's router) or CYCLONEDDS_URI.
@@ -13,7 +14,7 @@
 #               starting the demo; otherwise demo.launch.py, as in standalone.
 #   all         the same as standalone
 #   mobile      the router, then the TurtleBot3 on Nav2's loopback simulator with the
-#               map camera (mobile.launch.py)
+#               map camera (mobile.launch.py; arguments such as patrol:=true go to it)
 #   arm         the router, then the Panda in Gazebo with the wrist camera, MoveIt Servo
 #               and move_group (arm.launch.py; arguments such as gpu:=true go to it)
 #

@@ -12,8 +12,10 @@ for the TurtleBot3, the arm's two clocks as arm.launch.py describes), so there i
 global use_sim_time here.
 
 Arguments:
-  gpu   for arm.launch.py: false (default) the light setting, true 640 x 480 at 15 Hz
-        with full visuals
+  gpu     for arm.launch.py: false (default) the light setting, true 640 x 480 at 15 Hz
+          with full visuals
+  patrol  for mobile.launch.py: false (default) the TurtleBot3 stands still until
+          someone drives it, true it drives laps by itself while nobody else does
 """
 
 import os
@@ -40,6 +42,10 @@ def generate_launch_description():
             'gpu', default_value='false',
             description='true: the wrist and head cameras at 640 x 480 and 15 Hz, full '
                         'visuals (needs a GPU)'),
-        _scoped_include('mobile.launch.py'),
+        DeclareLaunchArgument(
+            'patrol', default_value='false',
+            description='true: the TurtleBot3 drives laps by itself while nobody else '
+                        'drives it'),
+        _scoped_include('mobile.launch.py', {'patrol': LaunchConfiguration('patrol')}),
         _scoped_include('arm.launch.py', {'gpu': LaunchConfiguration('gpu')}),
     ])
