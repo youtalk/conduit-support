@@ -30,7 +30,7 @@ router), otherwise the demo starts and `check_conflicts: no conflicts (…)` is 
 
 Launch arguments: `gpu:=true` raises both cameras to 640 x 480 at 15 Hz with full visuals
 (needs a GPU in the container); the default light setting is 320 x 240 at 10 Hz, rendered in
-software.
+software. `patrol:=true` makes the TurtleBot3 drive laps by itself; see [The patrol](#the-patrol).
 
 Every camera has a JPEG copy beside its raw image: `image_transport republish`
 (`compressed_image_transport`) publishes `/camera/image_raw/compressed`,
@@ -50,6 +50,34 @@ docker run -d --name conduit-demo --network host -e RMW_IMPLEMENTATION=rmw_zenoh
   conduit-demo:jazzy-dev join
 ```
 
+## The patrol
+
+A robot that stands still shows a still camera picture, which does not show that it is live.
+With `patrol:=true` (modes `standalone`, `join`, `all` and `mobile`) the `patrol` node drives
+the TurtleBot3 around the pillars of tb3_sandbox: a circle of radius 2.05 m around the map's
+origin at 0.3 m/s, 43 s a lap, at least 0.3 m from the walls and the pillars. It steers from
+the robot's pose, so it finds the lap again from wherever the robot was left. The loopback
+simulator has no collisions, so on the way back the robot goes through a pillar that stands
+in between, as it does under a stick.
+
+The patrol gives way to everyone else:
+
+- While `/joy` carries messages it stops, and it starts again 5 s (`idle_s`) after the last
+  one. Conduit's drive view sends Joy at 50 Hz while it is open, held or not, so the robot
+  stands for as long as that view is open.
+- While Nav2 sends velocities (`/cmd_vel_nav`: a goal from the map) it stops, and it starts
+  again 5 s after the last one.
+- It commands a velocity only while `/cmd_vel` has exactly one subscriber, the loopback
+  simulator. A second one may be a real robot that came up on the same graph, so the patrol
+  stops while there is one. `ros2 topic echo /cmd_vel` and a recording of every topic pause
+  it too; its log says so.
+
+It is off by default, and it should stay off on a graph the demo shares with a PC's own
+ROS 2 (`join` on the host network): the patrol notices a second subscriber only after the
+graph reports it, and nothing on a shared graph should send velocities that a person did
+not ask for. On a graph that belongs to the demo (`standalone`, or `join` on a router that
+serves the demo only) turn it on.
+
 ## Local build
 
 From the repository root, for one distribution (`jazzy`, `kilted` or `lyrical`):
@@ -67,9 +95,10 @@ builds the arm64 image (natively on an Apple Silicon Mac).
 All in `ros/conduit_demo/scripts`, against a local image:
 
 - `smoke_mobile.sh <image> <host-port> <domain>` and `smoke_arm.sh <image> <host-port>
-  <domain>`: start the image in mode `mobile` or `arm` and check the robot's names, types,
-  rates and actions. With `SMOKE_ROBOT_CONTAINER=<name>` they check a running demo
-  container (any mode) through the router on `<host-port>` instead.
+  <domain>`: start the image in mode `mobile` (with `patrol:=true`) or `arm` and check the
+  robot's names, types, rates and actions, and the patrol's rules. With
+  `SMOKE_ROBOT_CONTAINER=<name>` they check a running demo container (any mode) through the
+  router on `<host-port>` instead; the patrol is checked when that container runs it.
 - `measure_arm.sh <image> <domain>`: Gazebo's real-time factor, both cameras' rates,
   `hold_clock_check.py` (Conduit's HOLD on the arm's clock) and `grasp_test.py` (10 grasps).
 - Unit tests: `python3 -m pytest test` in `ros/conduit_demo`.

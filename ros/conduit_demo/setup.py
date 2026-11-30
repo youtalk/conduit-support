@@ -29,6 +29,7 @@ setup(
             'map_camera = conduit_demo.map_camera:main',
             'battery = conduit_demo.battery:main',
             'initial_pose = conduit_demo.initial_pose:main',
+            'patrol = conduit_demo.patrol:main',
             'gripper_command = conduit_demo.gripper_command:main',
             'servo_twist_mode = conduit_demo.servo_twist_mode:main',
             'arm_clock = conduit_demo.arm_clock:main',

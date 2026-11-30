@@ -16,6 +16,10 @@ changed for the Conduit Robots demo:
   image_transport republish), battery (/battery_state) and teleop_twist_joy
   (/joy -> /cmd_vel, with Conduit's Joy layout) are added. The model's camera_link
   is the map camera's frame.
+- patrol:=true adds patrol: the robot drives laps around the pillars by itself while
+  nobody else drives it, so the camera picture keeps changing. It is off by default: on
+  a graph the demo shares with a PC (entrypoint.sh join), nothing may send velocities
+  that a person did not ask for.
 
 Distributions (ROS_DISTRO), as in each one's tb3_loopback_simulation launch:
 - Jazzy and Kilted: nav2_bringup without localization serves no map, so map_server and
@@ -29,8 +33,10 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import LifecycleNode, Node
 from launch_ros.descriptions import ParameterFile
 from nav2_common.launch import RewrittenYaml
@@ -172,7 +178,19 @@ def generate_launch_description():
         remappings=[('joy', '/joy'), ('cmd_vel', '/cmd_vel')],
     )
 
+    patrol = Node(
+        package='conduit_demo',
+        executable='patrol',
+        name='patrol',
+        output='screen',
+        parameters=[{'stamped': STAMPED_CMD_VEL, 'use_sim_time': False}],
+        condition=IfCondition(LaunchConfiguration('patrol')),
+    )
+
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'patrol', default_value='false',
+            description='true: the robot drives laps by itself while nobody else drives it'),
         robot_state_publisher,
         *map_server,
         loopback_simulator,
@@ -182,4 +200,5 @@ def generate_launch_description():
         map_camera_compressed,
         battery,
         teleop,
+        patrol,
     ])
