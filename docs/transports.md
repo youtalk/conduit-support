@@ -77,7 +77,7 @@ Replace `DEVICE_IP` with the address shown under **This Device**. Run `ros2 daem
 ## Network requirements
 
 - **Zenoh:** the device must reach the router over TCP (port 7447 by default). Allow that port in the host's firewall.
-- **DDS:** the device and the host must be on the same LAN subnet, with UDP allowed on the DDS ports: `7400 + 250 × domain ID` and the next 249 ports. Guest and office Wi-Fi often isolate clients from each other ("AP isolation"), which blocks DDS. Use Zenoh on such networks, or disable AP isolation.
+- **DDS:** the device and the host must be on the same LAN subnet, with UDP allowed on the DDS ports: `7400 + 250 × domain ID` and the next 249 ports. A host that runs Fast DDS also needs UDP 7000-7399 for the node list (see [Troubleshooting](troubleshooting.md#topics-arrive-but-conduit-is-missing-from-ros2-node-list-fast-dds)). Guest and office Wi-Fi often isolate clients from each other ("AP isolation"), which blocks DDS. Use Zenoh on such networks, or disable AP isolation.
 
 ## Tailscale
 

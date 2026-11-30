@@ -369,6 +369,7 @@ Common issues and solutions for Conduit.
 5. **Firewall on ROS 2 host:**
    - DDS uses UDP ports starting at `7400 + 250 * domain_id` (for domain 0: 7400, 7401, 7410, 7411).
    - Allow UDP on those ports, or disable the firewall for the test LAN.
+   - With Fast DDS on the host, also allow UDP 7000-7399; see [Topics arrive but Conduit is missing from `ros2 node list` (Fast DDS)](#topics-arrive-but-conduit-is-missing-from-ros2-node-list-fast-dds).
 
 ### `ros2` CLI shows stale topics after changing `RMW_IMPLEMENTATION` or `CYCLONEDDS_URI`
 
@@ -406,6 +407,27 @@ Any time you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, `CYCLONEDDS_URI`, or 
 3. **Large messages (Camera, LiDAR):** Add peers (Settings → **Discovery** → **Peers**) so data also goes over unicast. Fragmented RTPS data over consumer Wi-Fi multicast is unreliable — see [known-issues.md](known-issues.md).
 
 4. **"Waiting for subscriber" on the sensor row:** **Publish only when subscribed** (Settings → Publishing) is on and no subscription matches the topic. Check the subscriber's QoS (best effort, see item 1), or turn the setting off. See [On-demand capture](on-demand-capture.md).
+
+### Topics arrive but Conduit is missing from `ros2 node list` (Fast DDS)
+
+**Problem:** The host runs Fast DDS (`rmw_fastrtps_cpp`, the default RMW). Conduit's topics are listed and `ros2 topic echo` gets data, but `ros2 node list` does not show Conduit's nodes. The [QR code script](pair.md) stops with "Conduit did not appear in the ROS 2 graph".
+
+**Cause:** A firewall on the host. `ros2 node list` reads the `ros_discovery_info` topic, and Fast DDS gives its reader of that topic its own UDP port, from 7000 up (one per process, for any domain). That port is outside the DDS range `7400 + 250 * domain_id`, so a firewall that allows only the DDS range drops what Conduit sends to it. Topics still work because they use the DDS range.
+
+**Solutions:**
+
+- Allow UDP 7000-7399 as well as the DDS range. For domain 0:
+  ```bash
+  # ufw (Ubuntu)
+  sudo ufw allow 7400:7649/udp
+  sudo ufw allow 7000:7399/udp
+
+  # firewalld (RHEL, Fedora); add --permanent to keep the rules after a reboot
+  sudo firewall-cmd --add-port=7400-7649/udp
+  sudo firewall-cmd --add-port=7000-7399/udp
+  ```
+- Or switch the host to CycloneDDS (`export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`), which needs only the DDS range.
+- On WSL 2 with mirrored networking, the QR code script adds the Hyper-V firewall rule for 7000-7399 when the host uses Fast DDS. See [Windows (WSL)](pair.md#windows-wsl).
 
 ### Disconnect takes several seconds (DDS)
 
