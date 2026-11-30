@@ -158,7 +158,7 @@ The default RMW on every one of these distros is Fast DDS (`rmw_fastrtps_cpp`), 
 
 4. **Network connectivity**: Ensure iPhone and ROS 2 system are on the same network
 
-5. **Firewall on the ROS 2 system**: allow TCP 7447 for Zenoh, or the DDS UDP ports (`7400 + 250 × domain` and up) for DDS.
+5. **Firewall on the ROS 2 system**: allow TCP 7447 for Zenoh, or the DDS UDP ports (`7400 + 250 × domain` and up) for DDS. A Fast DDS host also needs UDP 7000-7399, or Conduit's node is missing from `ros2 node list` (see [Troubleshooting](troubleshooting.md#topics-arrive-but-conduit-is-missing-from-ros2-node-list-fast-dds)).
 
 6. **Distribution mismatch**: Settings → Distribution must match the host (Humble vs Jazzy and later).
 
