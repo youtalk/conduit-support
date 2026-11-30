@@ -39,7 +39,7 @@ class Lap:
 
 
 # Around tb3_sandbox's nine pillars and inside its walls: at least 0.3 m from both, and
-# through the robot's starting point (mobile.launch.py: -2.0, -0.5), 44 s a lap.
+# through the robot's starting point (mobile.launch.py: -2.0, -0.5), 43 s a lap.
 TB3_SANDBOX_LAP = Lap(centre_x=0.0, centre_y=0.0, radius=2.05, speed=0.3)
 
 APPROACH_GAIN = 2.0  # rad of lean toward the lap per metre off it, before the arctangent

@@ -55,7 +55,7 @@ docker run -d --name conduit-demo --network host -e RMW_IMPLEMENTATION=rmw_zenoh
 A robot that stands still shows a still camera picture, which does not show that it is live.
 With `patrol:=true` (modes `standalone`, `join`, `all` and `mobile`) the `patrol` node drives
 the TurtleBot3 around the pillars of tb3_sandbox: a circle of radius 2.05 m around the map's
-origin at 0.3 m/s, 44 s a lap, at least 0.3 m from the walls and the pillars. It steers from
+origin at 0.3 m/s, 43 s a lap, at least 0.3 m from the walls and the pillars. It steers from
 the robot's pose, so it finds the lap again from wherever the robot was left. The loopback
 simulator has no collisions, so on the way back the robot goes through a pillar that stands
 in between, as it does under a stick.
