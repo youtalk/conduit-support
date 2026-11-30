@@ -10,8 +10,8 @@ load helpers
 ROUTE='1.1.1.1 via 192.168.1.1 dev wlp130s0f0 src 192.168.1.85 uid 1000'
 LAN_ADDR='3: wlp130s0f0    inet 192.168.1.85/24 scope global wlp130s0f0'
 GOOD_CHECKIN='CHECKIN phone_ip=192.168.1.50 node=conduit_node namespace=conduit device=iPhone app_version=3.0.0'
-LYRICAL_IMAGE='ghcr.io/youtalk/conduit-demo:lyrical-0.2.0'
-JAZZY_IMAGE='ghcr.io/youtalk/conduit-demo:jazzy-0.2.0'
+LYRICAL_IMAGE='ghcr.io/youtalk/conduit-demo:lyrical-0.3.0'
+JAZZY_IMAGE='ghcr.io/youtalk/conduit-demo:jazzy-0.3.0'
 ROUTER_IMAGE='ghcr.io/youtalk/conduit-router:lyrical-0.1.0'
 ZENOH_CLIENT='ZENOH_CONFIG_OVERRIDE=mode="client";connect/endpoints=["tcp/127.0.0.1:7447"]'
 
@@ -86,7 +86,8 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   [ "$status" -eq 0 ]
   called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 $ROUTER_IMAGE"
   called "pull $LYRICAL_IMAGE"
-  called "run -d --name conduit-demo --network container:conduit-router -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=0 -e $ZENOH_CLIENT $LYRICAL_IMAGE join"
+  # On the router's graph the mobile robot patrols.
+  called "run -d --name conduit-demo --network container:conduit-router -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=0 -e $ZENOH_CLIENT $LYRICAL_IMAGE join patrol:=true"
   # The listener runs in the router container.
   grep -q '^exec -i conduit-router python3 -u -c ' "$DOCKER_STUB/calls"
   has "iPhone checked in."
@@ -112,7 +113,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   run main --demo --no-qr
   [ "$status" -eq 0 ]
   called "rm conduit-demo"
-  grep -q "^run -d --name conduit-demo --network container:conduit-router .* $LYRICAL_IMAGE join\$" "$DOCKER_STUB/calls"
+  grep -q "^run -d --name conduit-demo --network container:conduit-router .* $LYRICAL_IMAGE join patrol:=true\$" "$DOCKER_STUB/calls"
 }
 
 @test "a running standalone demo from an earlier version stops the container path" {
@@ -150,7 +151,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   echo conduit-demo:lyrical-dev > "$DOCKER_STUB/images"
   run main --demo --no-qr
   [ "$status" -eq 0 ]
-  grep -q "^run -d --name conduit-demo .* conduit-demo:lyrical-dev join\$" "$DOCKER_STUB/calls"
+  grep -q "^run -d --name conduit-demo .* conduit-demo:lyrical-dev join patrol:=true\$" "$DOCKER_STUB/calls"
   not_called '^pull conduit-demo'
 }
 
@@ -178,7 +179,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   has "&distro=jazzy&"
 }
 
-@test "the native path starts the demo in join mode with this PC's RMW and domain" {
+@test "the native path starts the demo in join mode with this PC's RMW and domain, without the patrol" {
   run main --demo --no-qr
   [ "$status" -eq 0 ]
   called "run -d --name conduit-demo --network host -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=123 -e $ZENOH_CLIENT $JAZZY_IMAGE join"

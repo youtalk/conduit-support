@@ -66,6 +66,10 @@ themselves in. See [Robots](robots.md#create-a-profile).
 ### The mobile robot
 
 - The camera view is drawn from the map, as if seen from the robot, so you see the walls ahead.
+- While nobody drives it, the robot drives laps around the pillars by itself, so the camera,
+  the scan and the pose keep moving. It stops while its drive view is open and while a map
+  goal runs, and starts again a few seconds after. On a PC with ROS 2 it stands still until
+  you drive it, because there the demo shares the PC's own ROS 2 graph.
 - The map shows the robot's pose and the laser scan.
 - The stick drives the robot. A map goal sends it to a place on the map and Nav2 plans the
   route; see [Drive a mobile robot](robots-mobile.md).
