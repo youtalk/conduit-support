@@ -17,11 +17,14 @@ same time:
 - sends a topic that a connected subscriber receives (publishing with nobody subscribed does not
   count);
 - records an MCAP file, with or without publishing;
-- has a robot's drive view or arm view open with the robot connected.
+- has a robot's drive view or arm view open with the robot connected;
+- shows a live picture: an image topic of the ROS 2 host, or what a camera or the LiDAR of the
+  device itself is producing (a picture that waits for its topic does not count).
 
 Time is counted by the second. On iPhone and iPad, publishing and recording keep counting in the
-background, and a drive view counts only while Conduit is on screen. On a Mac, everything counts
-in the background too.
+background, a drive view counts only while Conduit is on screen, and a live picture counts only
+while Conduit is on screen or shows it in Picture in Picture. On a Mac, everything counts in the
+background too.
 
 The week starts on Monday at 00:00 in the device's time zone. Unused time does not carry over to
 the next week. The time used is kept on the device.
