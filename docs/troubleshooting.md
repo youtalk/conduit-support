@@ -75,7 +75,7 @@ Common issues and solutions for Conduit.
 
 **Problem**: Data stops for a while during a session, then comes back on its own.
 
-**What Conduit does:** When a send fails (for example, the router restarts or Wi-Fi drops briefly), Conduit keeps running and reconnects in the background. It retries after 1, 2, 4, 8 and 16 seconds, then every 30 seconds, with no limit. Sends never block the app: while the network is stalled, Conduit drops the oldest queued messages instead of freezing. When the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**.
+**What Conduit does:** When a send fails (for example, the router restarts or Wi-Fi drops briefly), Conduit keeps running and reconnects in the background. It retries after 1, 2 and 4 seconds, then every 5 seconds, with no limit. Sends never block the app: while the network is stalled, Conduit drops the oldest queued messages instead of freezing. When the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**.
 
 **Solutions:**
 

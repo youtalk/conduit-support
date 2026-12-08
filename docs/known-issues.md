@@ -103,7 +103,7 @@ Current limitations and known issues in Conduit.
 
 **Reason**: A router or host that goes away is noticed only when a send fails.
 
-**Behavior**: Data can stop for a while before Conduit notices. Once a send fails, Conduit reconnects in the background: it retries after 1, 2, 4, 8 and 16 seconds, then every 30 seconds, with no limit. If the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**.
+**Behavior**: Data can stop for a while before Conduit notices. Once a send fails, Conduit reconnects in the background: it retries after 1, 2 and 4 seconds, then every 5 seconds, with no limit. If the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**.
 
 **Workaround**: Wait for the next retry, or stop and start publishing. See [Connection drops and reconnects](troubleshooting.md#connection-drops-and-reconnects).
 
