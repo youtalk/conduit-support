@@ -53,6 +53,8 @@ Macs have no motion sensors, GPS, barometer or LiDAR, so those sensors show as *
 
 In [Robots](robots.md) (Conduit 3), the robot arm view only watches on a Mac; moving the arm needs an iPhone or iPad.
 
+Conduit for Mac can also run a Zenoh router that phones and ROS 2 computers connect to: see [Zenoh router on a Mac](mac-router.md).
+
 ## Background publishing
 
 Settings → Publishing → **Background Publishing** keeps sensors publishing after you leave the app.
