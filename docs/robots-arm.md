@@ -83,9 +83,13 @@ pick **Robot arm** under **Controls · optional** in Add to Dashboard. Start the
 Conduit reads the arm from the host.
 
 - Offline, the section says "The arm's topics and frames are read from the robot. Go online to
-  add its controls." over **Go Online**. Online, it says "Reading the arm from the robot…" while
-  Conduit reads the host's topics and the robot's descriptions (at most 3 s for a description the
-  host lists but does not send).
+  add its controls." over **Go Online**.
+- Online, while the host runs no MoveIt Servo node (a node that publishes
+  `moveit_msgs/msg/ServoStatus`), it says "Waiting for a MoveIt Servo node on the ROS 2 host…"
+  and adds nothing: controls of the usual names would not move your arm.
+- Once a Servo node runs, it says "Reading the arm from the robot…" while Conduit reads the
+  host's topics and the robot's descriptions (at most 3 s for a description the host lists but
+  does not send).
 - Then it shows the Servo node, such as `/servo_node`, over what the controls give and the frame
   they move the arm in: "HOLD, Align, gripper · panda_link0" ("HOLD, Align" without a gripper
   action). Where the host has several Servo nodes, the row has a menu of them (**Servo node**):
@@ -99,8 +103,8 @@ Conduit reads the arm from the host.
 
 <!-- 3.1 screenshot: Add to Dashboard with Controls · optional set to Robot arm, the Servo node row "HOLD, Align, gripper · panda_link0", and Suggested listing the wrist and head cameras -->
 
-What Robot arm fills in, and what it uses when the host offers nothing (so the controls can be
-added before the arm's nodes run):
+What Robot arm fills in, and what it uses where the host does not name it (also the name an empty
+field in Edit uses):
 
 | Field in Edit | Where it comes from | Without it |
 | --- | --- | --- |
@@ -409,6 +413,7 @@ Device Pose.
 
 | What you see | What to check |
 | --- | --- |
+| "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node: Servo is not running yet, or Conduit is connected to another host, domain or Distribution. Start the Servo node ([Host setup](#host-setup)); the controls are added once it runs. |
 | "Servo not found" on the Servo chip | Nothing answers the **Servo command type** service: Servo is not running, or the Dashboard names another node. Pick the node in Add to Dashboard, or fix the name in Edit → Controls. |
 | "Servo refused TWIST" | Servo refused the switch. Check the Servo log on the host. |
 | "Servo not responding" | Servo's status stopped arriving: Servo stopped or hangs. |

@@ -170,5 +170,7 @@ On a computer without ROS 2 the router container keeps running too; stop it afte
 - **"No topics found on the ROS 2 host" right after pairing.** The QR code appears as soon as the
   router is ready, but the robots take about 20 to 30 seconds more to come up. Wait about half a
   minute: Add to Dashboard lists the topics once they are there.
-- **The arm's row says "HOLD, Align · base_link".** Robot arm was picked before the arm was up,
-  so Conduit found none of its names. Pick **Watch only**, then **Robot arm** again.
+- **Robot arm says "Waiting for a MoveIt Servo node on the ROS 2 host…".** The arm is still
+  starting. Wait: the controls are added once its Servo node runs.
+- **The arm's row says "HOLD, Align · base_link".** The arm's descriptions were not up yet when
+  Robot arm read them. Pick **Watch only**, then **Robot arm** again.

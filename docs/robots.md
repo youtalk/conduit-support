@@ -67,16 +67,17 @@ Maker Arm that follows the iPhone through MoveIt Servo.
     - **Mobile robot** adds its controls at once, online or offline. They send Joy on `/joy`
       (the row says "Joy on /joy"); change the topic later in **Edit** (**Joy output**).
     - **Robot arm** reads the arm from the robot when you pick it, so it needs Conduit online.
-      Offline, the list says so and offers **Go Online**; then it says "Reading the arm from the
-      robot…". Conduit takes the joint states, the Servo node's twist topic, command type service
-      and status topic, and the gripper action from the host's topics (the one topic of each type,
-      or among several the one with the usual name, such as `/joint_states` and
-      `/servo_node/delta_twist_cmds`), and the base frame, the gripper joint and the gripper's
-      open and closed positions from the robot's SRDF and URDF. A name Conduit does not find gets
-      its usual name, and without a gripper action there is no gripper arc; **Edit** changes them
-      later. The row then says what the controls are, for example "/servo_node · HOLD, Align,
-      gripper · panda_link0". Where the host runs several Servo nodes, the row has a menu to pick
-      one. Pick Robot arm once the arm's nodes run.
+      Offline, the list says so and offers **Go Online**. Until the host runs a MoveIt Servo node,
+      it says "Waiting for a MoveIt Servo node on the ROS 2 host…" and adds nothing; then it says
+      "Reading the arm from the robot…". Conduit takes the joint states, the Servo node's twist
+      topic, command type service and status topic, and the gripper action from the host's topics
+      (the one topic of each type, or among several the one with the usual name, such as
+      `/joint_states` and `/servo_node/delta_twist_cmds`), and the base frame, the gripper joint and
+      the gripper's open and closed positions from the robot's SRDF and URDF. A name Conduit does
+      not find gets its usual name, and without a gripper action there is no gripper arc; **Edit**
+      changes them later. The row then says what the controls are, for example "/servo_node · HOLD,
+      Align, gripper · panda_link0". Where the host runs several Servo nodes, the row has a menu to
+      pick one. Pick Robot arm once the arm's nodes run.
 
     A Dashboard whose name is still the automatic one ("Dashboard", "Dashboard 2", …) takes the
     name of its controls: "Mobile Robot", or the arm's own name from its URDF ("panda"), or
@@ -240,6 +241,7 @@ See [Conduit Plus](plus.md) for the plans.
 | "Needs a map panel" next to Navigation goal | Add a map panel first: goals are placed on the map |
 | "This robot has no Nav2 NavigateToPose action" | The host lists no `NavigateToPose` server under the Dashboard's action: Nav2 is not running, or **Navigation goal** in Edit names another action |
 | "Servo not found" in the arm's status | MoveIt Servo is not running, or the Servo names in Edit's **Controls** point at another node |
+| "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node yet. Start the arm's nodes: the controls are added once Servo runs |
 | "Reading the robot clock from Joint states", or "Robot and device clocks are more than a day apart (simulation time?). HOLD is off." | HOLD waits for the robot clock: see [time sync](robots-arm.md#host-setup) |
 | "Robot arm controls need an iPhone or iPad" | This is a Mac: the arm's Dashboard shows its status and does not move it |
 | "Camera paused: use Conduit full screen" on an iPad | iPadOS pauses motion tracking while Conduit shares the screen with other apps. Use Conduit full screen |
