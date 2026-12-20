@@ -1,0 +1,32 @@
+Conduit connects your Mac to ROS 2: it publishes the Mac's sensors, shows your robots' topics in Dashboards and drives your robots from the desktop. It can also be the Zenoh router that your iPhones and ROS 2 computers connect to. It talks to ROS 2 directly over Zenoh (rmw_zenoh_cpp) or DDS (rmw_cyclonedds_cpp), with no bridge to install.
+
+NEW IN 3.1
+• Zenoh router built in: turn it on in Settings, and iPhones, iPads and ROS 2 computers on your network connect to this Mac, with no separate router to start. Phones pair with its QR code.
+• Dashboards: build one from any ROS 2 topic, with camera and depth pictures, maps with the robot and its laser scan, plots of any numeric field, and diagnostics.
+• Every robot is a Dashboard. Give it Mobile robot controls to drive it from the same window as its panels.
+• Pop a panel out into Picture in Picture, and use the menu bar and ⌘ shortcuts.
+
+ROBOTS
+• Drive mobile robots with the keyboard, a game controller or the on-screen stick. Conduit sends standard sensor_msgs/Joy in the ROS joy layout.
+• Send a Nav2 navigation goal by dragging on the map, and cancel it.
+• Watch robot arms: an arm's Dashboard shows its cameras and its MoveIt Servo status. Moving an arm needs an iPhone or iPad.
+• No robot? One command starts a simulated mobile robot and robot arm to try.
+
+SENSORS
+Camera (including USB webcams), microphone, battery, game controller and thermal state, published as standard ROS 2 messages. Back cameras, LiDAR and motion sensors are available on iPhone and iPad.
+
+BUILT FOR ROS 2 DEVELOPERS
+• Humble, Jazzy, Kilted, Lyrical and Rolling
+• Per-sensor rates and full QoS settings
+• Record any topics to an indexed MCAP file that opens in Foxglove and Lichtblick
+• Pair in seconds: run one command on your ROS 2 computer and open the link
+
+CONDUIT PLUS
+Every feature is free for 5 hours of use each week; the Zenoh router is free and uses none of it. Conduit Plus (monthly, yearly or lifetime) removes the limit.
+
+REQUIREMENTS
+A computer running ROS 2 on the same network, or this Mac's own router. Conduit is a developer tool; it is not an emergency stop, so keep your robot's own stop within reach.
+
+TERMS AND PRIVACY
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://conduit.direct/privacy/

@@ -1,0 +1,38 @@
+Conduit turns your iPhone or iPad into a ROS 2 sensor suite, a dashboard for your robots' topics and a remote to drive them. It talks to your ROS 2 computer directly over Zenoh (rmw_zenoh_cpp) or DDS (rmw_cyclonedds_cpp), with no bridge to install.
+
+NEW IN 3.1: DASHBOARDS
+• Build a Dashboard from any ROS 2 topic: camera and depth pictures, maps with the robot and its laser scan, plots of any numeric field, and diagnostics.
+• Every robot is a Dashboard. Give it Mobile robot or Robot arm controls and drive it from the same screen as its panels.
+• Keep a picture in a corner window or full screen, or in Picture in Picture when you leave the app.
+• Pinch or double tap a picture to zoom, and touch and hold it to read a pixel's value.
+
+ROBOTS
+• Drive mobile robots with the on-screen stick, a game controller or a keyboard. Conduit sends standard sensor_msgs/Joy in the ROS joy layout.
+• Send a Nav2 navigation goal by dragging on the map, and cancel it.
+• Move robot arms: hold HOLD and move your phone, and Conduit turns the motion into MoveIt Servo commands. Pick a named pose from the robot's MoveIt configuration and work the gripper.
+• No robot? One command starts a simulated mobile robot and robot arm to try.
+
+13 SENSORS, PUBLISHED AS STANDARD ROS 2 MESSAGES
+• IMU (100 Hz), magnetometer, barometer, illuminance, GPS
+• Cameras (front and back) as compressed images
+• LiDAR point clouds and depth images (iPhone and iPad Pro with LiDAR)
+• Device pose from ARKit world tracking, with /tf
+• Microphone, battery, game controller, proximity, thermal state
+
+BUILT FOR ROS 2 DEVELOPERS
+• Humble, Jazzy, Kilted, Lyrical and Rolling
+• Per-sensor rates and full QoS settings
+• REP-103 frames and a published /tf_static tree
+• Record any topics to an indexed MCAP file that opens in Foxglove and Lichtblick
+• Pair in seconds: run one command on your ROS 2 computer, or turn on the Zenoh router of Conduit for Mac, and scan the QR code
+• Keep publishing in the background while GPS or the microphone is on, with a Live Activity on the Lock Screen
+
+CONDUIT PLUS
+Every feature is free for 5 hours of use each week. Time counts only while a ROS 2 subscriber receives Conduit's data, a recording runs, a robot's controls run, or live data is on screen. Conduit Plus (monthly, yearly or lifetime) removes the limit.
+
+REQUIREMENTS
+A computer running ROS 2 on the same network. Conduit is a developer tool; it is not an emergency stop, so keep your robot's own stop within reach.
+
+TERMS AND PRIVACY
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://conduit.direct/privacy/
