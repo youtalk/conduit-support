@@ -12,5 +12,5 @@ The texts the owner approved on 2026-12-20 for Conduit 3.1.0, as they go into Ap
 | `asc/app-review-notes.txt` | App Review Information: Notes | iOS and Mac |
 
 The name ("Conduit, powered by ROS") and the subtitle ("ROS 2 sensors and robot remote") stay
-as they were for 3.0.1. The offer code for App Review is entered in App Store Connect only and is
-not kept here.
+as they were for 3.0.1. App Review tests Conduit Plus with a sandbox account, as for 3.0.1; there is
+no offer code.

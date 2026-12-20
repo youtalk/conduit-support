@@ -21,4 +21,4 @@ The camera is used for the camera sensors and live pictures and, with ARKit, for
 CONDUIT PLUS (UNCHANGED SINCE 3.0)
 - Every feature is free for 5 hours of use each week on each device. Time counts only while a ROS 2 subscriber receives Conduit's data, a recording runs, a Dashboard's controls run on a connected robot, or live data is on screen. The week starts on Monday at 00:00 local time.
 - Conduit Plus (Monthly, Yearly or Lifetime) removes the limit. Restore Purchases is on the paywall and in Settings > Conduit Plus.
-- An offer code for Conduit Plus Monthly is provided in the review information so the unlimited plan can be tested.
+- Conduit Plus (Monthly, Yearly, Lifetime) can be purchased with a sandbox account to test the unlimited plan.
