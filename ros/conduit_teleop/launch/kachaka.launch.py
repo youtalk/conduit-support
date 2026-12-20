@@ -1,4 +1,4 @@
-"""Conduit's mobile drive view driving a Kachaka through the kachaka-api ROS 2 bridge.
+"""A Conduit Dashboard with Mobile robot controls driving a Kachaka through the kachaka-api ROS 2 bridge.
 
 Starts conduit_teleop with Kachaka's speeds (config/kachaka_teleop_twist_joy.yaml) and its
 output on <kachaka_namespace>/manual_control/cmd_vel, then enables Kachaka's manual control
@@ -44,7 +44,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument("joy_topic", default_value="/joy",
-                              description="Joy topic of the Conduit robot profile"),
+                              description="Joy output of the Conduit Dashboard's Mobile robot controls"),
         DeclareLaunchArgument("kachaka_namespace", default_value="/kachaka",
                               description="Namespace of the kachaka-api ROS 2 bridge"),
         teleop,

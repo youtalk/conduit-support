@@ -6,7 +6,7 @@ head camera, MoveIt Servo, move_group and a gripper. The ROS 2 package is `ros/c
 
 One `Dockerfile` builds the image for each ROS 2 distribution the demo is offered on:
 Jazzy, Kilted and Lyrical. There is no Humble image (its Zenoh wire format and its Servo
-interface differ from what Conduit's arm view needs); a Rolling PC uses the Lyrical image.
+interface differ from what Conduit's Robot arm controls need); a Rolling PC uses the Lyrical image.
 
 ## Modes
 
@@ -35,8 +35,8 @@ software. `patrol:=true` makes the TurtleBot3 drive laps by itself; see [The pat
 Every camera has a JPEG copy beside its raw image: `image_transport republish`
 (`compressed_image_transport`) publishes `/camera/image_raw/compressed`,
 `/wrist_camera/image_raw/compressed` and `/head_camera/image_raw/compressed`
-(`sensor_msgs/msg/CompressedImage`), so Conduit's camera fields list both. Conduit's profile
-auto-fill still takes the raw topic, the usual name.
+(`sensor_msgs/msg/CompressedImage`), so Conduit lists both. Add to Dashboard's Suggested
+rows offer the JPEG copy.
 
 `docker stop -t 30 conduit-demo` stops it (the image's stop signal is SIGINT; the full demo
 takes up to about 20 s to shut down). Gazebo's own transport stays in the container:
@@ -63,8 +63,8 @@ in between, as it does under a stick.
 The patrol gives way to everyone else:
 
 - While `/joy` carries messages it stops, and it starts again 5 s (`idle_s`) after the last
-  one. Conduit's drive view sends Joy at 50 Hz while it is open, held or not, so the robot
-  stands for as long as that view is open.
+  one. A Conduit Dashboard with Mobile robot controls sends Joy at 50 Hz while it is open,
+  held or not, so the robot stands for as long as that Dashboard is open.
 - While Nav2 sends velocities (`/cmd_vel_nav`: a goal from the map) it stops, and it starts
   again 5 s after the last one.
 - It commands a velocity only while `/cmd_vel` has exactly one subscriber, the loopback
