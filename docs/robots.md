@@ -22,8 +22,16 @@ A Dashboard without controls (**Watch only**) shows its panels and drives nothin
 in Conduit 3.0 are kept: each is a card in **Dashboards** and opens as the Dashboard it became,
 with the topics and controls you saved.
 
-<!-- 3.1 screenshot: a mobile robot Dashboard with camera, map and stick -->
-<!-- 3.1 screenshot: a robot arm Dashboard with the wrist camera, HOLD and the gripper arc -->
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-dashboard-mobile.png" alt="A mobile robot's Dashboard on an iPhone: the robot's camera over its map with the laser scan, a speed chip, a diagnostics chip and the stick" loading="lazy">
+<figcaption><strong>Mobile robot</strong>The robot's camera and map as panels, and the stick to drive it.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-arm-portrait.png" alt="A robot arm's Dashboard on an upright iPhone: the wrist and head cameras, HOLD with the gripper arc in the bottom right corner, and Poses above Align in the bottom left" loading="lazy">
+<figcaption><strong>Robot arm</strong>Held in one hand: HOLD and the gripper arc under the thumb, Poses and Align in the other corner.</figcaption>
+</figure>
+</div>
 
 No robot? [Try the demo robots](robots-demo.md): one command starts a simulated mobile robot and a
 simulated robot arm.
@@ -99,7 +107,12 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 
 5. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
-<!-- 3.1 screenshot: Add to Dashboard with Controls · optional set to Mobile robot, a Navigation goal row and the Suggested panels -->
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with Controls · optional set to Mobile robot, the Navigation goal row and the suggested camera, map, odometry and battery panels" loading="lazy">
+<figcaption><strong>Add to Dashboard</strong>Mobile robot sends Joy on /joy; Suggested lists the panels a mobile robot usually has.</figcaption>
+</figure>
+</div>
 
 Picking the other control set replaces the one the Dashboard has, and **Watch only** takes it
 out. When the controls have names set for this robot (read from it earlier, or typed in Edit),

@@ -17,7 +17,12 @@ velocity commands.
 
 <div class="conduit-video"><iframe src="https://www.youtube.com/embed/B694Cy0oDAM" title="Conduit 3: drive a robot through its own camera and map from your iPhone" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 
-<!-- 3.1 screenshot: a mobile robot Dashboard with camera, map and stick -->
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-dashboard-mobile.png" alt="A mobile robot's Dashboard on an iPhone: the robot's camera over its map with the laser scan, a speed chip, a diagnostics chip and the stick" loading="lazy">
+<figcaption><strong>Mobile robot</strong>The robot's camera and map as panels, and the stick to drive it.</figcaption>
+</figure>
+</div>
 
 ## Make a mobile robot Dashboard
 
@@ -40,7 +45,12 @@ Start as in [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Then, in
 4. Add anything else from **ROS 2 topics**, such as the robot's `DiagnosticArray` topic, which
    is not suggested.
 
-<!-- 3.1 screenshot: Add to Dashboard with Controls · optional on Mobile robot, a Navigation goal row and the Suggested rows -->
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with Controls · optional set to Mobile robot, the Navigation goal row and the suggested camera, map, odometry and battery panels" loading="lazy">
+<figcaption><strong>Add to Dashboard</strong>Mobile robot sends Joy on /joy; Suggested lists the panels a mobile robot usually has.</figcaption>
+</figure>
+</div>
 
 The next time Add to Dashboard opens, the section is one row, "Controls: Mobile robot" over "Joy
 on /joy"; tap it for the choice and the Navigation goal rows.
@@ -152,7 +162,12 @@ action the banner says "This robot has no Nav2 NavigateToPose action". Tap the f
 placing a goal. Until you close it or use the flag, a tip under the flag, "Send the robot
 somewhere", says how.
 
-<!-- 3.1 screenshot: a map that fills the screen with a goal on its way, the goal's status and Cancel goal above the stick -->
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-map-goal.png" alt="A map that fills the screen with a goal flag, the banner Driving to the goal and Cancel goal above the stick, and the camera in a corner window" loading="lazy">
+<figcaption><strong>Navigation goal</strong>The robot on its way to the goal, with the goal's status and Cancel goal above the stick.</figcaption>
+</figure>
+</div>
 
 Conduit sends the goal as a pose in the map's frame, with a zero stamp (the latest transform) and
 Nav2's default behavior tree, like RViz's **2D Goal Pose** tool. It waits up to 2 s for the action

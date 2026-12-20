@@ -14,7 +14,10 @@ the arm's status only ([iPad and Mac](#ipad-and-mac)).
 
 <div class="conduit-video"><iframe src="https://www.youtube.com/embed/uh4nqTR3q_o" title="Conduit 3: move a real robot arm by moving your iPhone" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 
-<!-- 3.1 screenshot: a robot arm Dashboard on an iPhone held in two hands, with the wrist camera, HOLD, Align, Poses and the gripper arc -->
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-arm-landscape.png" alt="A robot arm's Dashboard on an iPhone held in two hands: the wrist and head cameras side by side, the gripper arc on the left, Poses and Align at the bottom and HOLD on the right" loading="lazy">
+<figcaption><strong>Held in two hands.</strong> The gripper arc under one thumb and HOLD under the other, with Poses and Align between them.</figcaption>
+</figure>
 
 ## Host setup
 
@@ -101,7 +104,12 @@ Conduit reads the arm from the host.
   `/head_camera/image_raw`), on the compressed topic where there is one. A tap adds the picture,
   and its **Window** form puts it in a corner window.
 
-<!-- 3.1 screenshot: Add to Dashboard with Controls · optional set to Robot arm, the Servo node row "HOLD, Align, gripper · panda_link0", and Suggested listing the wrist and head cameras -->
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-add-arm.png" alt="Add to Dashboard with Controls · optional set to Robot arm: the /servo_node row with HOLD, Align, gripper · panda_link0, and the wrist and head cameras under Suggested" loading="lazy">
+<figcaption><strong>Add to Dashboard</strong>Robot arm finds the Servo node and the base frame; Suggested lists the arm's cameras.</figcaption>
+</figure>
+</div>
 
 What Robot arm fills in, and what it uses where the host does not name it (also the name an empty
 field in Edit uses):
@@ -159,7 +167,12 @@ On an iPhone the layout follows how you hold the phone. Turning it releases HOLD
 gripper drag, and keeps the alignment. Where the room runs out, Poses and then Align show only
 their symbols.
 
-<!-- 3.1 screenshot: an arm Dashboard on an upright iPhone, HOLD and the gripper arc under the right thumb, Align and Poses in the other corner -->
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-arm-portrait.png" alt="A robot arm's Dashboard on an upright iPhone: the wrist and head cameras, HOLD with the gripper arc in the bottom right corner, and Poses above Align in the bottom left" loading="lazy">
+<figcaption><strong>Robot arm</strong>Held in one hand: HOLD and the gripper arc under the thumb, Poses and Align in the other corner.</figcaption>
+</figure>
+</div>
 
 The status chips: Servo, and motion tracking while it is not normal ("tracking limited
 (excessive motion)", "no tracking"). The status line under them appears only when something needs
