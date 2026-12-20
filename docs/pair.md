@@ -30,7 +30,7 @@
 A script on your ROS 2 PC checks the setup, shows a QR code, and waits for Conduit to check in. Scan the code with the iPhone's Camera app and Conduit fills in the connection settings for you.
 
 !!! note "Needs Conduit 2.6.0 or later"
-    QR pairing arrives in Conduit 2.6.0. Settings → About & Help shows your version. With an
+    QR pairing arrives in Conduit 2.6.0. Settings → **About** shows your version (Settings → About & Help before Conduit 3.1). With an
     older version, set up the connection by hand: see [Zenoh or DDS](transports.md).
 
 ## Watch it first {: #pair-video }
@@ -175,6 +175,6 @@ If nothing happens after you scan the QR code, the script prints what to check. 
 - With Fast DDS, switch to CycloneDDS: `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`.
 - If the iPhone's address changed, run the script again.
 
-No robot to try Robots with? See [Try Robots with the demo](robots-demo.md).
+No robot to try a Dashboard's controls with? See [Try the demo robots](robots-demo.md).
 
 See also [Zenoh or DDS](transports.md) and [Troubleshooting](troubleshooting.md).

@@ -204,7 +204,7 @@ A phone call or Siri pauses the Microphone. After Siri, the Microphone resumes o
 
 ### Is Conduit free? What is Conduit Plus?
 
-Every feature of Conduit is free for **5 hours of use every week**: every sensor and camera, LiDAR, the game controller, background publishing, recording and sharing recordings, and Robots. **Conduit Plus** (monthly, yearly or a one-time Lifetime purchase) removes the weekly limit; no feature is for Conduit Plus only. Time counts only while a subscriber receives a topic, a recording runs, or a robot's drive view is open with the robot connected.
+Every feature of Conduit is free for **5 hours of use every week**: every sensor and camera, LiDAR, the game controller, background publishing, recording and sharing recordings, Dashboards and driving robots. **Conduit Plus** (monthly, yearly or a one-time Lifetime purchase) removes the weekly limit; no feature is for Conduit Plus only. Time counts only while a subscriber receives a topic, a recording runs, a Dashboard's controls run on a connected robot, or live data is on screen.
 
 If you bought any of the one-time features of Conduit 2 (Back Cameras, LiDAR, Game Controller, Background Mode or Recording Export), you have Conduit Plus at no charge, for good (**Founder**).
 
@@ -449,7 +449,7 @@ Delete and reinstall the app. This clears:
 
 Purchases are tied to your Apple Account. After reinstalling, tap Settings → Conduit Plus → **Restore Purchases**.
 
-To see the setup tour again without resetting anything, tap Settings → About & Help → **Replay Onboarding**.
+To see the setup tour again without resetting anything, tap Settings → **Help** → **Replay Onboarding**.
 
 ### Is my data sent to the cloud?
 
@@ -460,6 +460,6 @@ To see the setup tour again without resetting anything, tap Settings → About &
 - Is never uploaded to external servers
 - Is never shared with third parties
 
-Firebase Analytics collects anonymous app usage statistics only, with no sensor values. To turn it off, open Settings → About & Help → Privacy and turn off **Send Usage Statistics**.
+Firebase Analytics collects anonymous app usage statistics only, with no sensor values. To turn it off, open Settings → **About** and, under Privacy, turn off **Send Usage Statistics**.
 
 See our [Privacy Policy](privacy.md) for details.

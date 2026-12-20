@@ -1,14 +1,14 @@
 ---
 title: Teleoperation with a game controller
-description: Drive a ROS 2 robot from a game controller or from Conduit's Robots drive view, through teleop_twist_joy and a watchdog that stops the robot when the link drops.
+description: Drive a ROS 2 robot from a game controller or from a Conduit Dashboard with Mobile robot controls, through teleop_twist_joy and a watchdog that stops the robot when the link drops.
 ---
 
 # Teleoperation with a game controller
 
 !!! note "Requires Conduit 2.5 or later"
-    The Joy layout and the setup on this page need **Conduit 2.5 or later**. Settings → **About & Help** shows your version. Conduit 2.4 and earlier publish an older Joy layout with Best Effort QoS (see the next box).
+    The Joy layout and the setup on this page need **Conduit 2.5 or later**. Settings → **About** shows your version. Conduit 2.4 and earlier publish an older Joy layout with Best Effort QoS (see the next box).
 
-Conduit's **Game Controller** sensor publishes `sensor_msgs/msg/Joy` from any controller paired with your iPhone, iPad or Mac (Xbox, PlayStation, MFi). It publishes on **`/conduit/joy`**: the sensor's topic is `joy`, under Conduit's namespace, which is `conduit` unless you changed Settings → **Namespace** (then it is `/<namespace>/joy`). That is why the commands below pass `joy_topic:=/conduit/joy`. (Conduit 3.0's [drive view](#drive-view) uses `/joy` instead.) On the robot, [`teleop_twist_joy`](https://github.com/ros2/teleop_twist_joy) turns the Joy messages into velocity commands. This page sets that up with **`conduit_teleop`**, a ROS 2 package in this repository.
+Conduit's **Game Controller** sensor publishes `sensor_msgs/msg/Joy` from any controller paired with your iPhone, iPad or Mac (Xbox, PlayStation, MFi). It publishes on **`/conduit/joy`**: the sensor's topic is `joy`, under Conduit's namespace, which is `conduit` unless you changed Settings → **Namespace** (then it is `/<namespace>/joy`). That is why the commands below pass `joy_topic:=/conduit/joy`. (A Dashboard with Mobile robot controls sends its Joy on `/joy` instead; see [Drive from a Dashboard](#drive-from-a-dashboard).) On the robot, [`teleop_twist_joy`](https://github.com/ros2/teleop_twist_joy) turns the Joy messages into velocity commands. This page sets that up with **`conduit_teleop`**, a ROS 2 package in this repository.
 
 !!! warning "Conduit 2.5 changes the Joy message to the ROS 2 `joy` layout"
     From Conduit 2.5, Game Controller publishes `Joy` exactly like the ROS 2 `joy` package's `game_controller_node`. Compared with Conduit 2.4 and earlier:
@@ -52,7 +52,7 @@ The layout is the one that `game_controller_node` publishes in ROS 2 Jazzy (`joy
 
 A Siri Remote (Apple TV remote) sends its touch surface as the left stick (`axes[0]`, `axes[1]`), and its A, X and Menu buttons as `buttons[0]`, `buttons[2]` and `buttons[6]`.
 
-Conduit publishes Joy at 50 Hz while a controller is connected, and stops when the controller disconnects.
+The Game Controller sensor is under **Status** in Sensors, and can be switched on only while a controller is connected. It publishes Joy at 50 Hz by default while a controller is connected. When the controller disconnects, it stops and the sensor switches off.
 
 ## Host setup with `conduit_teleop`
 
@@ -63,7 +63,7 @@ Conduit publishes Joy at 50 Hz while a controller is connected, and stops when t
 ```
 
 - **`teleop_twist_joy`** uses `config/teleop_twist_joy.yaml`, or the file you pass as `params_file`. Hold **LB / L1** (`buttons[9]`) to drive. The left stick's up / down sets `linear.x` and its left / right sets `angular.z`. Releasing LB sends one zero twist. Turbo is off, because `teleop_twist_joy` checks the turbo button before the deadman, so a turbo button would drive the robot without LB held.
-- **`joy_watchdog`** forwards the twist while the newest Joy is younger than 0.5 s. When Joy stops arriving, it publishes a zero twist at 10 Hz for 1 s and then goes quiet until Joy comes back. That happens when Wi-Fi drops, the controller disconnects, or Conduit goes to the background. `teleop_twist_joy` alone would leave a robot that keeps its last command moving.
+- **`joy_watchdog`** forwards the twist while the newest Joy is younger than 0.5 s. When Joy stops arriving, it publishes a zero twist at 10 Hz for 1 s and then goes quiet until Joy comes back. That happens when Wi-Fi drops, the controller disconnects, Conduit stops publishing (for example in the background with Background Publishing off), or you leave a Dashboard that drives. `teleop_twist_joy` alone would leave a robot that keeps its last command moving.
 
 ### Install (ROS 2 Jazzy)
 
@@ -110,32 +110,38 @@ Keep the rest of the copy as it is, including the `teleop_twist_joy_node:` key. 
 !!! danger "Not an emergency stop"
     Neither Conduit nor `conduit_teleop` is a safety system. Keep the robot's own emergency stop within reach.
 
-## Drive view
+## Drive from a Dashboard
 
-!!! note "Requires Conduit 3.0"
-    The drive view is part of Robots, which Conduit 3.0 adds. The Game Controller sensor above
-    works from Conduit 2.5.
+!!! note "Requires Conduit 3.1"
+    Mobile robot controls on a Dashboard need **Conduit 3.1 or later**. The Game Controller
+    sensor above works from Conduit 2.5.
 
-Conduit 3.0's [Robots](robots.md) drive view sends the same Joy layout at 50 Hz while it is
-open (reliable, KEEP_LAST 1), on the robot profile's **Joy output** topic, which is **`/joy`** by default.
-For it, launch `conduit_teleop` with the default `joy_topic`:
+A [Dashboard](robots.md) with **Mobile robot** controls sends the same Joy layout at 50 Hz while
+it is open and the robot link is up (reliable, KEEP_LAST 1), on its **Joy output** topic, which
+is **`/joy`** by default ("Joy on /joy" in Add to Dashboard; change it in **Edit** under
+**Controls**). For it, launch `conduit_teleop` with the default `joy_topic`:
 
 ```bash
 ros2 launch conduit_teleop conduit_teleop.launch.py
 ```
 
-The two Joy sources use different topics: the drive view publishes `/joy`, the Game Controller
+The two Joy sources use different topics: a Dashboard publishes `/joy`, the Game Controller
 sensor `/conduit/joy`. Point `conduit_teleop` at one of them, not both: the default `joy_topic`
-to drive from the drive view, `joy_topic:=/conduit/joy` to drive with the Game Controller sensor.
-If you set a profile's Joy output to the sensor's topic, Conduit asks before it opens the drive
-view and pauses the sensor while the drive view is open.
+to drive from a Dashboard, `joy_topic:=/conduit/joy` to drive with the Game Controller sensor.
+If you set a Dashboard's Joy output to the sensor's topic while the sensor is on, Conduit asks
+"Pause Sensors While Driving?" before the controls start; **Pause and Drive** pauses the sensor
+while the Dashboard is open, and it starts again when you leave the Dashboard.
 
-In the drive view, touching the on-screen joystick (or holding Space on a hardware keyboard, or
-LB / L1 on a controller) holds `buttons[9]`. The gear panel's **Max speed** (25%, 50%, 75% or
-100%) scales the stick on the phone, for both the forward and the turn rate. At 100% the parameter
-file's scales are the top speeds; every drive view opens at 50%, half of them. The watchdog
-behaves the same for both sources. See [Drive a mobile robot](robots-mobile.md) for the drive
-view itself.
+On a Dashboard, touching the stick, holding Space on a hardware keyboard, or holding LB / L1 on a
+game controller holds `buttons[9]`. While LB / L1 holds it, the rest of the controller goes out in
+the same message, in the layout above. Conduit forces `buttons[10]` to 0 unless `buttons[9]` is
+held, and sends every axis at 0 and every button released while nothing may drive. **Max speed**
+in **Drive settings** (25%, 50%, 75% or 100%) scales the left stick (`axes[0]` and `axes[1]`)
+from the stick, the keys and a controller alike, for both the forward and the turn rate. At 100%
+the parameter file's scales are the top speeds; Max speed starts at 50%, half of them, each time
+you open the Dashboard. The watchdog behaves the same for both sources. See
+[Drive a mobile robot](robots-mobile.md) for the Dashboard itself, and
+[What stops the robot](robots-mobile.md#what-stops-the-robot).
 
 ### Kachaka
 
@@ -153,18 +159,18 @@ ros2 launch conduit_teleop kachaka.launch.py
   `teleop_twist_joy.yaml` (same axes, deadman and turbo off) with full-stick speeds of
   **0.3 m/s** and **1.57 rad/s**. The bridge divides `cmd_vel` by exactly these maximums, so at
   Max speed 100% full stick is Kachaka's top speed. At the default 50% the top is 0.15 m/s and
-  0.79 rad/s. The default file's 0.5 m/s would ask for more than Kachaka's top speed beyond 60 %
+  0.79 rad/s. The default file's 0.5 m/s would ask for more than Kachaka's top speed beyond 60%
   of the stick.
 - Two seconds after start it calls `<kachaka_namespace>/manual_control/set_enabled` with `true`.
 
 | argument | default | meaning |
 | --- | --- | --- |
-| `joy_topic` | `/joy` | Joy input: the drive view's Joy topic. |
+| `joy_topic` | `/joy` | Joy input: the Joy output of the Dashboard that drives the Kachaka. |
 | `kachaka_namespace` | `/kachaka` | Namespace of the kachaka-api ROS 2 bridge. |
 
 ## Troubleshooting
 
-- **The drive view is open but the robot does not move.** Check that Joy arrives on the profile's Joy topic: `ros2 topic hz /joy`. Then check that `conduit_teleop` listens on that topic (its default `joy_topic` is `/joy`) and that you are touching the stick, which is the deadman.
+- **A Dashboard with Mobile robot controls is open but the robot does not move.** Check that Joy arrives on the Dashboard's Joy output: `ros2 topic hz /joy`. Then check that `conduit_teleop` listens on that topic (its default `joy_topic` is `/joy`) and that you are touching the stick, which is the deadman. If the Dashboard says "Release and touch again to drive", let go of every input and press again.
 - **Nothing on `/cmd_vel` while you hold LB, and `ros2 topic hz /conduit/joy` shows nothing.** No Joy reaches the host. Check the topic name (`ros2 topic list | grep joy`), the domain ID and the transport.
 - **The robot turns the wrong way.** Remove any axis inversion you set up for Conduit 2.4 or earlier.
 - **Nothing on `/cmd_vel` although Joy arrives.** Hold LB (`buttons[9]`). Check `ros2 topic echo /conduit/joy --field buttons` while you press it.

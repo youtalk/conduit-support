@@ -51,7 +51,7 @@ On a Mac, Conduit can use:
 
 Macs have no motion sensors, GPS, barometer or LiDAR, so those sensors show as **Not Available**.
 
-In [Robots](robots.md) (Conduit 3), the robot arm view only watches on a Mac; moving the arm needs an iPhone or iPad.
+On a Mac, a Dashboard with [Robot arm](robots-arm.md) controls shows the arm's status and does not move it; moving the arm needs an iPhone or iPad. [Mobile robot](robots-mobile.md) controls drive from a Mac with the keyboard, a game controller or the on-screen stick.
 
 ## Background publishing
 

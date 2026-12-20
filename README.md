@@ -120,7 +120,7 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 
 ### Robots
 
-Conduit 3 subscribes as well as publishes: watch a robot's camera, map and diagnostics, and drive it from the phone. See [Robots](docs/robots.md).
+Conduit subscribes as well as publishes. A Dashboard shows a robot's ROS 2 topics as pictures, maps, plots and diagnostics, and a Dashboard with controls drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md).
 
 <table>
 <tr>
@@ -298,8 +298,8 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 - [Sensors and topics](docs/sensors.md): every topic, message type, rate and frame
 - [Recording (MCAP)](docs/recording.md): record, open and share MCAP files
 - [On-demand capture](docs/on-demand-capture.md): publish only when subscribed
-- [Game controller teleop](docs/teleop.md): drive a robot with `teleop_twist_joy`
-- [Robots](docs/robots.md): watch and drive a ROS 2 robot
+- [Game controller teleop](docs/teleop.md): drive a robot with a game controller through `teleop_twist_joy`
+- [Robots](docs/robots.md): watch a ROS 2 robot in a Dashboard and drive it from there
 - [Conduit Plus](docs/plus.md): weekly free time, plans and Founder
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Known issues](docs/known-issues.md)
 - [Privacy policy](docs/privacy.md)
