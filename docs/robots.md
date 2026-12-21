@@ -178,12 +178,13 @@ limit. Time counts while at least one of these runs, and only once when several 
 - **Driving**: a Dashboard's controls run on a connected robot, whether or not the robot moves.
   On iPhone and iPad this counts only while Conduit is in the foreground; a Mac counts in the
   background too.
-- **Watching**: a live picture or live data is on screen, on a Dashboard, in a sensor's row or
-  beside the sensor list. A Dashboard that only watches counts too.
+- **Watching**: a live picture or live data from the ROS 2 host is on screen, on a Dashboard or
+  in Picture in Picture. A Dashboard that only watches counts too.
 - **Sending**: a ROS 2 subscriber is connected to a topic Conduit publishes.
 - **Recording**: a recording runs, with or without a connection.
 
-Being online uses no time by itself. The count is kept on each device, and a new week starts on
+Being online uses no time by itself, and neither do the pictures and graphs of the device's own
+sensors, on a Dashboard or anywhere else. The count is kept on each device, and a new week starts on
 Monday at 00:00 in the device's time zone. The ticks around the Start button show how much is
 left, and Settings → Conduit Plus says it in numbers. Conduit warns when 30 minutes are left, and
 again at 5 minutes.

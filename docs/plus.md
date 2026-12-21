@@ -18,9 +18,12 @@ same time:
   count);
 - records an MCAP file, with or without publishing;
 - runs a Dashboard's controls on a connected robot, whether or not the robot moves;
-- shows a live picture or live data: on a Dashboard, in a sensor's row or beside the sensor list.
+- shows a live picture or live data from a ROS 2 host: on a Dashboard or in Picture in Picture.
 
-Being online uses no time by itself, and neither does the Zenoh router of Conduit for Mac.
+Being online uses no time by itself, and neither does the Zenoh router of Conduit for Mac. The
+pictures and graphs of the device's own sensors never count, wherever they are shown: in a
+sensor's row, on This Device, in a preview or on a Dashboard. Sending them to a subscriber or
+recording them counts as usual.
 
 Time is counted by the second. On iPhone and iPad, publishing and recording keep counting in the
 background, a Dashboard's controls count only while Conduit is on screen, and live data counts
