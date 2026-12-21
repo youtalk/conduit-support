@@ -8,9 +8,9 @@
 
 </div>
 
-**Your iPhone, iPad or Mac as a ROS 2 sensor**
+**Your robot, on every screen: ROS 2 Dashboards and sensors on iPhone, iPad and Mac**
 
-Conduit publishes the sensors of your Apple device to a ROS 2 graph over **Zenoh** or **DDS**. No bridge, no `rcl` / `rclcpp`, nothing to build on the device. Scan a QR code from your ROS 2 PC and the topics show up in `ros2 topic list`.
+Conduit shows your robot's ROS 2 topics in a **Dashboard** of cameras, maps, plots and diagnostics, and drives the robot from the same screen: on an iPhone, and since Conduit 3.1 on the big screen of an iPad or a Mac. It also publishes the sensors of your Apple device to a ROS 2 graph over **Zenoh** or **DDS**. No bridge, no `rcl` / `rclcpp`, nothing to build on the device. Scan a QR code from your ROS 2 PC and the topics show up in `ros2 topic list`.
 Conduit has been downloaded over 10,000 times and has ranked as high as **#4 in Developer Tools** on the Japanese App Store.
 
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20|%20Jazzy%20|%20Kilted%20|%20Lyrical%20|%20Rolling-22314E?style=for-the-badge)](https://docs.ros.org)
@@ -73,6 +73,40 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 
 ---
 
+## Dashboards on iPhone, iPad and Mac
+
+Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, plots of any numeric field, and diagnostics. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md).
+
+New in Conduit 3.1:
+
+- On the big screen of an iPad or a Mac, up to 16 panels side by side, with your Dashboards in the sidebar.
+- One panel full screen, with others in corner windows over it.
+- Add a field to a plot already on the Dashboard, to compare it with the others.
+- On a Mac: Picture in Picture from a panel's menu, the menu bar and ⌘ keyboard shortcuts. Moving a robot arm needs an iPhone or iPad.
+
+No robot? [Try the demo robots](docs/robots-demo.md): one command starts a simulated mobile robot and a simulated robot arm.
+
+<table>
+<tr>
+<td align="center" width="50%">
+<a href="https://www.youtube.com/watch?v=B694Cy0oDAM">
+<img src="https://img.youtube.com/vi/B694Cy0oDAM/0.jpg" width="400" alt="Drive a mobile robot"><br>
+<b>Drive a mobile robot</b>
+</a><br>
+<sub>Drive a robot through its own camera from your iPhone</sub>
+</td>
+<td align="center" width="50%">
+<a href="https://www.youtube.com/watch?v=uh4nqTR3q_o">
+<img src="https://img.youtube.com/vi/uh4nqTR3q_o/0.jpg" width="400" alt="Move a robot arm"><br>
+<b>Move a robot arm</b>
+</a><br>
+<sub>Move a MoveIt Servo arm by moving your iPhone</sub>
+</td>
+</tr>
+</table>
+
+---
+
 ## Demo videos
 
 <table>
@@ -115,29 +149,6 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 <sub>Record every topic to an MCAP file for Foxglove or ros2 bag</sub>
 </td>
 <td align="center" width="33%"></td>
-</tr>
-</table>
-
-### Robots
-
-Conduit subscribes as well as publishes. A Dashboard shows a robot's ROS 2 topics as pictures, maps, plots and diagnostics, and a Dashboard with controls drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md).
-
-<table>
-<tr>
-<td align="center" width="50%">
-<a href="https://www.youtube.com/watch?v=B694Cy0oDAM">
-<img src="https://img.youtube.com/vi/B694Cy0oDAM/0.jpg" width="400" alt="Drive a mobile robot"><br>
-<b>Drive a mobile robot</b>
-</a><br>
-<sub>Drive a robot through its own camera from your iPhone</sub>
-</td>
-<td align="center" width="50%">
-<a href="https://www.youtube.com/watch?v=uh4nqTR3q_o">
-<img src="https://img.youtube.com/vi/uh4nqTR3q_o/0.jpg" width="400" alt="Move a robot arm"><br>
-<b>Move a robot arm</b>
-</a><br>
-<sub>Move a MoveIt Servo arm by moving your iPhone</sub>
-</td>
 </tr>
 </table>
 

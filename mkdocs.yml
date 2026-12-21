@@ -1,6 +1,6 @@
 site_name: Conduit
 site_url: https://conduit.direct/
-site_description: Turn your Apple device into a ROS 2 sensor publisher
+site_description: ROS 2 Dashboards and sensors on iPhone, iPad and Mac
 repo_url: https://github.com/youtalk/conduit-support
 repo_name: youtalk/conduit-support
 edit_uri: edit/main/docs/
