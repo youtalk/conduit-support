@@ -28,7 +28,7 @@ BUILT FOR ROS 2 DEVELOPERS
 • Keep publishing in the background while GPS or the microphone is on, with a Live Activity on the Lock Screen
 
 CONDUIT PLUS
-Every feature is free for 5 hours of use each week. Time counts only while a ROS 2 subscriber receives Conduit's data, a recording runs, a robot's controls run, or live data is on screen. Conduit Plus (monthly, yearly or lifetime) removes the limit.
+Every feature is free for 5 hours of use each week. Time counts only while a ROS 2 subscriber receives Conduit's data, a recording runs, a robot's controls run, or a ROS 2 computer's live data is on screen. Conduit Plus (monthly, yearly or lifetime) removes the limit.
 
 REQUIREMENTS
 A computer running ROS 2 on the same network. Conduit is a developer tool; it is not an emergency stop, so keep your robot's own stop within reach.

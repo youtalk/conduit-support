@@ -18,7 +18,7 @@ Settings > Zenoh Router has a switch, off by default, that runs a Zenoh router i
 PERMISSIONS
 The camera is used for the camera sensors and live pictures and, with ARKit, for the Device Pose sensor and arm teleoperation (motion tracking). Sensor and robot data go only to the ROS 2 computer or router the user configures.
 
-CONDUIT PLUS (UNCHANGED SINCE 3.0)
-- Every feature is free for 5 hours of use each week on each device. Time counts only while a ROS 2 subscriber receives Conduit's data, a recording runs, a Dashboard's controls run on a connected robot, or live data is on screen. The week starts on Monday at 00:00 local time.
+CONDUIT PLUS (SAME PRODUCTS AS 3.0)
+- Every feature is free for 5 hours of use each week on each device. Time counts only while a ROS 2 subscriber receives Conduit's data, a recording runs, a Dashboard's controls run on a connected robot, or live data from the ROS 2 computer is on screen. The device's own sensor pictures and graphs never count. The week starts on Monday at 00:00 local time.
 - Conduit Plus (Monthly, Yearly or Lifetime) removes the limit. Restore Purchases is on the paywall and in Settings > Conduit Plus.
 - Conduit Plus (Monthly, Yearly, Lifetime) can be purchased with a sandbox account to test the unlimited plan.

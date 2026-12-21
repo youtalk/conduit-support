@@ -10,6 +10,7 @@ DASHBOARDS
 
 SENSORS
 • Live pictures and graphs of the numeric sensors in the Sensors list.
+• Before Start, preview a sensor in This Device: tap its tile, or its Preview mark in the Sensors list on iPhone. Nothing is sent or recorded, and your own sensors' pictures and graphs never use the free time.
 • Sensors your device can never have are hidden.
 • USB webcams on a Mac and an iPad.
 
