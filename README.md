@@ -206,19 +206,19 @@ Every feature is free for 5 hours of use every week. **Conduit Plus** (monthly, 
 <sub>Tap Start to publish, or touch and hold it to record or do both</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/motion.png" width="180" alt="Motion sensors while publishing and recording"><br>
+<img src="images/motion.png" width="180" alt="The Sensors tab's Motion section while recording: IMU, GPS and Magnetic Field with live graphs and rates"><br>
 <b>Motion</b><br>
 <sub>IMU, GPS, Magnetic Field, Proximity and Device Pose with live rates</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/perception.png" width="180" alt="Perception sensors"><br>
+<img src="images/perception.png" width="180" alt="The Sensors tab's Perception section: Microphone and the Wide Camera on, with a live picture"><br>
 <b>Perception</b><br>
 <sub>Microphone, cameras and LiDAR</sub>
 </td>
 </tr>
 <tr>
 <td align="center" width="25%">
-<img src="images/status.png" width="180" alt="Status sensors"><br>
+<img src="images/status.png" width="180" alt="The Sensors tab's Status section: Battery, Thermal and Barometer with live graphs"><br>
 <b>Status</b><br>
 <sub>Battery, Thermal, Barometer, Illuminance and Game Controller</sub>
 </td>
