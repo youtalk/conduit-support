@@ -37,6 +37,10 @@ Notes on some sensors:
 - **Game Controller** uses the layout of the ROS 2 `joy` package's `game_controller_node`. See [Teleoperation](teleop.md#joy-layout).
 - **Device Pose** (Conduit 3) uses ARKit world tracking. It publishes only while tracking is normal. It cannot run together with Illuminance or with a camera stream, except the wide camera while LiDAR is on.
 
+## Previewing a sensor before Start (Conduit 3.1)
+
+Before Start, every sensor that is on has a tile in **This Device** that waits with **Tap to preview** (**Click to preview** on a Mac). Tap it to run that sensor for This Device only: nothing is sent or recorded, and it uses no free time. On iPhone, tap the gray **Preview** mark in the sensor's row to open This Device with that tile. Leaving This Device stops the preview. **Start** runs every sensor as before.
+
 ## Camera topics
 
 Each camera publishes on its own topics under `/conduit/camera/<camera>/`:
