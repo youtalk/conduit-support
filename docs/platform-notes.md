@@ -53,6 +53,8 @@ Macs have no motion sensors, GPS, barometer or LiDAR, so those sensors show as *
 
 On a Mac, a Dashboard with [Robot arm](robots-arm.md) controls shows the arm's status and does not move it; moving the arm needs an iPhone or iPad. [Mobile robot](robots-mobile.md) controls drive from a Mac with the keyboard, a game controller or the on-screen stick.
 
+Conduit for Mac can also run a Zenoh router that phones and ROS 2 computers connect to: see [Zenoh router on a Mac](mac-router.md).
+
 ## Background publishing
 
 Settings → Publishing → **Background Publishing** keeps sensors publishing after you leave the app.

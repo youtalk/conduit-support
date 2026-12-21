@@ -21,7 +21,7 @@ The default RMW on Humble, Jazzy, Kilted, Lyrical and Rolling is Fast DDS (`rmw_
 | | Zenoh | DDS (CycloneDDS) |
 |---|-------|-------------------|
 | ROS 2 RMW | `rmw_zenoh_cpp` | `rmw_cyclonedds_cpp` |
-| Router required | Yes (`rmw_zenohd`) | No |
+| Router required | Yes (`rmw_zenohd`, or [Conduit for Mac](mac-router.md)) | No |
 | Discovery | Through the router | Multicast; add peers for unicast on top (hybrid) |
 | Network traffic | TCP, port 7447 by default | UDP, from `7400 + 250 × domain ID` |
 | Across subnets | Yes | No (same LAN only) |

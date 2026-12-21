@@ -43,6 +43,7 @@ nav:
   - Get started:
       - Connect with a QR code: pair.md
       - Zenoh or DDS: transports.md
+      - Zenoh router on a Mac: mac-router.md
       - Platform notes: platform-notes.md
   - Guides:
       - Sensors and topics: sensors.md

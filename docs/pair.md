@@ -115,6 +115,9 @@ docker exec -it conduit-router with-ros ros2 topic echo /conduit/imu
 
 The router keeps running after the script ends, and starts again with Docker, so Conduit reconnects without a new QR code. Run the script again to pair another iPhone with the same router. Stop it with `docker stop conduit-router`.
 
+!!! tip "On a Mac, without Docker"
+    Conduit for Mac can run the Zenoh router itself and shows its own QR code for the iPhone: see [Zenoh router on a Mac](mac-router.md).
+
 ## Tailscale
 
 To pair over the internet or across subnets, put the iPhone and the PC on one tailnet and run the script with `--tailscale`. Tailscale works with Zenoh only, so set `RMW_IMPLEMENTATION=rmw_zenoh_cpp` first.
