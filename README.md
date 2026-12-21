@@ -223,12 +223,12 @@ Every feature is free for 5 hours of use every week. **Conduit Plus** (monthly, 
 <sub>Battery, Thermal, Barometer, Illuminance and Game Controller</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/recordings.png" width="180" alt="Recordings"><br>
+<img src="images/recordings.png" width="180" alt="The Recordings tab: Record to File and the MCAP files on the device"><br>
 <b>Recordings</b><br>
-<sub>MCAP files on the device, in the Recordings tab</sub>
+<sub>Record to File, and the MCAP files on the device</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/settings.png" width="180" alt="Settings"><br>
+<img src="images/settings.png" width="180" alt="The Settings tab: Connect with a QR code, Transport, router, Domain ID and Distribution"><br>
 <b>Settings</b><br>
 <sub>Transport, router, Domain ID and Distribution</sub>
 </td>
