@@ -6,7 +6,7 @@ The Mac must stay on the network that the phones and the ROS 2 computers use, wi
 
 ## Turn it on
 
-1. In Conduit on the Mac, open Settings (gear icon).
+1. In Conduit on the Mac, open **Settings** (⌘,).
 2. Under **Zenoh Router**, turn on **Run a Zenoh router on this Mac**.
 
 The status line reads **Running on port 7447**, and the rows below it show the Mac's address. The Mac's own connection now goes to its router: **Router Address** reads **This Mac**. When you turn the switch off, the address you had before comes back.

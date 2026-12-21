@@ -6,6 +6,23 @@ Common issues and solutions for Conduit.
 
 > **Which transport are you using?** Check Settings → Transport in the Conduit app. Zenoh and DDS have different failure modes. Zenoh issues are under "Connection issues" and "Topic issues" below; DDS-specific issues are in "DDS transport issues" at the bottom of this page.
 
+> **No network for this page?** In Conduit, Settings → **Help** → **Can't Connect?** lists the main checks for the transport Conduit is set to, with its own Domain ID and Distribution. It opens without a network.
+
+## Status words
+
+What Conduit says about the connection and about a topic's data (also in Settings → **Help** → **Status Words**):
+
+| Word | Meaning |
+|---|---|
+| **Online** | Conduit's session is running. On Zenoh it has reached the router. On DDS it has joined the domain, which does not say that a host was found there. |
+| **Connecting** | Conduit is opening the connection. After a lost connection it tries again by itself. |
+| **Offline** | No session is running. On a Dashboard, a panel of a host's topic and the controls say it while there is no connection to the robot. |
+| **Live** | The sensor is publishing, or the panel is receiving its topic. |
+| **Idle** | Nothing asks for the topic, so nothing is produced. With **Publish only when subscribed** on, a sensor's row says **Idle · no subscriber** until a ROS 2 subscriber connects, a recording runs or its picture is opened. |
+| **Stale** | Data arrived and then stopped. What was shown last stays on screen until new data arrives. |
+| **No data** | The host lists a publisher of the topic, but nothing arrived for 3 seconds. Check Distribution first, then the topic's QoS. |
+| **Not running** | A topic of this device that nothing publishes now: its sensor is off, or no session is running. |
+
 ## Connection issues
 
 ### "Connection Failed: Timeout"
@@ -24,6 +41,7 @@ Common issues and solutions for Conduit.
    export RMW_IMPLEMENTATION=rmw_zenoh_cpp
    ros2 run rmw_zenoh_cpp rmw_zenohd
    ```
+   If Conduit for Mac is your router, its status line under Settings → **Zenoh Router** on the Mac must say that a router is running on the port. See [Zenoh router on a Mac](mac-router.md).
 
 2. **Check IP address**:
    ```bash
@@ -35,7 +53,7 @@ Common issues and solutions for Conduit.
 
 3. **Verify same network**: iPhone and ROS 2 system must be on same WiFi/LAN
 
-4. **Allow Local Network access**: iOS Settings → Privacy & Security → Local Network → Conduit must be on.
+4. **Allow Local Network access**: iOS Settings → Privacy & Security → Local Network → Conduit must be on. On a Mac: System Settings → Privacy & Security → Local Network.
 
 5. **Test connectivity**:
    ```bash
@@ -141,7 +159,7 @@ Common issues and solutions for Conduit.
    ros2 run rmw_zenoh_cpp rmw_zenohd
    ```
 
-5. **Check app connection state**: Should show "Publishing"
+5. **Check app connection state**: Conduit should say **Online**
 
 ### Topic appears but `ros2 topic echo` shows no data
 
@@ -149,9 +167,9 @@ Common issues and solutions for Conduit.
 
 **Solutions:**
 
-1. **Check for "Waiting for subscriber"**:
-   - If the sensor row says Waiting for subscriber, Settings → Publishing → **Publish only when subscribed** is on and no subscription matches the topic. The message count and rate in the next item do not apply to a waiting row.
-   - See [Why does a sensor say "Waiting for subscriber"?](faq.md#why-does-a-sensor-say-waiting-for-subscriber)
+1. **Check for "Idle · no subscriber"**:
+   - If the sensor row says **Idle · no subscriber** (**Waiting for subscriber** before Conduit 3.1), Settings → Publishing → **Publish only when subscribed** is on and no subscription matches the topic. The message count and rate in the next item do not apply to that row.
+   - See [Why does a sensor say "Idle · no subscriber"?](faq.md#why-does-a-sensor-say-waiting-for-subscriber)
 
 2. **Verify sensor is publishing**:
    - Check message count in app (should be increasing)
@@ -179,14 +197,15 @@ Common issues and solutions for Conduit.
 
 2. **Restart app** after granting permission
 
-### "LiDAR Not Available"
+### LiDAR not available
 
 **Reasons:**
 
 1. **Device doesn't have LiDAR**:
    - iPhone: iPhone 12 Pro or later Pro models
    - iPad: iPad Pro (2020 or later)
-   - Mac: not available
+   - Mac: no LiDAR, so the Sensors tab does not list it
+   - On an iPhone or iPad without LiDAR, the row says "Requires iPhone 12 Pro+ or iPad Pro (2020+)"
 
 2. **Camera permission required**: LiDAR uses ARKit which requires camera access
 
@@ -221,7 +240,7 @@ Common issues and solutions for Conduit.
 
 **Solutions:**
 
-1. **Check connection state**: Must show "Publishing"
+1. **Check connection state**: Conduit must say **Online**
 
 2. **Verify sensor permission**: Check iOS Settings → Privacy
 
@@ -235,7 +254,7 @@ Common issues and solutions for Conduit.
 
 ### macOS: IMU not available
 
-**Expected behavior**: On Mac, Conduit offers only Camera, Microphone, Battery, Thermal and Game Controller. IMU, Magnetometer, Barometer, Illuminance, GPS, Proximity, LiDAR and Device Pose are not available.
+**Expected behavior**: On Mac, Conduit offers only Camera, Microphone, Battery, Thermal and Game Controller. IMU, Magnetometer, Barometer, Illuminance, GPS, Proximity, LiDAR and Device Pose are not available, and the Sensors tab does not list them.
 
 **Workaround**: Use an iPhone or iPad for those sensors. See [Platform notes](platform-notes.md).
 
@@ -339,7 +358,7 @@ Common issues and solutions for Conduit.
 
 ### No topics appear when using DDS
 
-**Problem:** App shows "Publishing" but `ros2 topic list` on the ROS 2 host returns nothing.
+**Problem:** Conduit says **Online** but `ros2 topic list` on the ROS 2 host returns nothing. On DDS, **Online** means that Conduit joined the domain, not that it found the host.
 
 **Solutions:**
 
@@ -406,7 +425,7 @@ Any time you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, `CYCLONEDDS_URI`, or 
 
 3. **Large messages (Camera, LiDAR):** Add peers (Settings → **Discovery** → **Peers**) so data also goes over unicast. Fragmented RTPS data over consumer Wi-Fi multicast is unreliable — see [known-issues.md](known-issues.md).
 
-4. **"Waiting for subscriber" on the sensor row:** **Publish only when subscribed** (Settings → Publishing) is on and no subscription matches the topic. Check the subscriber's QoS (best effort, see item 1), or turn the setting off. See [On-demand capture](on-demand-capture.md).
+4. **"Idle · no subscriber" on the sensor row:** **Publish only when subscribed** (Settings → Publishing) is on and no subscription matches the topic. Check the subscriber's QoS (best effort, see item 1), or turn the setting off. See [On-demand capture](on-demand-capture.md).
 
 ### Topics arrive but Conduit is missing from `ros2 node list` (Fast DDS)
 
@@ -431,7 +450,7 @@ Any time you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, `CYCLONEDDS_URI`, or 
 
 ### Disconnect takes several seconds (DDS)
 
-**Problem:** After you press Stop, it can take a few seconds before "Publishing" clears.
+**Problem:** After you press Stop, it can take a few seconds before Conduit is **Offline** again.
 
 **Expected behavior:** Closing the DDS publishers and participant can take a moment. No action is needed. See [known-issues.md](known-issues.md).
 

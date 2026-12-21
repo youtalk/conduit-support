@@ -45,7 +45,7 @@ QR pairing needs Conduit 2.6.0 or later. See [Connect with a QR code](docs/pair.
     export ROS_DOMAIN_ID=0  # 0-232
     ros2 run rmw_zenoh_cpp rmw_zenohd
     ```
-2. In Conduit, open Settings: **Transport** Zenoh, **Router Address** the PC's IP, **Router Port** `7447`, **Domain ID** the same as the PC, and **Distribution** your ROS 2 release (Lyrical for new installs). Tap **Done**.
+2. In Conduit, open Settings: **Transport** Zenoh, **Router Address** the PC's IP, **Router Port** `7447`, **Domain ID** the same as the PC, and **Distribution** your ROS 2 release (Lyrical for new installs). Settings are saved as you change them.
 3. Turn on sensors and tap Start.
 4. Check: `ros2 topic echo /conduit/imu`
 
@@ -63,7 +63,7 @@ QR pairing needs Conduit 2.6.0 or later. See [Connect with a QR code](docs/pair.
     ros2 daemon stop
     ```
     Settings → Discovery → **This Device** in Conduit shows the iPhone's address.
-2. In Conduit, open Settings: **Transport** DDS, **Domain ID** the same as the PC, **Distribution** your ROS 2 release. In **Discovery**, add the PC's IP under **Peers** and pick **en0 (WiFi)** as the **Network Interface**. Tap **Done**.
+2. In Conduit, open Settings: **Transport** DDS, **Domain ID** the same as the PC, **Distribution** your ROS 2 release. In **Discovery**, add the PC's IP under **Peers** and pick **en0 (WiFi)** as the **Network Interface**.
 3. Turn on sensors and tap Start.
 4. Check: `ros2 topic echo /conduit/imu --qos-reliability best_effort`
 
@@ -157,22 +157,22 @@ Every topic, message type and frame: [Sensors and topics](docs/sensors.md).
 
 | Device | Sensors |
 |--------|---------|
-| iPhone (iOS 16+) | All 13. LiDAR on Pro models (iPhone 12 Pro and later) |
-| iPad (iPadOS 16+) | All except Proximity. LiDAR on iPad Pro (2020 and later) |
-| Mac (macOS 13+, Mac Catalyst) | Camera, Microphone, Battery, Thermal, Game Controller |
+| iPhone (iOS 18+) | All 13. LiDAR on Pro models (iPhone 12 Pro and later) |
+| iPad (iPadOS 18+) | All except Proximity. LiDAR on iPad Pro (2020 and later). USB webcams too |
+| Mac (macOS 15+, Mac Catalyst) | Camera (built-in and USB webcams), Microphone, Battery, Thermal, Game Controller |
 
 ### Transports
 
 | Transport | ROS 2 RMW | Router required | Best for |
 |-----------|-----------|-----------------|----------|
-| **Zenoh** | `rmw_zenoh_cpp` | Yes (`rmw_zenohd`) | Across subnets, over Tailscale, networks without multicast |
+| **Zenoh** | `rmw_zenoh_cpp` | Yes (`rmw_zenohd`, or [Conduit for Mac](docs/mac-router.md)) | Across subnets, over Tailscale, networks without multicast |
 | **DDS**   | `rmw_cyclonedds_cpp` | No | One LAN, an existing CycloneDDS setup |
 
 See [Zenoh or DDS](docs/transports.md).
 
 ### MCAP recording
 
-Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: touch and hold the Start button and choose **Record to File**. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md).
+Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: tap **Record to File** at the top of the **Recordings** tab, or choose it in the Start button's menu. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md).
 
 ### Conduit Plus
 
@@ -214,7 +214,7 @@ Every feature is free for 5 hours of use every week. **Conduit Plus** (monthly, 
 <td align="center" width="25%">
 <img src="images/recordings.png" width="180" alt="Recordings"><br>
 <b>Recordings</b><br>
-<sub>MCAP files on the device, behind the folder button</sub>
+<sub>MCAP files on the device, in the Recordings tab</sub>
 </td>
 <td align="center" width="25%">
 <img src="images/settings.png" width="180" alt="Settings"><br>
@@ -294,6 +294,7 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 
 - [Connect with a QR code](docs/pair.md): the fastest way to connect
 - [Zenoh or DDS](docs/transports.md): which transport to use
+- [Zenoh router on a Mac](docs/mac-router.md): let Conduit for Mac be the Zenoh router
 - [Platform notes](docs/platform-notes.md): what each device supports
 - [Sensors and topics](docs/sensors.md): every topic, message type, rate and frame
 - [Recording (MCAP)](docs/recording.md): record, open and share MCAP files

@@ -37,7 +37,20 @@ Notes on some sensors:
 - **Game Controller** uses the layout of the ROS 2 `joy` package's `game_controller_node`. See [Teleoperation](teleop.md#joy-layout).
 - **Device Pose** (Conduit 3) uses ARKit world tracking. It publishes only while tracking is normal. It cannot run together with Illuminance or with a camera stream, except the wide camera while LiDAR is on.
 
-## Previewing a sensor before Start (Conduit 3.1)
+## The Sensors tab
+
+The **Sensors** tab lists the sensors under the headings **Motion**, **Perception** and **Status**. A sensor the platform can never have is not listed (see [Platform notes](platform-notes.md#sensors-by-platform)).
+
+### Pictures and graphs (Conduit 3.1)
+
+While a sensor runs, the Sensors tab shows what it measures. A camera, and LiDAR while it publishes its depth image, shows a live picture. IMU, Magnetic Field, Device Pose, Barometer, Illuminance, Proximity, Thermal, Battery and Game Controller show a small graph. GPS and Microphone have neither.
+
+- **iPhone**: the picture or graph is at the end of the sensor's row. Tap it to open **This Device** with that picture or graph full screen. While the pictures are off (Low Power Mode, or a hot device), the row shows a gray **View** mark instead; tap it to open the sensor in This Device.
+- **iPad and Mac**: **This Device** is beside the list, with a picture per image topic and a plot per numeric sensor. **Expand** gives it the whole tab, and **Show Sensor List** brings the list back.
+
+These pictures and graphs, and a preview, use none of the free plan's weekly time. Sending a sensor's topics to a subscriber or recording them counts as usual (see [Conduit Plus](plus.md#what-counts-as-use)).
+
+### Previewing a sensor before Start (Conduit 3.1)
 
 Before Start, every sensor that is on has a tile in **This Device** that waits with **Tap to preview** (**Click to preview** on a Mac). Tap it to run that sensor for This Device only: nothing is sent or recorded, and it uses no free time. On iPhone, tap the gray **Preview** mark in the sensor's row to open This Device with that tile. Leaving This Device stops the preview. **Start** runs every sensor as before.
 
@@ -51,8 +64,11 @@ Each camera publishes on its own topics under `/conduit/camera/<camera>/`:
 | Wide (back) | `wide` | `camera_back_optical_frame` |
 | Ultra Wide (back) | `ultrawide` | `camera_ultrawide_optical_frame` |
 | Telephoto (back) | `telephoto` | `camera_telephoto_optical_frame` |
+| USB webcam (Conduit 3.1, iPad and Mac) | `external`, then `external_2`, … | `camera_external_optical_frame`, `camera_external_2_optical_frame`, … |
 
-You see only the cameras your device has. You can turn on several at once. On a Mac, Conduit uses the built-in FaceTime HD camera only.
+You see only the cameras your device has. You can turn on several at once.
+
+A USB webcam plugged into an iPad or a Mac gets a row with the camera's own name. The row appears and goes away as you plug the camera in and out. Its image is published as the camera delivers it: **Mounting** does not turn it, and `/tf_static` has no transform for its frame. On a Mac, the built-in camera (for example **FaceTime HD Camera**) is the `front` camera, and its image is not turned either. Continuity Camera is not listed.
 
 Each camera's settings sheet has:
 

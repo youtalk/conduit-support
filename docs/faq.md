@@ -23,7 +23,7 @@ Conduit supports two transports. Choose based on your ROS 2 middleware:
 | | Zenoh | DDS (CycloneDDS) |
 |---|---|---|
 | **RMW** | rmw_zenoh_cpp | rmw_cyclonedds_cpp |
-| **Router required** | Yes (rmw_zenohd) | No |
+| **Router required** | Yes (rmw_zenohd, or [Conduit for Mac](mac-router.md)) | No |
 | **Network** | TCP to the router | Multicast on the LAN, plus unicast to any peers you add |
 | **Distros** | Humble, Jazzy, Kilted, Lyrical, Rolling | Humble, Jazzy, Kilted, Lyrical, Rolling |
 | **Setup** | Enter the router address in Settings | Optional peers in Settings → **Discovery** |
@@ -49,6 +49,7 @@ The [QR code](pair.md) fills in these settings for you. To set them by hand:
    export ROS_DOMAIN_ID=0  # Set domain ID (0-232, default: 0)
    ros2 run rmw_zenoh_cpp rmw_zenohd
    ```
+   On a Mac, Conduit can be the router itself: see [Zenoh router on a Mac](mac-router.md).
 
 2. Find your ROS 2 system's IP address:
    ```bash
@@ -58,15 +59,15 @@ The [QR code](pair.md) fills in these settings for you. To set them by hand:
    ```
 
 3. In the Conduit app:
-   - Tap Settings (gear icon)
+   - Open the **Settings** tab
    - Transport: **Zenoh**
    - Enter Router Address (e.g., `192.168.1.100`)
    - Enter Router Port (default: `7447`)
    - Enter Domain ID (must match ROS_DOMAIN_ID on host)
    - Distribution: your host's ROS 2 release (Lyrical by default)
-   - Tap **Done**. Settings are saved as you change them.
+   - Settings are saved as you change them.
 
-4. Enable sensors and tap Play
+4. Turn on sensors in the **Sensors** tab and tap **Start**
 
 **Important:** Domain ID must match between the app and ROS 2 system. Valid range: 0-232 (RTPS specification limit).
 
@@ -91,16 +92,16 @@ The [QR code](pair.md) fills in these settings for you and can add the iPhone as
    **Re-run `ros2 daemon stop` whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, `CYCLONEDDS_URI`, or the unicast peer list.** The daemon caches the first context it saw and silently ignores later env-var changes — symptoms include `ros2 topic list` showing topics from the wrong domain, missing the iOS topics entirely, or "topic exists but no data". See [troubleshooting.md](troubleshooting.md#ros2-cli-shows-stale-topics-after-changing-rmw_implementation-or-cyclonedds_uri).
 
 2. In the Conduit app:
-   - Tap Settings → Transport: **DDS**
+   - Open the **Settings** tab → Transport: **DDS**
    - Domain ID: must match `ROS_DOMAIN_ID`
    - Distribution: your host's ROS 2 release (Lyrical by default)
    - Tap **Discovery**. On the **DDS Discovery** page:
      - **Peers:** add the ROS 2 host's IP address. Without peers, Conduit uses multicast discovery only. With peers, it uses unicast to the peers on top of multicast.
      - **Network Interface:** **en0 (WiFi)** on iPhone and iPad (the default).
      - **This Device** shows the iPhone's address. Add it as a peer on the ROS 2 host too, in `CYCLONEDDS_URI` (see [Transports](transports.md)).
-   - Tap **Done**. Settings are saved as you change them; discovery changes apply the next time you tap Start.
+   - Settings are saved as you change them; discovery changes apply the next time you tap Start.
 
-3. Enable sensors and tap Play
+3. Turn on sensors in the **Sensors** tab and tap **Start**
 
 **Important:**
 
@@ -146,6 +147,7 @@ The default RMW on every one of these distros is Fast DDS (`rmw_fastrtps_cpp`), 
    export ROS_DOMAIN_ID=0
    ros2 run rmw_zenoh_cpp rmw_zenohd
    ```
+   Or turn on the router of [Conduit for Mac](mac-router.md).
 
 3. **Wrong RMW implementation**:
    ```bash
@@ -173,20 +175,24 @@ Pick the release your host runs; there is no automatic detection.
 
 ### Can I use Conduit without a ROS 2 system?
 
-Yes. **Record mode** works with no network at all. Choose **Record** next to the play button and Conduit writes the sensors to an `.mcap` file on the device. See [MCAP recording](#mcap-recording).
+Yes. **Record to File** works with no network at all. Tap it at the top of the **Recordings** tab, or choose it in the Start button's menu, and Conduit writes the sensors to an `.mcap` file on the device. See [MCAP recording](#mcap-recording).
+
+Before Start, you can also watch a sensor's picture or graph with no connection: tap its tile in **This Device** (**Tap to preview**), or on iPhone its **Preview** mark in the Sensors list. Nothing is sent or recorded. See [Sensors and topics](sensors.md).
 
 To receive live data, you need a ROS 2 system (Humble, Jazzy, Kilted, Lyrical, or Rolling) with **one** of the supported transports:
 
-- **Zenoh:** `rmw_zenoh_cpp` middleware and a running Zenoh router (`rmw_zenohd`).
+- **Zenoh:** `rmw_zenoh_cpp` middleware and a running Zenoh router (`rmw_zenohd`, or the router of [Conduit for Mac](mac-router.md)).
 - **DDS:** `rmw_cyclonedds_cpp` middleware on the same LAN as your iPhone or iPad — no router required.
 
 ### Which sensors work on which platforms?
 
-- **iPhone:** all 13 sensors. LiDAR needs a Pro model from iPhone 12 Pro on.
-- **iPad:** every sensor except Proximity. LiDAR needs an iPad Pro (2020 or later).
-- **Mac (Mac Catalyst):** Camera, Microphone, Battery, Thermal and Game Controller only.
+- **iPhone** (iOS 18 or later): all 13 sensors. LiDAR needs a Pro model from iPhone 12 Pro on.
+- **iPad** (iPadOS 18 or later): every sensor except Proximity. LiDAR needs an iPad Pro (2020 or later).
+- **Mac** (macOS 15 or later, Mac Catalyst): Camera, Microphone, Battery, Thermal and Game Controller only.
 
-Device Pose (Conduit 3) runs on iPhone and iPad only, and only while ARKit tracking is normal.
+On an iPad or a Mac, a USB webcam works as a camera too. Device Pose (Conduit 3) runs on iPhone and iPad only, and only while ARKit tracking is normal.
+
+The **Sensors** tab lists only the sensors your kind of device can have: an iPad has no Proximity row, and a Mac lists the five above. A device without a LiDAR scanner keeps the LiDAR row, with the reason.
 
 See [Platform notes](platform-notes.md) for details per platform, and [Sensors and topics](sensors.md) for every topic, message type, rate and frame.
 
@@ -197,7 +203,7 @@ Turn on Settings → Publishing → **Background Publishing**.
 What happens when you leave the app:
 
 - **Background Publishing off:** Conduit stops publishing.
-- **Background Publishing on:** Conduit keeps publishing in the background as long as the **GPS** or **Microphone** sensor is on; iOS keeps the app running for them and shows that Conduit is using your location or microphone. Camera and LiDAR stop (iOS does not allow them in the background). On iPhone, a Live Activity on the Lock Screen and in the Dynamic Island shows the running session.
+- **Background Publishing on:** Conduit keeps publishing in the background as long as the **GPS** or **Microphone** sensor is on; iOS keeps the app running for them and shows that Conduit is using your location or microphone. Camera, LiDAR, Device Pose and Illuminance stop (iOS does not allow the camera in the background). On iPhone, a Live Activity on the Lock Screen and in the Dynamic Island shows the running session.
 - With neither GPS nor Microphone on, the other sensors keep publishing only until iOS suspends the app, which it can do at any time.
 
 A phone call or Siri pauses the Microphone. After Siri, the Microphone resumes on its own within a few seconds, even in the background. iOS may suspend Conduit while a call goes on; the Microphone then resumes when you return to Conduit. On the free plan, background time counts toward the weekly free time ([Conduit Plus](plus.md)).
@@ -228,11 +234,11 @@ ros2 topic hz /conduit/imu
 ros2 topic info /conduit/imu --verbose
 ```
 
-### Why does a sensor say "Waiting for subscriber"?
+### Why does a sensor say "Idle · no subscriber"? {: #why-does-a-sensor-say-waiting-for-subscriber }
 
-Requires Conduit 2.4.0 or later.
+Requires Conduit 2.4.0 or later. Before Conduit 3.1 the row said **Waiting for subscriber**.
 
-**Publish only when subscribed** (Settings → Publishing) is on, and none of that sensor's topics has a ROS 2 subscriber. The sensor is still running; Conduit just sends nothing until a subscriber appears. The row shows its normal rate again as soon as one connects. See [On-demand capture](on-demand-capture.md) for how the setting works.
+**Publish only when subscribed** (Settings → Publishing) is on, and none of that sensor's topics has a ROS 2 subscriber. The sensor is still running; Conduit just sends nothing until a subscriber appears. The row shows its normal rate again as soon as one connects, a recording runs or you open its picture. See [On-demand capture](on-demand-capture.md) for how the setting works.
 
 If you expected data, check:
 
@@ -241,15 +247,17 @@ If you expected data, check:
 3. **Domain ID and Distribution.** `ROS_DOMAIN_ID` on the host must match the Domain ID in Conduit, and Settings → Distribution must match your host (Humble vs Jazzy and later).
 4. **Want continuous publishing?** Turn off Settings → Publishing → **Publish only when subscribed**. It is off by default.
 
-### Why is my sensor showing "Not Available"?
+### Why can't I turn a sensor on? {: #why-is-my-sensor-showing-not-available }
+
+A sensor that cannot run now is dimmed, its switch cannot be used, and its row says why in orange.
 
 **Common reasons:**
 
 1. **Hardware limitation**: Device doesn't have that sensor
-   - LiDAR: iPhone 12 Pro or later Pro models, iPad Pro (2020 or later)
-   - Proximity: iPhone only (not iPad)
+   - LiDAR: iPhone 12 Pro or later Pro models, iPad Pro (2020 or later). The row says "Requires iPhone 12 Pro+ or iPad Pro (2020+)".
 
-2. **Platform limitation**:
+2. **Platform limitation**: a sensor your kind of device can never have is not listed at all
+   - iPad: no Proximity
    - Mac: only Camera, Microphone, Battery, Thermal and Game Controller. See [Which sensors work on which platforms?](#which-sensors-work-on-which-platforms)
 
 3. **Permission denied**: Grant permission in iOS Settings → Privacy & Security
@@ -270,6 +278,8 @@ Yes. Each camera has its own row:
    - `/conduit/camera/telephoto/image_raw/compressed`
 
    These are the default compressed outputs. With the camera's output set to raw, the image goes to `.../image_raw` instead. Each camera also publishes `/conduit/camera/<camera>/camera_info`.
+
+   On an iPad or a Mac, a USB webcam has a row of its own and publishes under `/conduit/camera/external/` (`external_2` for a second one).
 
 **Notes:**
 
@@ -389,9 +399,7 @@ if __name__ == '__main__':
 
 ### Does the Microphone sensor work in the background?
 
-No. In the current release the microphone stops when Conduit goes to the background, even with Background Publishing on.
-
-Keep the app in the foreground when using the Microphone sensor.
+Yes, with Settings → Publishing → **Background Publishing** on: the Microphone keeps publishing after you leave Conduit. With it off, the Microphone stops when you leave the app. See [How do I enable background mode?](#how-do-i-enable-background-mode)
 
 ---
 
@@ -399,17 +407,19 @@ Keep the app in the foreground when using the Microphone sensor.
 
 ### How does MCAP recording work?
 
-Touch and hold the Start button and choose **Record to File** or **Publish & Record**. Conduit writes every topic it produces to an `.mcap` file on the device, as the same XCDR v1 bytes it sends to ROS 2. The schemas are embedded in the file, so any MCAP reader (Foxglove, Lichtblick, `ros2 bag play`, the `mcap` CLI) opens it without external `.msg` files.
+Tap **Record to File** at the top of the **Recordings** tab, or open the Start button's menu and choose **Record to File** or **Publish & Record**. To open the menu, touch and hold the Start button or, on an iPad, tap its **▾**. On a Mac, click its **▾** or right-click the button. Conduit writes every topic it produces to an `.mcap` file on the device, as the same XCDR v1 bytes it sends to ROS 2. The schemas are embedded in the file, so any MCAP reader (Foxglove, Lichtblick, `ros2 bag play`, the `mcap` CLI) opens it without external `.msg` files.
 
-- **Publish to Router** (a tap on Start): live to ROS 2 only.
+- **Publish to ROS 2:** live to ROS 2 only.
 - **Record to File:** to a file only. Needs no network and no ROS 2 system.
 - **Publish & Record:** live to ROS 2 and to a file.
 
-Recordings stay on the device; Conduit never uploads them. Open them from the folder button next to Settings in the toolbar, where you can share them through the share sheet (Files, AirDrop, mail, …) or delete them. They are also in Conduit's folder in the Files app. Recording counts toward the weekly free time on the free plan ([Conduit Plus](plus.md)).
+The one you choose is what a tap on Start does from then on (**Publish to ROS 2** until you choose another).
+
+Recordings stay on the device; Conduit never uploads them. Open them in the **Recordings** tab, where you can share them through the share sheet (Files, AirDrop, Mail, …) or delete them. On iPhone and iPad they are also in the Files app, under On My iPhone (or On My iPad) → Conduit → Recordings. Recording counts toward the weekly free time on the free plan ([Conduit Plus](plus.md)).
 
 ### Can I record while publishing live to ROS 2?
 
-Yes. Choose **Both**. Recording is a sink on the same publish path, not a separate pipeline — every message you send to ROS 2 is also written to the file.
+Yes. Choose **Publish & Record** before you start. While Conduit is already publishing, choose **Also Start Recording** in the Start button's menu, or tap it at the top of the **Recordings** tab. Recording is a sink on the same publish path, not a separate pipeline — every message you send to ROS 2 is also written to the file.
 
 ### How do I replay an MCAP file?
 
@@ -434,8 +444,8 @@ No. Recording and sharing recordings are part of every plan. On the free plan, r
 
 Partly:
 
-- **Record** mode works with no network at all.
-- **Publish** and **Both** need a local network between your iPhone or iPad and the ROS 2 system (or a Zenoh router you can reach).
+- **Record to File** works with no network at all.
+- **Publish to ROS 2** and **Publish & Record** need a local network between your iPhone or iPad and the ROS 2 system (or a Zenoh router you can reach).
 
 **No internet is required** for either.
 

@@ -34,7 +34,7 @@ Conduit embeds CycloneDDS 11.0.1. Use the `rmw_cyclonedds_cpp` that ships with y
 
 ## Settings
 
-Open Settings (gear icon) in Conduit. Changes are saved as you make them; tap **Done** to close. You cannot change the connection while publishing.
+Open the **Settings** tab in Conduit. Changes are saved as you make them. You cannot change the connection while publishing.
 
 **Zenoh:**
 
@@ -50,6 +50,8 @@ Start the router on the host:
 export RMW_IMPLEMENTATION=rmw_zenoh_cpp
 ros2 run rmw_zenoh_cpp rmw_zenohd
 ```
+
+Or let Conduit for Mac be the router: see [Zenoh router on a Mac](mac-router.md).
 
 **DDS:**
 
