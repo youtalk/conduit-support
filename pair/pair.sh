@@ -1900,10 +1900,10 @@ container_causes() {
 # when it started.
 demo_next_steps() {
   say ""
-  say "Next, add the two demo robots in Conduit: Add robot, then Start fills in each profile."
-  say "  1. Tap the robot button, then +. Leave Kind on Mobile robot, name it, tap Start, then Save."
-  say "  2. Tap + again. Set Kind to Arm, name it, tap Start, then Save."
-  say "  3. Open either robot to drive it."
+  say "Next, add the two demo robots in Conduit, each as a Dashboard with controls:"
+  say "  1. In Dashboards, tap New Dashboard. Under Controls, pick Mobile robot, then tap the Suggested panels."
+  say "  2. Tap New Dashboard again. Pick Robot arm (tap Go Online first if Conduit is offline), then tap the Suggested cameras."
+  say "  3. Open either Dashboard to drive its robot. Step by step: https://conduit.direct/robots-demo/"
   if [[ "${PAIR_CONTAINER_PATH:-0}" == 1 ]]; then
     say "The demo keeps running after this script ends. To stop it, and the router after it:"
     say "  $PAIR_DEMO_STOP && $PAIR_ROUTER_STOP"

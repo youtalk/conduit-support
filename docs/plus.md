@@ -17,17 +17,25 @@ same time:
 - sends a topic that a connected subscriber receives (publishing with nobody subscribed does not
   count);
 - records an MCAP file, with or without publishing;
-- has a robot's drive view or arm view open with the robot connected.
+- runs a Dashboard's controls on a connected robot, whether or not the robot moves;
+- shows a live picture or live data from a ROS 2 host: on a Dashboard or in Picture in Picture.
+
+Being online uses no time by itself, and neither does the Zenoh router of Conduit for Mac. The
+pictures and graphs of the device's own sensors never count, wherever they are shown: in a
+sensor's row, on This Device, in a preview or on a Dashboard. Sending them to a subscriber or
+recording them counts as usual.
 
 Time is counted by the second. On iPhone and iPad, publishing and recording keep counting in the
-background, and a drive view counts only while Conduit is on screen. On a Mac, everything counts
-in the background too.
+background, a Dashboard's controls count only while Conduit is on screen, and live data counts
+while Conduit is on screen or shows a panel in Picture in Picture. On a Mac, everything counts in
+the background too.
 
 The week starts on Monday at 00:00 in the device's time zone. Unused time does not carry over to
 the next week. The time used is kept on the device.
 
-**Settings** → **Conduit Plus** shows the time left this week and when it refills. While you are
-on the free plan, the Start button shows the time left too ("3h 12m left this week").
+**Settings** → **Conduit Plus** shows the time left this week ("3h 12m left this week") and when
+it refills. While you are on the free plan, the ticks around the Start button show the time left
+too, and in the last 5 minutes the button says it ("4m left").
 
 ## When the time runs out
 
@@ -36,10 +44,10 @@ on the free plan, the Start button shows the time left too ("3h 12m left this we
   Conduit runs in the background, the warnings come as notifications, if you allow them.
 - When the time is used up, Conduit cancels a robot's navigation goal and sends its stop, closes
   the recording (the file stays complete and indexed), stops publishing and shows Conduit Plus.
-- While you hold a robot's drive control (the joystick, a game controller's deadman button or
-  HOLD), or a robot is driving to a navigation goal, Conduit waits until you let go or the goal
-  ends, for at most 5 more minutes ("Free time is up. The robot is finishing its goal (up to 5
-  min).").
+- While you hold a robot's controls (the stick, a game controller's deadman button or HOLD), an
+  arm is moving to a named pose, or a robot is driving to a navigation goal, Conduit waits until
+  you let go or the move or the goal ends, for at most 5 more minutes ("Free time is up. The
+  robot is finishing its goal (up to 5 min).").
 - Until the next Monday, Start opens Conduit Plus instead ("No free time left this week").
 
 ## Plans
@@ -60,7 +68,7 @@ cancel it before you buy Lifetime.
 ## Founder
 
 If you bought any of the one-time features of Conduit 2 (Back Cameras, LiDAR, Game Controller,
-Background Mode or Recording Export) before December 21, 2026, you have Conduit Plus at no charge,
+Background Mode or Recording Export) before Conduit 3.0, you have Conduit Plus at no charge,
 for good, including features added to Conduit Plus later:
 **Settings** → **Conduit Plus** shows the plan as "Conduit Plus · Founder". Conduit finds the
 purchase on the App Store by itself. On a new device, tap **Restore Purchases** if it does not.

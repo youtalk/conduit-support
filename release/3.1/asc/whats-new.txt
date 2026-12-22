@@ -1,0 +1,25 @@
+Robots and Dashboards come together in Conduit 3.1.
+
+DASHBOARDS
+• Build a Dashboard from any ROS 2 topic: camera and depth pictures, maps, plots of any numeric field, and diagnostics.
+• Every robot is now a Dashboard. Pick Mobile robot or Robot arm controls to drive it from the same screen. Robots saved in 3.0 are kept and open as Dashboards.
+• Search a robot's topic list. Conduit suggests the usual panel for each topic.
+• Add a field to a plot that is already on the Dashboard to compare several series in one plot.
+• Keep a picture in a corner window over the grid or full screen, or in Picture in Picture when you leave the app. A panel zooms to its new place as it moves.
+• Pinch or double tap a picture to zoom, and touch and hold it to read a pixel's value.
+
+SENSORS
+• Live pictures and graphs of the numeric sensors in the Sensors list.
+• Before Start, preview a sensor in This Device: tap its tile, or its Preview mark in the Sensors list on iPhone. Nothing is sent or recorded, and your own sensors' pictures and graphs never use the free time.
+• Sensors your device can never have are hidden.
+• USB webcams on a Mac and an iPad.
+
+MAC
+• Conduit for Mac can run a Zenoh router itself: iPhones, iPads and ROS 2 computers connect to it, with no separate router to start.
+• A menu bar and ⌘ shortcuts on a Mac and an iPad.
+
+ALSO
+• Record straight from the Recordings page.
+• Opening a pairing link during onboarding shows what it set up right away.
+• Settings has a Help page (gestures, keyboard shortcuts, the demo robots and answers to common questions) and an About page with the open source acknowledgements.
+• After a dropped connection, Conduit tries again at least every 5 seconds.

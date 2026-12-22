@@ -94,7 +94,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   lacks "checked in from"
   has "The demo robots are starting on the router's graph."
   has "Connected to iPhone."
-  has "Add robot"
+  has "add the two demo robots"
   has "docker stop -t 30 conduit-demo && docker stop conduit-router"
 }
 
@@ -142,7 +142,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   not_called '^run '
   not_called '^rm '
   has "The demo robots are already running on the router's graph"
-  has "Add robot"
+  has "add the two demo robots"
 }
 
 @test "CONDUIT_DEMO_IMAGE overrides the image, which is not pulled when present" {
@@ -190,7 +190,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   has "https://conduit.direct/pair#v=1&transport=zenoh&distro=jazzy&domain=123&host=192.168.1.85&port=7447&checkin=192.168.1.85%3A7449&token="
   has "iPhone checked in from 192.168.1.50."
   has "Connected to iPhone."
-  has "Add robot"
+  has "add the two demo robots"
   has "docker stop -t 30 conduit-demo"
   # The demo starts before the QR code.
   output="${output%%https://conduit.direct/pair#*}"
@@ -257,7 +257,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   has "The demo robots were not added"
   called "rm conduit-demo"
   has "Connected to iPhone."
-  lacks "Add robot"
+  lacks "add the two demo robots"
 }
 
 @test "a joined demo whose name check never ends is removed and pairing continues" {
@@ -268,7 +268,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   has "The demo robots were not added"
   called "rm -f conduit-demo"
   [ ! -e "$DOCKER_STUB/container" ]
-  lacks "Add robot"
+  lacks "add the two demo robots"
   has "Connected to iPhone."
 }
 
@@ -331,7 +331,7 @@ joined_demo() {
   stub_ros2 '/conduit/conduit_node' 'frame_id: map'
   run main --demo --no-qr
   [ "$status" -eq 2 ]
-  lacks "Add robot"
+  lacks "add the two demo robots"
   has "The demo keeps running (container conduit-demo). To stop it: docker stop -t 30 conduit-demo"
 }
 
@@ -343,7 +343,7 @@ echo "PORT=$5"
 STUB
   run main --demo --no-qr
   [ "$status" -eq 2 ]
-  lacks "Add robot"
+  lacks "add the two demo robots"
   has "The demo keeps running (container conduit-demo). To stop it: docker stop -t 30 conduit-demo"
 }
 
@@ -373,7 +373,7 @@ exec sleep 5 > /dev/null 2>&1
 STUB
   run main --demo --no-qr
   [ "$status" -eq 130 ]
-  lacks "Add robot"
+  lacks "add the two demo robots"
   has "The demo keeps running (container conduit-demo). To stop it: docker stop -t 30 conduit-demo"
 }
 
@@ -394,7 +394,7 @@ STUB
   not_called '^rm '
   has "already running"
   has "Connected to iPhone."
-  has "Add robot"
+  has "add the two demo robots"
 }
 
 @test "a joined demo on another domain is not reused" {
@@ -405,7 +405,7 @@ STUB
   not_called '^rm '
   has "docker stop -t 30 conduit-demo"
   has "The demo robots were not added"
-  lacks "Add robot"
+  lacks "add the two demo robots"
   has "Connected to iPhone."
 }
 

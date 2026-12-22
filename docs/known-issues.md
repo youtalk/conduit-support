@@ -26,7 +26,7 @@ Current limitations and known issues in Conduit.
 
 **Reason**: Macs have no accelerometer, gyroscope, magnetometer, barometer, ambient light sensor, GPS, proximity sensor or LiDAR that Conduit can read.
 
-**Available on Mac (Mac Catalyst)**: Camera, Microphone, Battery, Thermal and Game Controller. IMU, Magnetometer, Barometer, Illuminance, GPS, Proximity, LiDAR and Device Pose are not available.
+**Available on Mac (Mac Catalyst)**: Camera (the built-in camera and USB webcams), Microphone, Battery, Thermal and Game Controller. IMU, Magnetometer, Barometer, Illuminance, GPS, Proximity, LiDAR and Device Pose are not available, and the Sensors tab does not list them.
 
 **Use case**: Mac camera, microphone and game controller input, and development/testing. See [Platform notes](platform-notes.md).
 
@@ -38,7 +38,7 @@ Current limitations and known issues in Conduit.
 
 **Status**: iOS system restriction
 
-**Reason**: iOS doesn't allow camera/ARKit usage in background. Camera and LiDAR stop even with **Background Publishing** on, and start again when you return to Conduit. GPS and Microphone keep publishing in the background with **Background Publishing** on.
+**Reason**: iOS doesn't allow camera/ARKit usage in background. Camera and LiDAR (and Device Pose and Illuminance, which use the camera) stop even with **Background Publishing** on, and start again when you return to Conduit. GPS and Microphone keep publishing in the background with **Background Publishing** on.
 
 **Workaround**: Keep app in foreground when using Camera or LiDAR
 
@@ -46,7 +46,7 @@ Current limitations and known issues in Conduit.
 
 **Status**: Hardware limitation
 
-**Reason**: iPads don't have proximity sensors.
+**Reason**: iPads don't have proximity sensors, so the Sensors tab on an iPad has no Proximity row.
 
 **Workaround**: Use iPhone for proximity sensing, or use LiDAR for distance measurement
 
@@ -95,7 +95,7 @@ Current limitations and known issues in Conduit.
 
 **Reason**: Opening the Zenoh session or DDS participant and creating a publisher for each sensor can take a few seconds. Conduit retries each initial connect up to 3 times before it reports "Connection Failed".
 
-**Workaround**: Wait for "Publishing" state before expecting data
+**Workaround**: Wait until Conduit says **Online** before expecting data
 
 ### Connection lost not always detected immediately
 
@@ -103,7 +103,7 @@ Current limitations and known issues in Conduit.
 
 **Reason**: A router or host that goes away is noticed only when a send fails.
 
-**Behavior**: Data can stop for a while before Conduit notices. Once a send fails, Conduit reconnects in the background: it retries after 1, 2, 4, 8 and 16 seconds, then every 30 seconds, with no limit. If the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**.
+**Behavior**: Data can stop for a while before Conduit notices. Once a send fails, Conduit reconnects in the background: it retries after 1, 2 and 4 seconds, then every 5 seconds, with no limit. If the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**.
 
 **Workaround**: Wait for the next retry, or stop and start publishing. See [Connection drops and reconnects](troubleshooting.md#connection-drops-and-reconnects).
 
@@ -209,7 +209,7 @@ Every feature is free for 5 hours of use every week; Conduit Plus removes the li
 | Camera background | Keep app in foreground |
 | Memory warnings | Reduce active sensors |
 | Thermal throttling | Lower rates, fewer sensors |
-| Connection slow | Wait for "Publishing" |
+| Connection slow | Wait for **Online** |
 | Connection drops | Wait for the automatic reconnect |
 | DDS fragmentation loss on WiFi | Add discovery peers on both sides; lower camera resolution or compress LiDAR |
 | CameraInfo QoS mismatch | Subscriber: `--qos-reliability best_effort --qos-durability transient_local` |

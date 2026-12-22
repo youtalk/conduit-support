@@ -1,6 +1,6 @@
 site_name: Conduit
 site_url: https://conduit.direct/
-site_description: Turn your Apple device into a ROS 2 sensor publisher
+site_description: ROS 2 Dashboards and sensors on iPhone, iPad and Mac
 repo_url: https://github.com/youtalk/conduit-support
 repo_name: youtalk/conduit-support
 edit_uri: edit/main/docs/
@@ -43,6 +43,7 @@ nav:
   - Get started:
       - Connect with a QR code: pair.md
       - Zenoh or DDS: transports.md
+      - Zenoh router on a Mac: mac-router.md
       - Platform notes: platform-notes.md
   - Guides:
       - Sensors and topics: sensors.md

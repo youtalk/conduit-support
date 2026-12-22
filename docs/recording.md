@@ -11,16 +11,37 @@ or replay it into a ROS 2 graph with `ros2 bag play`.
 
 ## Record
 
-Turn on the sensors you want, then touch and hold the Start button and pick what to do:
+Turn on the sensors you want, then start in one of two ways:
+
+- **Recordings tab** (Conduit 3.1): tap **Record to File** on the card at the top.
+- **Start button**: open its menu and pick what to do. On an iPhone, touch and hold the Start
+  button. On an iPad or a Mac, tap or click the **▾** at its end; touch and hold (a right-click on
+  a Mac) works there too.
 
 | Choice | What happens |
 | --- | --- |
-| **Publish to Router** | Sends the topics to ROS 2. Nothing is recorded |
+| **Publish to ROS 2** | Sends the topics to ROS 2. Nothing is recorded |
 | **Record to File** | Writes the topics to an MCAP file. No network or ROS 2 host is needed |
 | **Publish & Record** | Sends the topics to ROS 2 and records them |
 
-The Start button remembers the choice: its icon shows it, and a tap starts it again. Tap Stop to
-stop and close the file. While publishing, touch and hold Stop to start recording too.
+The Start button remembers the choice: its icon shows it, and a tap starts it again. **Record to
+File** on the Recordings tab sets it too.
+
+While a recording runs, the card at the top of the Recordings tab shows **Recording** with its
+time and a **Stop** button. **Stop** there, or a tap on the Start button, closes the file and ends
+the session, publishing included.
+
+While a session runs, the Start button's menu offers:
+
+| While | The menu offers |
+| --- | --- |
+| Publishing | **Also Start Recording**, **Stop Publishing** |
+| Recording only | **Also Start Publishing**, **Stop Recording** |
+| Publishing and recording | **Stop Recording Only**, **Stop Publishing Only**, **Stop All** |
+
+While publishing, the card on the Recordings tab offers **Also Start Recording** too.
+**Also Start Publishing** starts publishing and goes on recording into a new file. **Stop
+Recording Only** closes the file and keeps publishing.
 
 A recording holds the same messages, with the same stamps, as the live topics, plus
 `/tf_static`, so viewers can place point clouds and camera images in 3D. Each file carries the
@@ -28,16 +49,20 @@ message definitions it uses, so it opens without your `.msg` files.
 
 ## Find your recordings
 
-Tap the folder button next to Settings. The list shows each recording's file name, size and date,
-and the total size at the top. Swipe a recording to delete it.
+Open the **Recordings** tab. Under the card that records, the list shows each recording's file
+name, size and date, with the number of recordings and their total size at the top. Swipe a
+recording to delete it, or touch and hold it (right-click on a Mac) for **Export** and
+**Delete**. The trash button beside the total size deletes every recording, after asking.
 
 Files are named `conduit_<yyyy-MM-dd>_<HH-mm-ss>.mcap`, in the device's local time.
 
 ## Share a recording
 
-- The share button on a recording opens the share sheet: AirDrop, Files, Mail and so on.
-- Recordings are kept in **Documents/Recordings**, which the Files app (iPhone and iPad) and
-  Finder (Mac, with the iPhone connected) can open.
+- The share button on a recording opens the share sheet: AirDrop, Files, Mail and so on. On a
+  Mac this is the way to get a recording out of Conduit.
+- On iPhone and iPad, the recordings are also in the Files app, under **On My iPhone** (or **On
+  My iPad**) → **Conduit** → **Recordings**, and in Finder on a Mac with the iPhone or iPad
+  connected.
 
 ## Open a recording
 
@@ -64,6 +89,8 @@ choose the topics to play with `ros2 bag play --topics`.
 
 - Camera and LiDAR fill the device quickly. Lower the camera resolution or rate in the sensor's
   settings for long recordings.
-- In the background, camera and LiDAR stop (an iOS restriction), so they leave a gap in the
-  recording.
+- On iPhone and iPad, camera, LiDAR, Device Pose and Illuminance stop in the background (an iOS
+  restriction), so they leave a gap in the recording.
+- Settings → Help → **Open a Recording** sums up this page in the app, and opens without a
+  network.
 - See the [FAQ](faq.md#mcap-recording) for more.

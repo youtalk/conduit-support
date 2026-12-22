@@ -4,7 +4,7 @@ Conduit 2.4.0 adds **Publish only when subscribed**. The sensors keep running, b
 
 ## Turn it on
 
-1. Open Settings (gear icon) in Conduit.
+1. Open the **Settings** tab in Conduit.
 2. Under **Publishing**, turn on **Publish only when subscribed**.
 
 **Good to know:**
@@ -15,9 +15,10 @@ Conduit 2.4.0 adds **Publish only when subscribed**. The sensors keep running, b
 
 ## What you will see
 
-- A sensor row shows **Waiting for subscriber** in place of its rate when none of that sensor's topics has a subscriber. The sensor itself is still running. Camera and LiDAR publish more than one topic, so their rows keep showing the rate while any one of their topics has a subscriber.
+- A sensor row shows **Idle · no subscriber** in place of its rate when none of that sensor's topics has a subscriber. The sensor itself is still running. Camera and LiDAR publish more than one topic, so their rows keep showing the rate while any one of their topics has a subscriber.
 - When a topic has no subscriber and one appears, Conduit starts sending it and drops anything captured before that moment, so a lone subscriber's first message is a fresh capture. If another subscriber is already connected to the topic, you join the stream that is already running. For camera and depth topics on Wi-Fi, the first message typically arrives within about 0.2 to 0.3 s. Low-rate sensors such as GPS, Battery and Thermal (1 Hz) can take up to one publish period.
 - When the last subscriber disconnects, the topic goes back to waiting.
+- A camera that no subscriber asks for makes no pictures, so its picture in the Sensors tab says **Idle · no subscriber** (Conduit 3.1). Tap it (click it on a Mac) to open it in **This Device**: the camera then makes pictures for This Device, but still sends nothing until a ROS 2 subscriber connects.
 
 ## What is never held back
 
@@ -72,7 +73,7 @@ Each topic starts sending when its own subscriber appears, so only frames captur
 
 ## Subscriber QoS
 
-Sensor topics publish with **best effort** reliability by default. On DDS, a subscriber that asks for reliable delivery does not match them, so it receives nothing and the sensor keeps showing **Waiting for subscriber**. Either:
+Sensor topics publish with **best effort** reliability by default. On DDS, a subscriber that asks for reliable delivery does not match them, so it receives nothing and the sensor keeps showing **Idle · no subscriber**. Either:
 
 - subscribe with best effort (`qos_profile_sensor_data` in rclpy, `--qos-reliability best_effort` on the `ros2` CLI), or
 - set the sensor's QoS to **Reliable** in its settings.
@@ -84,4 +85,4 @@ Sensor topics publish with **best effort** reliability by default. On DDS, a sub
 
 ## Troubleshooting
 
-If a sensor says **Waiting for subscriber** and you expected data, see [Why does a sensor say "Waiting for subscriber"?](faq.md#why-does-a-sensor-say-waiting-for-subscriber) in the FAQ. To go back to continuous publishing, turn off **Publish only when subscribed** in Settings → Publishing.
+If a sensor says **Idle · no subscriber** and you expected data, see [the FAQ](faq.md#why-does-a-sensor-say-waiting-for-subscriber). To go back to continuous publishing, turn off **Publish only when subscribed** in Settings → Publishing.

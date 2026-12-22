@@ -97,9 +97,12 @@ _HERO_HTML = """\
       </a>
       <h1 class="conduit-hero__title">Conduit</h1>
     </div>
+    <p class="conduit-hero__tagline">Your robot,<br>on every screen.</p>
     <p class="conduit-hero__subtitle">
-      Publish <strong>13 sensors</strong> of your iPhone, iPad or Mac to ROS 2:
-      camera, LiDAR, IMU, GPS and more, over Zenoh or DDS, with no bridge.
+      Watch and drive your ROS 2 robot from a <strong>Dashboard</strong>, now on
+      the big screen of an <strong>iPad</strong> or a <strong>Mac</strong> too.
+      And publish up to <strong>13 sensors</strong> of the device itself, over
+      Zenoh or DDS, with no bridge.
     </p>
     <div class="conduit-hero__cta">
       <a class="conduit-badge" href="{app_url}">
@@ -114,29 +117,9 @@ _HERO_HTML = """\
     </p>
   </div>
   <div class="conduit-hero__stage">
-  <div class="conduit-terminal" role="img" aria-label="ros2 topic list on the ROS 2 host shows Conduit's topics">
-    <span class="conduit-terminal__prompt">ros2 topic list</span>
-    <ol>
-      <li>/conduit/audio</li>
-      <li>/conduit/barometer</li>
-      <li>/conduit/battery_state</li>
-      <li>/conduit/camera/wide/image_raw/compressed</li>
-      <li>/conduit/fix</li>
-      <li>/conduit/illuminance</li>
-      <li>/conduit/imu</li>
-      <li>/conduit/joy</li>
-      <li>/conduit/magnetic_field</li>
-      <li>/conduit/points</li>
-      <li>/conduit/pose</li>
-      <li>/conduit/range</li>
-      <li>/conduit/temperature</li>
-      <li>/tf</li>
-      <li>/tf_static</li>
-    </ol>
-  </div>
-  <img class="conduit-hero__device" src="assets/img/hero-iphone.png"
-       alt="Conduit on iPhone, publishing the Motion sensors live"
-       width="640" height="1319">
+    <img class="conduit-hero__devices" src="assets/img/hero-devices.png"
+         alt="Conduit Dashboards on a Mac, an iPad and an iPhone: a robot's cameras, map, plots and diagnostics"
+         width="1400" height="1053">
   </div>
 </div>
 

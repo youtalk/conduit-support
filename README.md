@@ -8,9 +8,9 @@
 
 </div>
 
-**Your iPhone, iPad or Mac as a ROS 2 sensor**
+**Your robot, on every screen: ROS 2 Dashboards and sensors on iPhone, iPad and Mac**
 
-Conduit publishes the sensors of your Apple device to a ROS 2 graph over **Zenoh** or **DDS**. No bridge, no `rcl` / `rclcpp`, nothing to build on the device. Scan a QR code from your ROS 2 PC and the topics show up in `ros2 topic list`.
+Conduit shows your robot's ROS 2 topics in a **Dashboard** of cameras, maps, plots and diagnostics, and drives the robot from the same screen: on an iPhone, and since Conduit 3.1 on the big screen of an iPad or a Mac. It also publishes the sensors of your Apple device to a ROS 2 graph over **Zenoh** or **DDS**. No bridge, no `rcl` / `rclcpp`, nothing to build on the device. Scan a QR code from your ROS 2 PC and the topics show up in `ros2 topic list`.
 Conduit has been downloaded over 10,000 times and has ranked as high as **#4 in Developer Tools** on the Japanese App Store.
 
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20|%20Jazzy%20|%20Kilted%20|%20Lyrical%20|%20Rolling-22314E?style=for-the-badge)](https://docs.ros.org)
@@ -45,7 +45,7 @@ QR pairing needs Conduit 2.6.0 or later. See [Connect with a QR code](docs/pair.
     export ROS_DOMAIN_ID=0  # 0-232
     ros2 run rmw_zenoh_cpp rmw_zenohd
     ```
-2. In Conduit, open Settings: **Transport** Zenoh, **Router Address** the PC's IP, **Router Port** `7447`, **Domain ID** the same as the PC, and **Distribution** your ROS 2 release (Lyrical for new installs). Tap **Done**.
+2. In Conduit, open Settings: **Transport** Zenoh, **Router Address** the PC's IP, **Router Port** `7447`, **Domain ID** the same as the PC, and **Distribution** your ROS 2 release (Lyrical for new installs). Settings are saved as you change them.
 3. Turn on sensors and tap Start.
 4. Check: `ros2 topic echo /conduit/imu`
 
@@ -63,13 +63,47 @@ QR pairing needs Conduit 2.6.0 or later. See [Connect with a QR code](docs/pair.
     ros2 daemon stop
     ```
     Settings → Discovery → **This Device** in Conduit shows the iPhone's address.
-2. In Conduit, open Settings: **Transport** DDS, **Domain ID** the same as the PC, **Distribution** your ROS 2 release. In **Discovery**, add the PC's IP under **Peers** and pick **en0 (WiFi)** as the **Network Interface**. Tap **Done**.
+2. In Conduit, open Settings: **Transport** DDS, **Domain ID** the same as the PC, **Distribution** your ROS 2 release. In **Discovery**, add the PC's IP under **Peers** and pick **en0 (WiFi)** as the **Network Interface**.
 3. Turn on sensors and tap Start.
 4. Check: `ros2 topic echo /conduit/imu --qos-reliability best_effort`
 
 Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID` or `CYCLONEDDS_URI`: the daemon keeps its first settings. See [Troubleshooting](docs/troubleshooting.md#ros2-cli-shows-stale-topics-after-changing-rmw_implementation-or-cyclonedds_uri).
 
 </details>
+
+---
+
+## Dashboards on iPhone, iPad and Mac
+
+Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, plots of any numeric field, and diagnostics. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md).
+
+New in Conduit 3.1:
+
+- On the big screen of an iPad or a Mac, up to 16 panels side by side, with your Dashboards in the sidebar.
+- One panel full screen, with others in corner windows over it.
+- Add a field to a plot already on the Dashboard, to compare it with the others.
+- On a Mac: Picture in Picture from a panel's menu, the menu bar and ⌘ keyboard shortcuts. Moving a robot arm needs an iPhone or iPad.
+
+No robot? [Try the demo robots](docs/robots-demo.md): one command starts a simulated mobile robot and a simulated robot arm.
+
+<table>
+<tr>
+<td align="center" width="50%">
+<a href="https://www.youtube.com/watch?v=B694Cy0oDAM">
+<img src="https://img.youtube.com/vi/B694Cy0oDAM/0.jpg" width="400" alt="Drive a mobile robot"><br>
+<b>Drive a mobile robot</b>
+</a><br>
+<sub>Drive a robot through its own camera from your iPhone</sub>
+</td>
+<td align="center" width="50%">
+<a href="https://www.youtube.com/watch?v=uh4nqTR3q_o">
+<img src="https://img.youtube.com/vi/uh4nqTR3q_o/0.jpg" width="400" alt="Move a robot arm"><br>
+<b>Move a robot arm</b>
+</a><br>
+<sub>Move a MoveIt Servo arm by moving your iPhone</sub>
+</td>
+</tr>
+</table>
 
 ---
 
@@ -118,29 +152,6 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 </tr>
 </table>
 
-### Robots
-
-Conduit 3 subscribes as well as publishes: watch a robot's camera, map and diagnostics, and drive it from the phone. See [Robots](docs/robots.md).
-
-<table>
-<tr>
-<td align="center" width="50%">
-<a href="https://www.youtube.com/watch?v=B694Cy0oDAM">
-<img src="https://img.youtube.com/vi/B694Cy0oDAM/0.jpg" width="400" alt="Drive a mobile robot"><br>
-<b>Drive a mobile robot</b>
-</a><br>
-<sub>Drive a robot through its own camera from your iPhone</sub>
-</td>
-<td align="center" width="50%">
-<a href="https://www.youtube.com/watch?v=uh4nqTR3q_o">
-<img src="https://img.youtube.com/vi/uh4nqTR3q_o/0.jpg" width="400" alt="Move a robot arm"><br>
-<b>Move a robot arm</b>
-</a><br>
-<sub>Move a MoveIt Servo arm by moving your iPhone</sub>
-</td>
-</tr>
-</table>
-
 ---
 
 ## What Conduit publishes
@@ -157,22 +168,22 @@ Every topic, message type and frame: [Sensors and topics](docs/sensors.md).
 
 | Device | Sensors |
 |--------|---------|
-| iPhone (iOS 16+) | All 13. LiDAR on Pro models (iPhone 12 Pro and later) |
-| iPad (iPadOS 16+) | All except Proximity. LiDAR on iPad Pro (2020 and later) |
-| Mac (macOS 13+, Mac Catalyst) | Camera, Microphone, Battery, Thermal, Game Controller |
+| iPhone (iOS 18+) | All 13. LiDAR on Pro models (iPhone 12 Pro and later) |
+| iPad (iPadOS 18+) | All except Proximity. LiDAR on iPad Pro (2020 and later). USB webcams too |
+| Mac (macOS 15+, Mac Catalyst) | Camera (built-in and USB webcams), Microphone, Battery, Thermal, Game Controller |
 
 ### Transports
 
 | Transport | ROS 2 RMW | Router required | Best for |
 |-----------|-----------|-----------------|----------|
-| **Zenoh** | `rmw_zenoh_cpp` | Yes (`rmw_zenohd`) | Across subnets, over Tailscale, networks without multicast |
+| **Zenoh** | `rmw_zenoh_cpp` | Yes (`rmw_zenohd`, or [Conduit for Mac](docs/mac-router.md)) | Across subnets, over Tailscale, networks without multicast |
 | **DDS**   | `rmw_cyclonedds_cpp` | No | One LAN, an existing CycloneDDS setup |
 
 See [Zenoh or DDS](docs/transports.md).
 
 ### MCAP recording
 
-Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: touch and hold the Start button and choose **Record to File**. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md).
+Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: tap **Record to File** at the top of the **Recordings** tab, or choose it in the Start button's menu. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md).
 
 ### Conduit Plus
 
@@ -195,29 +206,29 @@ Every feature is free for 5 hours of use every week. **Conduit Plus** (monthly, 
 <sub>Tap Start to publish, or touch and hold it to record or do both</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/motion.png" width="180" alt="Motion sensors while publishing and recording"><br>
+<img src="images/motion.png" width="180" alt="The Sensors tab's Motion section while recording: IMU, GPS and Magnetic Field with live graphs and rates"><br>
 <b>Motion</b><br>
 <sub>IMU, GPS, Magnetic Field, Proximity and Device Pose with live rates</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/perception.png" width="180" alt="Perception sensors"><br>
+<img src="images/perception.png" width="180" alt="The Sensors tab's Perception section: Microphone and the Wide Camera on, with a live picture"><br>
 <b>Perception</b><br>
 <sub>Microphone, cameras and LiDAR</sub>
 </td>
 </tr>
 <tr>
 <td align="center" width="25%">
-<img src="images/status.png" width="180" alt="Status sensors"><br>
+<img src="images/status.png" width="180" alt="The Sensors tab's Status section: Battery, Thermal and Barometer with live graphs"><br>
 <b>Status</b><br>
 <sub>Battery, Thermal, Barometer, Illuminance and Game Controller</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/recordings.png" width="180" alt="Recordings"><br>
+<img src="images/recordings.png" width="180" alt="The Recordings tab: Record to File and the MCAP files on the device"><br>
 <b>Recordings</b><br>
-<sub>MCAP files on the device, behind the folder button</sub>
+<sub>Record to File, and the MCAP files on the device</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/settings.png" width="180" alt="Settings"><br>
+<img src="images/settings.png" width="180" alt="The Settings tab: Connect with a QR code, Transport, router, Domain ID and Distribution"><br>
 <b>Settings</b><br>
 <sub>Transport, router, Domain ID and Distribution</sub>
 </td>
@@ -294,12 +305,13 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 
 - [Connect with a QR code](docs/pair.md): the fastest way to connect
 - [Zenoh or DDS](docs/transports.md): which transport to use
+- [Zenoh router on a Mac](docs/mac-router.md): let Conduit for Mac be the Zenoh router
 - [Platform notes](docs/platform-notes.md): what each device supports
 - [Sensors and topics](docs/sensors.md): every topic, message type, rate and frame
 - [Recording (MCAP)](docs/recording.md): record, open and share MCAP files
 - [On-demand capture](docs/on-demand-capture.md): publish only when subscribed
-- [Game controller teleop](docs/teleop.md): drive a robot with `teleop_twist_joy`
-- [Robots](docs/robots.md): watch and drive a ROS 2 robot
+- [Game controller teleop](docs/teleop.md): drive a robot with a game controller through `teleop_twist_joy`
+- [Robots](docs/robots.md): watch a ROS 2 robot in a Dashboard and drive it from there
 - [Conduit Plus](docs/plus.md): weekly free time, plans and Founder
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Known issues](docs/known-issues.md)
 - [Privacy policy](docs/privacy.md)
