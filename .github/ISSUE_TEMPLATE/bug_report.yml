@@ -12,8 +12,8 @@ body:
     id: app-version
     attributes:
       label: App Version
-      description: Which version of Conduit are you using? See Settings → About & Help.
-      placeholder: "3.0.0"
+      description: Which version of Conduit are you using? See Settings → About (Settings → About & Help before Conduit 3.1).
+      placeholder: "3.1.0"
     validations:
       required: true
 
