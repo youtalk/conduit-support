@@ -552,6 +552,8 @@ body,
   color: var(--conduit-label-2);
 }
 .md-typeset table.conduit-media td:empty { display: none; }
+/* A cell that spans the README table (colspan) takes the whole grid row */
+.md-typeset table.conduit-media td[colspan] { grid-column: 1 / -1; }
 .md-typeset table.conduit-media td br { display: none; }
 .md-typeset table.conduit-media td b {
   display: block;
@@ -595,6 +597,8 @@ body,
   min-width: 0;
   display: block;
 }
+/* A figure that takes the whole grid row, such as a release video above the others */
+.md-typeset .conduit-grid figure.conduit-wide { grid-column: 1 / -1; width: 100%; }
 
 .md-typeset .conduit-video {
   position: relative;
