@@ -68,7 +68,7 @@ cancel it before you buy Lifetime.
 ## Founder
 
 If you bought any of the one-time features of Conduit 2 (Back Cameras, LiDAR, Game Controller,
-Background Mode or Recording Export) before December 21, 2026, you have Conduit Plus at no charge,
+Background Mode or Recording Export) before Conduit 3.0, you have Conduit Plus at no charge,
 for good, including features added to Conduit Plus later:
 **Settings** → **Conduit Plus** shows the plan as "Conduit Plus · Founder". Conduit finds the
 purchase on the App Store by itself. On a new device, tap **Restore Purchases** if it does not.

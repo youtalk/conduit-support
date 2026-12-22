@@ -212,7 +212,7 @@ A phone call or Siri pauses the Microphone. After Siri, the Microphone resumes o
 
 Every feature of Conduit is free for **5 hours of use every week**: every sensor and camera, LiDAR, the game controller, background publishing, recording and sharing recordings, Dashboards and driving robots. **Conduit Plus** (monthly, yearly or a one-time Lifetime purchase) removes the weekly limit; no feature is for Conduit Plus only. Time counts only while a subscriber receives a topic, a recording runs, a Dashboard's controls run on a connected robot, or live data from a ROS 2 host is on screen. The device's own sensor pictures and graphs never count.
 
-If you bought any of the one-time features of Conduit 2 (Back Cameras, LiDAR, Game Controller, Background Mode or Recording Export), you have Conduit Plus at no charge, for good (**Founder**).
+If you bought any of the one-time features of Conduit 2 (Back Cameras, LiDAR, Game Controller, Background Mode or Recording Export) before Conduit 3.0, you have Conduit Plus at no charge, for good (**Founder**).
 
 Settings → **Conduit Plus** shows your plan and the time left this week, and has **Restore Purchases**. See [Conduit Plus](plus.md) for the details.
 
