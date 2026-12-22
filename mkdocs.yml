@@ -11,21 +11,30 @@ theme:
   logo: assets/img/app_icon.png
   favicon: assets/img/app_icon.png
   font: false  # let our CSS pick SF Pro / system rounded instead of Google Roboto
+  # The toggle goes System -> Light -> Dark -> System. A first visit follows
+  # the system appearance, and so does "System": it switches with the system
+  # while the page is open. Each icon shows the current mode.
   palette:
+    - media: "(prefers-color-scheme)"
+      primary: blue
+      accent: indigo
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: blue
       accent: indigo
       toggle:
-        icon: material/weather-night
+        icon: material/weather-sunny
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: blue
       accent: indigo
       toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
+        icon: material/weather-night
+        name: Follow the system appearance
   features:
     - navigation.instant
     - navigation.tracking
