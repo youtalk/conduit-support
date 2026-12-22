@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated: December 20, 2026**
+**Last Updated: December 22, 2026**
 
 Conduit is a developer tool that publishes sensor data from iPhone, iPad and Mac to ROS 2 (Robot Operating System 2) networks. It is built on the open-source [swift-ros2](https://github.com/swift-ros2/swift-ros2) library, which speaks the ROS 2 wire formats directly over Zenoh or DDS. There is no Conduit-operated server in between. This policy explains what data the app uses, where it goes, and your choices.
 
