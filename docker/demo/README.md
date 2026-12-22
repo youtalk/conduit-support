@@ -112,6 +112,12 @@ managers differ between Jazzy, Kilted and Lyrical, for example), list that image
 and merge the new names; `check_conflicts` against a `standalone` run must report every
 listed name as a conflict.
 
+What only Conduit uses does not count, so the demo restarts under a phone that shows it: the
+topics a Dashboard subscribes to or sends its controls on (the nodes `conduit_robot` and
+`conduit_robot_…`), the services it calls, and the children of `conduit_base_link`, which
+Conduit 3.1.0 and earlier name without a prefix (`imu_link`). A topic with any other
+subscriber counts, with or without a publisher: a base driver waits on `/cmd_vel`.
+
 ## Distribution differences
 
 The package names are the same on every distribution. What differs is handled where it

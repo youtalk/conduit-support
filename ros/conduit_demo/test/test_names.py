@@ -1,7 +1,8 @@
 """The demo's names and the conflict rule, tested without ROS."""
 
 from conduit_demo.names import (DEMO_ACTIONS, DEMO_FRAMES, DEMO_SERVICES, DEMO_SERVICE_PREFIXES,
-                                DEMO_TOPICS, SHARED, find_conflicts, split_graph)
+                                DEMO_TOPICS, SHARED, find_conflicts, frames_in_use, split_graph,
+                                used_by_others)
 
 
 def test_empty_graph_has_no_conflicts():
@@ -117,3 +118,36 @@ def test_split_graph_finds_actions_from_their_hidden_names():
     assert topics == ['/map']
     assert services == ['/map_server/map']
     assert actions == ['/my_robot/dock', '/navigate_to_pose']
+
+
+def test_a_topic_only_conduit_uses_is_free():
+    # A Dashboard of the demo's robot, left open while the demo restarts: its subscriptions,
+    # and the stick's Joy.
+    assert not used_by_others(['conduit_robot'])
+    assert not used_by_others(['conduit_robot_joy', 'conduit_robot'])
+    assert not used_by_others(['conduit_robot', 'conduit_robot'])  # two phones
+    assert not used_by_others([])
+
+
+def test_a_topic_another_node_uses_is_not_free():
+    # A base driver that waits on /cmd_vel or /joy, with a phone or without.
+    assert used_by_others(['base_driver'])
+    assert used_by_others(['conduit_robot_joy', 'teleop_twist_joy_node'])
+    # Conduit's sensors publish under the node name the user chose, and a DDS endpoint
+    # whose node is not known yet can be anyone's.
+    assert used_by_others(['conduit_node'])
+    assert used_by_others(['_NODE_NAME_UNKNOWN_'])
+
+
+def test_the_frames_of_a_phones_sensors_are_free():
+    phone = [('conduit_base_link', 'imu_link'), ('conduit_base_link', 'gps_link'),
+             ('conduit_odom', 'conduit_base_link')]
+    assert frames_in_use(phone) == ['conduit_base_link', 'conduit_odom']
+    assert find_conflicts([], [], [], frames_in_use(phone)) == []
+
+
+def test_a_robots_frames_are_in_use_beside_a_phones():
+    transforms = [('conduit_base_link', 'imu_link'), ('base_link', 'imu_link'), ('', 'odom')]
+    assert frames_in_use(transforms) == ['base_link', 'conduit_base_link', 'imu_link', 'odom']
+    assert find_conflicts([], [], [], frames_in_use(transforms)) == [
+        'base_link', 'imu_link', 'odom']

@@ -5,7 +5,9 @@ RMW_IMPLEMENTATION, ROS_DOMAIN_ID and Zenoh or CycloneDDS configuration. It join
 graph as a plain rclpy node (no ROS 2 daemon), listens to /tf and /tf_static for the
 frames in use while it waits --settle seconds for discovery and then --tf-seconds more,
 reads the topic, service and action names (actions from their hidden /_action/ topics and
-services), and compares them with the demo's (conduit_demo.names):
+services), and compares them with the demo's (conduit_demo.names). What only Conduit uses,
+on a phone that shows the demo, does not count: the topics its Dashboard subscribes to or
+sends its controls on, the services it calls, and its sensors' frames.
 
 - a name the demo uses too: one `CONFLICT <name>` line each on stdout, exit 3;
 - none: exit 0.
@@ -18,7 +20,8 @@ import argparse
 import sys
 import time
 
-from conduit_demo.names import SHARED, find_conflicts, is_node_service, split_graph
+from conduit_demo.names import (SHARED, find_conflicts, frames_in_use, is_node_service,
+                                split_graph, used_by_others)
 
 EXIT_CONFLICT = 3
 
@@ -40,19 +43,26 @@ def parse_args(argv):
     return parser.parse_args(argv)
 
 
+def topic_in_use(node, name):
+    """Whether a node other than Conduit's publishes `name` or subscribes to it."""
+    endpoints = [*node.get_publishers_info_by_topic(name),
+                 *node.get_subscriptions_info_by_topic(name)]
+    return used_by_others(endpoint.node_name for endpoint in endpoints)
+
+
 def read_graph(node, wait_s):
-    """(topics, services, actions, frames) of the graph after `wait_s` seconds, the frames
-    being those seen on /tf and /tf_static meanwhile."""
+    """(topics, services, actions, frames) in use on the graph after `wait_s` seconds, the
+    frames being those seen on /tf and /tf_static meanwhile. A service that is only called
+    is not in use: nothing offers it."""
     import rclpy
     from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
     from tf2_msgs.msg import TFMessage
 
-    frames = set()
+    transforms = set()
 
     def on_tf(msg):
         for transform in msg.transforms:
-            frames.add(transform.header.frame_id)
-            frames.add(transform.child_frame_id)
+            transforms.add((transform.header.frame_id, transform.child_frame_id))
 
     # Best effort takes /tf from reliable and best-effort publishers alike; /tf_static's
     # publishers keep their transforms for late joiners (transient local).
@@ -67,10 +77,9 @@ def read_graph(node, wait_s):
     while time.monotonic() < deadline:
         rclpy.spin_once(node, timeout_sec=min(0.1, max(0.0, deadline - time.monotonic())))
     topics, services, actions = split_graph(
-        [name for name, _ in node.get_topic_names_and_types()],
-        [name for name, _ in node.get_service_names_and_types()])
-    frames.discard('')
-    return topics, services, actions, sorted(frames)
+        [name for name, _ in node.get_topic_names_and_types() if topic_in_use(node, name)],
+        [name for name, _ in node.get_service_names_and_types() if node.count_services(name)])
+    return topics, services, actions, frames_in_use(transforms)
 
 
 def print_graph(topics, services, actions, frames):

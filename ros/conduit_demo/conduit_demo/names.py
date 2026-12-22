@@ -5,6 +5,12 @@ reads that graph and compares it with these names. A name the PC already uses me
 demo would disturb the PC's own robot (a second publisher on its topics, its frames in a
 merged TF tree, a second /clock, the phone's Joy driving it), so the demo does not start.
 
+A phone that shows the demo in Conduit is no robot of the PC. Its Dashboard subscribes to
+the demo's topics and calls its services while the demo is down, and the demo has to come
+back under it, so a name that only Conduit's robot session uses is not in use
+(used_by_others). A name that another node subscribes to is: a base driver waits on
+/cmd_vel without a publisher, and the demo must not drive it.
+
 The lists are what standalone runs of the demo have on their graphs, as `check_conflicts
 --list` prints it against each run: every topic, action and TF frame (seen on /tf and
 /tf_static), and every service, except
@@ -279,6 +285,14 @@ DEMO_FRAMES = frozenset({
     'wrist_camera_optical_frame',
 })
 
+# Conduit's node for the robot a Dashboard shows, and the start of the names of the nodes
+# that send its controls (conduit_robot_joy).
+CONDUIT_ROBOT_NODE = 'conduit_robot'
+
+# The parent of the sensor frames Conduit puts on /tf_static. Conduit 3.1.0 and earlier name
+# those without a prefix, imu_link among them, which the TurtleBot3 has too.
+CONDUIT_BASE_FRAME = 'conduit_base_link'
+
 # Actions show on the graph as hidden topics and services under `<action>/_action/`;
 # service introspection as a hidden topic `<service>/_service_event`.
 _ACTION_INFIX = '/_action/'
@@ -288,6 +302,25 @@ _SERVICE_EVENT_SUFFIX = '/_service_event'
 def is_node_service(name: str) -> bool:
     """True for a service every node has under its own name (`~/get_parameters`, ...)."""
     return name.rsplit('/', 1)[-1] in NODE_SERVICES
+
+
+def used_by_others(node_names: Iterable[str]) -> bool:
+    """True when a node other than Conduit's robot session is among `node_names`, the nodes
+    with an endpoint on a topic."""
+    return any(name != CONDUIT_ROBOT_NODE and not name.startswith(CONDUIT_ROBOT_NODE + '_')
+               for name in node_names)
+
+
+def frames_in_use(transforms: Iterable[tuple[str, str]]) -> list[str]:
+    """The frames of a TF tree's (parent, child) pairs, sorted and unique, without those that
+    only hang on Conduit's base frame: a phone's sensors, which are no robot's."""
+    frames = set()
+    for parent, child in transforms:
+        frames.add(parent)
+        if parent.lstrip('/') != CONDUIT_BASE_FRAME:
+            frames.add(child)
+    frames.discard('')
+    return sorted(frames)
 
 
 def split_graph(topic_names: Iterable[str],
