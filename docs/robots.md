@@ -38,10 +38,16 @@ simulated robot arm.
 
 ## Demo videos
 
-Conduit 3 in real time: a Kachaka driven from the iPhone through its own camera and map, and a
+Conduit 3.1 on the big screen: a Dashboard built on an iPad, a plot that takes more fields, a
+panel full screen with corner windows, and the same robot on a Mac with Picture in Picture. Below
+it, Conduit 3 in real time: a Kachaka driven from the iPhone through its own camera and map, and a
 Maker Arm that follows the iPhone through MoveIt Servo.
 
 <div class="conduit-grid">
+<figure class="conduit-wide">
+<div class="conduit-video"><iframe src="https://www.youtube.com/embed/n_DDslc6YGA" title="Conduit 3.1: Dashboards on iPad and Mac" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<figcaption><strong>Conduit 3.1</strong>Build a Dashboard on an iPad, add fields to a plot, and watch the robot on a Mac.</figcaption>
+</figure>
 <figure>
 <div class="conduit-video"><iframe src="https://www.youtube.com/embed/B694Cy0oDAM" title="Conduit 3: drive a robot through its own camera and map from your iPhone" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 <figcaption><strong>Drive a mobile robot</strong>Drive through the robot's own camera and map. See <a href="../robots-mobile/">Mobile robots</a>.</figcaption>

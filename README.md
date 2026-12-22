@@ -88,6 +88,15 @@ No robot? [Try the demo robots](docs/robots-demo.md): one command starts a simul
 
 <table>
 <tr>
+<td align="center" colspan="2">
+<a href="https://www.youtube.com/watch?v=n_DDslc6YGA">
+<img src="https://img.youtube.com/vi/n_DDslc6YGA/0.jpg" width="640" alt="Conduit 3.1"><br>
+<b>Conduit 3.1</b>
+</a><br>
+<sub>Build a Dashboard on an iPad, add fields to a plot, and watch the robot on a Mac</sub>
+</td>
+</tr>
+<tr>
 <td align="center" width="50%">
 <a href="https://www.youtube.com/watch?v=B694Cy0oDAM">
 <img src="https://img.youtube.com/vi/B694Cy0oDAM/0.jpg" width="400" alt="Drive a mobile robot"><br>
