@@ -185,8 +185,14 @@ STUB
   grep -q -- 'topic echo --qos-durability transient_local --qos-reliability reliable /tf_static tf2_msgs/msg/TFMessage' "$BATS_TEST_TMPDIR/ros2.log"
 }
 
+@test "wait_for_data sees Conduit's tree under another frame prefix" {
+  stub_ros2 '' $'transforms:\n- header:\n    frame_id: phone2_base_link\n  child_frame_id: phone2_illuminance_link'
+  run wait_for_data 5
+  [ "$status" -eq 0 ]
+}
+
 @test "wait_for_data fails without the frame" {
-  stub_ros2 '' 'frame_id: map'
+  stub_ros2 '' $'transforms:\n- header:\n    frame_id: base_link\n  child_frame_id: imu_link'
   run wait_for_data 5
   [ "$status" -ne 0 ]
 }
