@@ -1466,6 +1466,9 @@ wait_for_node() {
 # wait_for_data TIMEOUT: 0 once Conduit's latched /tf_static arrives.
 wait_for_data() {
   local status=0 no_daemon=""
+  # Conduit's tree by its base frame, or, where the user changed the frame prefix
+  # in Conduit (3.1.1), by a sensor frame that a robot is not likely to have.
+  local conduit_tree='frame_id: conduit_base_link|child_frame_id: .*illuminance_link'
   # grep's status decides, whatever ros2 exits with: pipefail is off for the
   # pipeline. (Not PIPESTATUS: bash 3.2 resets it when a DEBUG trap runs.)
   set +o pipefail
@@ -1476,7 +1479,7 @@ wait_for_data() {
   # no timeout), whose with-ros sets PYTHONUNBUFFERED.
   if [[ -n "${PAIR_ROS[*]:-}" ]]; then
     "${PAIR_ROS[@]}" timeout -k 5 "$1" ros2 topic echo --qos-durability transient_local --qos-reliability reliable \
-      /tf_static tf2_msgs/msg/TFMessage < /dev/null 2> /dev/null | grep -q -m1 'frame_id: conduit_base_link' || status=$?
+      /tf_static tf2_msgs/msg/TFMessage < /dev/null 2> /dev/null | grep -Eq -m1 "$conduit_tree" || status=$?
   else
     # --no-daemon where the CLI has it: with no ros2 daemon running, asking
     # for one hangs for about 2 minutes under WSL 2 with mirrored networking.
@@ -1484,7 +1487,7 @@ wait_for_data() {
       no_daemon=1
     fi
     PYTHONUNBUFFERED=1 timeout --foreground -k 5 "$1" ros2 topic echo ${no_daemon:+--no-daemon} --qos-durability transient_local --qos-reliability reliable \
-      /tf_static tf2_msgs/msg/TFMessage 2> /dev/null | grep -q -m1 'frame_id: conduit_base_link' || status=$?
+      /tf_static tf2_msgs/msg/TFMessage 2> /dev/null | grep -Eq -m1 "$conduit_tree" || status=$?
   fi
   set -o pipefail
   return "$status"
