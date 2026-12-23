@@ -2,8 +2,8 @@
 # Smoke test of the demo's 3D LiDAR (map_lidar of ros/conduit_demo) against the sourced
 # ROS 2 and RMW_IMPLEMENTATION, with fake_robot.py in place of the map server and the
 # robot and read_cloud.py in place of the app. The node runs from the package's sources,
-# so nothing is built. Exits 0 when the clouds read back are what the node promises and
-# the node rests while nothing reads them.
+# so nothing is built. Exits 0 when the clouds read back are what the node promises, for a
+# first reader and for a later one, and the node rests before, between and after them.
 #
 #   bash tests/demo/smoke/run.sh [seconds to read, default 10]
 set -euo pipefail
@@ -51,26 +51,52 @@ python3 -m conduit_demo.map_lidar > >(tee "$work/lidar.log") 2>&1 &
 lidar=$!
 pids+=("$lidar")
 
-# The node has the map and the pose after a few seconds. Nothing reads its cloud yet.
-sleep 5
-idle_seconds=5
-before="$(ticks "$lidar")"
-sleep "$idle_seconds"
-idle="$(share "$(($(ticks "$lidar") - before))" "$idle_seconds")"
-
 status=0
-before="$(ticks "$lidar")"
-started="$(date +%s.%N)"
-python3 "$here/read_cloud.py" "$seconds" || status=$?
-busy="$(share "$(($(ticks "$lidar") - before))" \
-  "$(awk -v a="$started" -v b="$(date +%s.%N)" 'BEGIN { print b - a }')")"
 
-echo "map_lidar used ${busy} % of a processor while its cloud was read" \
-  "and ${idle} % while nothing read it."
-if ! awk -v idle="$idle" -v busy="$busy" 'BEGIN { exit !(2 * idle < busy) }'; then
-  echo "map_lidar did not rest while nothing read its cloud." >&2
-  status=1
-fi
+# Measures the node for five seconds while nothing reads its cloud.
+# $1: when, for the messages.
+rest() {
+  local before
+  before="$(ticks "$lidar")"
+  sleep 5
+  idle="$(share "$(($(ticks "$lidar") - before))" 5)"
+  echo "map_lidar used ${idle} % of a processor $1."
+}
+
+# Reads the cloud for $1 seconds and measures the node meanwhile.
+read_cloud() {
+  local before started
+  before="$(ticks "$lidar")"
+  started="$(date +%s.%N)"
+  python3 "$here/read_cloud.py" "$1" || status=$?
+  busy="$(share "$(($(ticks "$lidar") - before))" \
+    "$(awk -v a="$started" -v b="$(date +%s.%N)" 'BEGIN { print b - a }')")"
+  echo "map_lidar used ${busy} % of a processor while its cloud was read."
+}
+
+# Fails the test when the last rest cost more than a quarter of the last reading.
+check_rest() {
+  if ! awk -v idle="$idle" -v busy="$busy" 'BEGIN { exit !(4 * idle < busy) }'; then
+    echo "map_lidar did not rest $1." >&2
+    status=1
+  fi
+}
+
+# The node has started and has the map after a few seconds. Nothing reads its cloud yet.
+sleep 5
+rest "before the first reader"
+read_cloud "$seconds"
+check_rest "before the first reader"
+# The reader is gone: the node rests again after its next turns, and a later reader gets
+# clouds from the pose of that moment.
+sleep 2
+rest "after the first reader left"
+check_rest "after the first reader left"
+read_cloud 3
+sleep 2
+rest "after the second reader left"
+check_rest "after the second reader left"
+
 if ! kill -0 "$lidar" 2> /dev/null || grep -qF "Traceback" "$work/lidar.log"; then
   echo "map_lidar stopped or printed a traceback." >&2
   status=1

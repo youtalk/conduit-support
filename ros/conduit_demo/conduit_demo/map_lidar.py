@@ -6,7 +6,8 @@ between -15 and +15 degrees, 720 points a ring, ten times a second, in the frame
 ``base_scan``, with the fields x, y, z and intensity. The cloud is laid out as the LiDAR
 scans (height 16, width 720), and a beam with no return within 8 m is NaN. Walls stand
 one metre high. A cloud carries the stamp of the pose it was cast from. Publishes nothing
-until both the map and the pose exist, and casts no rays while nothing subscribes.
+until both the map and the pose exist. While nothing subscribes it casts no rays and reads
+no TF.
 """
 
 from array import array
@@ -47,8 +48,9 @@ class MapLidar(Node):
         self._grid = None
         # Wall time whatever use_sim_time says: stamps and the timer ignore /clock.
         self._clock = Clock(clock_type=ClockType.SYSTEM_TIME)
-        self._tf_buffer = Buffer()
-        self._tf_listener = TransformListener(self._tf_buffer, self)
+        # Both are there only while something reads the cloud (_follow_reader).
+        self._tf_buffer = None
+        self._tf_listener = None
         map_qos = QoSProfile(
             depth=1, reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -66,8 +68,24 @@ class MapLidar(Node):
             info.origin.position.x, info.origin.position.y,
             np.asarray(msg.data, dtype=np.int16))
 
+    def _follow_reader(self):
+        """Listens to TF exactly while the cloud has a subscriber, and says whether it has.
+
+        The loopback simulator sends two hundred transform messages a second, and taking
+        them costs a Python node about as much as casting the rays. A new reader gets a new
+        buffer, so its first cloud is not cast from the pose the last reader left at.
+        """
+        read = self._pub.get_subscription_count() > 0
+        if read and self._tf_listener is None:
+            self._tf_buffer = Buffer()
+            self._tf_listener = TransformListener(self._tf_buffer, self)
+        elif not read and self._tf_listener is not None:
+            self._tf_listener.unregister()
+            self._tf_listener = self._tf_buffer = None
+        return read
+
     def _tick(self):
-        if self._grid is None or self._pub.get_subscription_count() == 0:
+        if not self._follow_reader() or self._grid is None:
             return
         try:
             tf = self._tf_buffer.lookup_transform(
