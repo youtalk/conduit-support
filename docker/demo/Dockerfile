@@ -1,9 +1,10 @@
-# Conduit Robots demo: a TurtleBot3 on Nav2's loopback simulator with a camera drawn
-# from the map, and a Panda in Gazebo with wrist and head cameras, MoveIt Servo and move_group,
-# behind their own Zenoh router or on a PC's ROS 2 graph. One Dockerfile for every
-# distribution the demo is offered on (jazzy, kilted, lyrical: the same package names;
-# Gazebo Harmonic, Ionic and Jetty come with each one's ros_gz). Built from the repository
-# root (docker/demo/README.md):
+# Conduit Robots demo: a TurtleBot3 on Nav2's loopback simulator with a camera and a 3D
+# LiDAR drawn from the map, and a Panda in Gazebo with wrist and head cameras, the head
+# camera's cloud, MoveIt Servo and move_group, behind their own Zenoh router or on a PC's
+# ROS 2 graph. The mesh helper (meshes/meshes.py) runs beside them, so Conduit shows both
+# robots' real shape. One Dockerfile for every distribution the demo is offered on (jazzy,
+# kilted, lyrical: the same package names; Gazebo Harmonic, Ionic and Jetty come with each
+# one's ros_gz). Built from the repository root (docker/demo/README.md):
 #   docker build -f docker/demo/Dockerfile --build-arg ROS_DISTRO=lyrical -t conduit-demo:lyrical-dev .
 # Run (see docker/demo/entrypoint.sh for the modes):
 #   docker run --rm -p 7447:7447 conduit-demo:lyrical-dev standalone   # both robots
@@ -61,6 +62,10 @@ COPY ros/conduit_demo src/conduit_demo
 RUN . /opt/ros/${ROS_DISTRO}/setup.sh \
     && colcon build --event-handlers console_direct- \
     && rm -rf build log
+
+# The mesh helper, as the site serves it. It needs nothing but the ROS 2 of the image
+# (rclpy, std_msgs and visualization_msgs, which ros-base has), and the entrypoint starts it.
+COPY meshes/meshes.py /opt/conduit/meshes.py
 
 ENV RMW_IMPLEMENTATION=rmw_zenoh_cpp
 # Gazebo's own transport finds its peers by multicast. On the host network (join) it would

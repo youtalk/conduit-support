@@ -11,7 +11,11 @@ mock-hardware Servo harness), so a Conduit arm profile fills itself in:
   control_msgs/action/GripperCommand on /panda_hand_controller/gripper_cmd in front of the
   hand controller's ParallelGripperCommand server;
 - ros_gz_bridge (config/gz_bridge.yaml): /clock, /wrist_camera/image_raw,
-  /wrist_camera/camera_info, /head_camera/image_raw and /head_camera/camera_info;
+  /wrist_camera/camera_info, /head_camera/image_raw, /head_camera/camera_info and
+  /head_camera/points, the head camera's coloured cloud (sensor_msgs/PointCloud2, 320 x 240
+  points at 5 Hz in head_camera_link, whose transforms to the world are static, so the
+  cloud's stamp, which is Gazebo's, does not matter for its place). Gazebo renders the
+  depth sensor behind it only while a ROS node subscribes to the cloud;
 - image_transport republish for each camera: JPEG on /wrist_camera/image_raw/compressed
   and /head_camera/image_raw/compressed (sensor_msgs/CompressedImage);
 - robot_state_publisher (/robot_description, /tf, /tf_static with world -> panda_link0);

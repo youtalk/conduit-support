@@ -13,6 +13,8 @@
 #   - no /clock, /robot_description or /joint_states;
 #   - /diagnostics carries a status of one of Nav2's lifecycle managers;
 #   - /camera/image_raw at 8 Hz or more, and JPEG on /camera/image_raw/compressed too;
+#   - /points (the 3D LiDAR): 16 x 720 points with x, y, z and intensity in base_scan at
+#     8 Hz or more;
 #   - the patrol: /odom moves by itself, stands while /joy carries released Joy and
 #     while /cmd_vel has a second subscriber, and moves again after each;
 #   - a NavigateToPose goal to a free point of the map succeeds within 60 s (the patrol
@@ -29,7 +31,8 @@
 # arm on the same graph (any mode but mobile), /clock, /robot_description and
 # /joint_states must come from the arm alone (ros_gz_bridge, robot_state_publisher and
 # arm_clock), and /head_camera/image_raw and /wrist_camera/image_raw, each with its
-# /compressed, are image topics too. The patrol is checked when that container runs it
+# /compressed, are image topics too, and /head_camera/points is there. The patrol is
+# checked when that container runs it
 # (a node named patrol) and skipped otherwise.
 set -u
 
@@ -153,6 +156,64 @@ def jpeg(node, topic, min_hz, window_s=5.0):
     print(f'{topic}: {hz:.1f} Hz over {window_s:.0f} s, formats {sorted(formats)}')
     if starts != {b'\xff\xd8'}:
         return f'{topic} carries data that is not JPEG (starts {sorted(starts)})'
+    if hz < min_hz:
+        return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
+    return None
+
+
+def cloud(node, topic, frame, height, width, min_hz, names, window_s=5.0):
+    """A PointCloud2 topic carries clouds of height x width points in `frame` at min_hz or
+    more, with the float32 fields `names`, and some of its points are numbers."""
+    import math
+    import struct
+    from rclpy.qos import QoSProfile, ReliabilityPolicy
+    from sensor_msgs.msg import PointCloud2, PointField
+    # As reliable as its publishers are. A best-effort reader of a reliable publisher
+    # loses most clouds of megabytes on DDS, which sends them in fragments (the head
+    # camera's: 1 Hz of 5 arrived), and a reliable reader gets nothing from a best-effort
+    # publisher (the LiDAR's sensor QoS).
+    if not spin_until(node, lambda: node.get_publishers_info_by_topic(topic), 30.0):
+        return f'no publisher on {topic} within 30 s'
+    reliable = all(info.qos_profile.reliability == ReliabilityPolicy.RELIABLE
+                   for info in node.get_publishers_info_by_topic(topic))
+    qos = QoSProfile(depth=5, reliability=(
+        ReliabilityPolicy.RELIABLE if reliable else ReliabilityPolicy.BEST_EFFORT))
+    arrivals = []
+    last = []
+    def on_cloud(msg):
+        arrivals.append(time.monotonic())
+        last[:] = [msg]
+    node.create_subscription(PointCloud2, topic, on_cloud, qos)
+    if not spin_until(node, lambda: arrivals, 30.0):
+        return f'no message on {topic} within 30 s'
+    arrivals.clear()
+    spin_until(node, lambda: False, window_s)
+    if len(arrivals) < 2:
+        return f'{topic}: {len(arrivals)} messages in {window_s:.0f} s'
+    hz = (len(arrivals) - 1) / (arrivals[-1] - arrivals[0])
+    msg = last[0]
+    fields = {field.name: field for field in msg.fields}
+    print(f'{topic}: {hz:.1f} Hz over {window_s:.0f} s, {msg.height} x {msg.width} points in '
+          f'{msg.header.frame_id}, fields {sorted(fields)}, {len(msg.data)} bytes, read '
+          f'{"reliable" if reliable else "best effort"}')
+    if msg.header.frame_id != frame:
+        return f'{topic} is in {msg.header.frame_id}, expected {frame}'
+    if (msg.height, msg.width) != (height, width):
+        return f'{topic} is {msg.height} x {msg.width} points, expected {height} x {width}'
+    missing = [name for name in names
+               if name not in fields or fields[name].datatype != PointField.FLOAT32]
+    if missing:
+        return f'{topic} has no float32 field {", ".join(missing)}'
+    if len(msg.data) != msg.height * msg.width * msg.point_step:
+        return f'{topic} carries {len(msg.data)} bytes for {msg.point_step} bytes a point'
+    # Every 97th point: a point that is no number is a beam or a pixel without a return.
+    data = bytes(msg.data)
+    xs = [struct.unpack_from('>f' if msg.is_bigendian else '<f', data,
+                             index * msg.point_step + fields['x'].offset)[0]
+          for index in range(0, msg.height * msg.width, 97)]
+    numbers = sum(1 for x in xs if math.isfinite(x))
+    if numbers < len(xs) // 4:
+        return f'{topic}: {numbers} of {len(xs)} sampled points are numbers'
     if hz < min_hz:
         return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
     return None
@@ -366,6 +427,9 @@ def main():
             error = rate(node, args[0], float(args[1]))
         elif name == 'jpeg':
             error = jpeg(node, args[0], float(args[1]))
+        elif name == 'cloud':
+            error = cloud(node, args[0], args[1], int(args[2]), int(args[3]), float(args[4]),
+                          args[5].split(','))
         elif name == 'navigate':
             error = navigate(node, float(args[0]), float(args[1]))
         elif name == 'drive':
@@ -418,6 +482,7 @@ EXPECTED_TOPICS=(
   "/scan [sensor_msgs/msg/LaserScan]"
   "/camera/image_raw [sensor_msgs/msg/Image]"
   "/camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
+  "/points [sensor_msgs/msg/PointCloud2]"
   "/battery_state [sensor_msgs/msg/BatteryState]"
   "/joy [sensor_msgs/msg/Joy]"
   "/turtlebot3/robot_description [std_msgs/msg/String]"
@@ -433,6 +498,7 @@ if [ "$WITH_ARM" = true ]; then
     "/joint_states [sensor_msgs/msg/JointState]"
     "/head_camera/image_raw [sensor_msgs/msg/Image]"
     "/head_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
+    "/head_camera/points [sensor_msgs/msg/PointCloud2]"
     "/wrist_camera/image_raw [sensor_msgs/msg/Image]"
     "/wrist_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   )
@@ -479,6 +545,8 @@ check 40 diagnostics lifecycle_manager_ || fail "/diagnostics"
 # 2. The map camera's rate.
 check 60 rate /camera/image_raw 8 || fail "/camera/image_raw rate"
 check 60 jpeg /camera/image_raw/compressed 8 || fail "/camera/image_raw/compressed"
+# The 3D LiDAR, which casts its rays only while something reads its cloud.
+check 60 cloud /points base_scan 16 720 8 x,y,z,intensity || fail "/points"
 
 # 3. The patrol: required in the container this script started, checked in a running one
 #    when it has the node.

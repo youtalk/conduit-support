@@ -1,5 +1,5 @@
-# ros_gz_bridge topics for the demo arm (launch/arm.launch.py): Gazebo's clock and
-# the wrist and head cameras, all from Gazebo to ROS.
+# ros_gz_bridge topics for the demo arm (launch/arm.launch.py): Gazebo's clock, the
+# wrist and head cameras and the head camera's cloud, all from Gazebo to ROS.
 - ros_topic_name: /clock
   gz_topic_name: /clock
   ros_type_name: rosgraph_msgs/msg/Clock
@@ -29,3 +29,13 @@
   ros_type_name: sensor_msgs/msg/CameraInfo
   gz_type_name: gz.msgs.CameraInfo
   direction: GZ_TO_ROS
+
+# The head camera's coloured cloud (x, y, z and rgb, 320 x 240 points, 5 Hz), from the
+# depth sensor beside it. Lazy: the bridge reads Gazebo's topic only while a ROS node
+# subscribes to this one, and Gazebo renders the depth sensor only while it is read.
+- ros_topic_name: /head_camera/points
+  gz_topic_name: /head_camera/depth/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: GZ_TO_ROS
+  lazy: true
