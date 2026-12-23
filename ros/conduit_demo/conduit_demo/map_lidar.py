@@ -104,6 +104,12 @@ def main():
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except Exception:
+        # Ctrl-C shuts the context down from another thread. Where that falls between two
+        # waits, the executor of ROS 2 Lyrical fails to make its next wait set (an RCLError)
+        # before it raises one of the two above. With the context gone that is the same end.
+        if rclpy.ok():
+            raise
     finally:
         node.destroy_node()
         if rclpy.ok():
