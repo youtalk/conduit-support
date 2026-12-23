@@ -133,6 +133,34 @@ def test_a_description_starts_a_latched_topic_a_file_and_the_index(setup):
     ]
 
 
+def test_an_address_is_listed_served_and_printed_without_the_white_space_at_its_two_ends(setup):
+    # Conduit removes that white space before it asks for an address, so the index must name the
+    # address the same way: a mesh on a line of its own in the description is still found.
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"]), ("/arm/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say(
+        "/robot_description",
+        urdf("one", "\n      " + BASE + "\n    ", " package://demo_robot/meshes/none.stl&#x200B;", "&#x3000;"),
+    )
+    node.say("/arm/robot_description", urdf("two", BASE + " ", "&#9;" + WHEEL))
+    server.tick()
+    index = node.index()
+    assert [entry["uri"] for entry in index["files"]] == [BASE, WHEEL]
+    assert [entry["uri"] for entry in index["missing"]] == ["package://demo_robot/meshes/none.stl"]
+    assert sorted(node.publishers) == sorted(
+        ["/conduit/meshes/index"] + [entry["topic"] for entry in index["files"]])
+    assert lines == [
+        "Reading /arm/robot_description (two)",
+        "  package://demo_robot/meshes/base.stl   25 B",
+        "  package://demo_robot/meshes/wheel.dae  10 B",
+        "Reading /robot_description (one)",
+        "  package://demo_robot/meshes/base.stl  25 B",
+        "  package://demo_robot/meshes/none.stl  not found on this computer",
+        "Serving 2 files (35 B) on /conduit/meshes, 1 file not served. Ctrl-C stops.",
+    ]
+
+
 def test_it_prints_what_the_design_shows(meshes, tmp_path):
     # The terminal picture of the 3.3 design: the demo's mobile robot and its four meshes.
     folder = tmp_path / "share" / "models" / "turtlebot3_model" / "meshes"

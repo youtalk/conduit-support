@@ -53,13 +53,30 @@ def test_a_bad_package_name_is_never_looked_up(meshes, name):
         ("file://localhost/opt/robot/base.stl", "/opt/robot/base.stl"),
         ("file:///opt/my%20robot/base.stl", "/opt/my robot/base.stl"),
         ("/opt/robot/base.STL", "/opt/robot/base.STL"),
-        ("  /opt/robot/base.dae ", "/opt/robot/base.dae"),
         ("/opt/robot/base.Obj", "/opt/robot/base.Obj"),
         ("/opt/robot/base.mtl", "/opt/robot/base.mtl"),
     ],
 )
 def test_file_addresses_and_absolute_paths(meshes, address, path):
     assert meshes.resolve(address, lambda _: None) == (path, None)
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        " /opt/robot/base.dae",
+        "/opt/robot/base.dae ",
+        "\n/opt/robot/base.dae",
+        " package://demo_robot/meshes/base.stl",
+        "package://demo_robot/meshes/base.stl\u200b",
+    ],
+)
+def test_an_address_is_resolved_as_it_is(meshes, package, address):
+    # The white space at the two ends of an address is removed in one place, where a description is
+    # read. What is resolved is the address that the index names, to the character.
+    path, problem = meshes.resolve(address, package)
+    assert path is None
+    assert reason(problem) == "unsupported"
 
 
 @pytest.mark.parametrize(

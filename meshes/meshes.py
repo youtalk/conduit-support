@@ -65,6 +65,15 @@ WIRE_VERSION = 1
 # (67,108,864 bytes); the margin is for the message around the file.
 MAX_FILE_BYTES = 64000000
 MESH_SUFFIXES = (".stl", ".obj", ".dae", ".mtl")
+# The white space that is no part of an address when it stands at one of its two ends: the
+# characters that Conduit removes there (Foundation's whitespacesAndNewlines). The two must cut
+# alike, or an address would be one text in the index and another in the app. str.strip() with no
+# argument does not cut alike: it takes U+001C to U+001F too and leaves U+200B.
+ADDRESS_SPACE = (
+    "\t\n\x0b\x0c\r \x85\xa0\u1680"
+    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u200b"
+    "\u2028\u2029\u202f\u205f\u3000"
+)
 # The longest address that is served, in UTF-8 bytes, and how many addresses the
 # index holds, served or not. Conduit reads an index of up to 4 MiB.
 MAX_ADDRESS_BYTES = 1024
@@ -165,9 +174,13 @@ def is_description_topic(name, types):
 def read_description(text):
     """A URDF's robot name and the mesh addresses of its visuals and collisions.
 
-    The addresses are in the order they first appear, each once. A description
-    comes from the network: one that cannot be read raises ValueError with the
-    reason in plain words, and nothing of it is used.
+    The addresses are in the order they first appear, each once, and without
+    the white space at their two ends (ADDRESS_SPACE). Nothing else of an
+    address is changed, and that text is the address from here on: what is
+    resolved, counted, sorted, printed and listed in the index, and what
+    Conduit asks for. A description comes from the network: one that cannot be
+    read raises ValueError with the reason in plain words, and nothing of it is
+    used.
 
     It is read as a stream: no tree is built, a namespace is not spelled out
     into every name, and a document type, which is where entities and default
@@ -197,7 +210,7 @@ def read_description(text):
             root.extend((names[0], attributes.get("name") or ""))
         elif depth == 5 and names[1] == "link" and names[2] in ("visual", "collision") and names[3:] == [
                 "geometry", "mesh"]:
-            address = attributes.get("filename")
+            address = (attributes.get("filename") or "").strip(ADDRESS_SPACE)
             if address and address not in seen:
                 seen.add(address)
                 addresses.append(address)
@@ -263,24 +276,26 @@ def resolve(address, share_of):
     package://, file:// and absolute paths are read, and only names that end
     like a mesh file: an address is input from the network, and this rule and
     the same rule on the real file (load) are what keeps other files unread.
+
+    The address is taken as it is: read_description has removed the white
+    space at its two ends, and one place does that.
     """
-    text = address.strip()
     package = None
-    if text.startswith("package://"):
-        package, _, rest = text[len("package://"):].partition("/")
+    if address.startswith("package://"):
+        package, _, rest = address[len("package://"):].partition("/")
         # Below the package's folder: a second slash does not make the path absolute.
         path = unquote(rest).lstrip("/")
         if not package or not path:
             return None, problem("unsupported", "not served: no file in this address")
-    elif text.startswith("file://"):
-        rest = text[len("file://"):]
+    elif address.startswith("file://"):
+        rest = address[len("file://"):]
         if rest.lower().startswith("localhost/"):
             rest = rest[len("localhost"):]
         if not rest.startswith("/"):
             return None, problem("unsupported", "not served: a file:// address must be an absolute path")
         path = unquote(rest)
-    elif text.startswith("/"):
-        path = text
+    elif address.startswith("/"):
+        path = address
     else:
         return None, problem(
             "unsupported", "not served: only package://, file:// and absolute paths are read")

@@ -46,12 +46,99 @@ def test_a_robot_without_a_name(meshes):
     assert meshes.read_description("<robot><link name='a'/></robot>") == ("", [])
 
 
-def test_the_address_is_kept_as_written(meshes):
-    urdf = (
-        "<robot name='r'><link name='a'><visual><geometry>"
-        "<mesh filename=' /tmp/a b&amp;c.STL '/></geometry></visual></link></robot>"
+# ----- The white space at the two ends of an address -----
+
+def naming(*filenames):
+    """A description that names these addresses, each given as the text of the attribute in the XML."""
+    links = "".join(
+        "<link name='l{}'><visual><geometry><mesh filename='{}'/></geometry></visual></link>".format(count, name)
+        for count, name in enumerate(filenames)
     )
-    assert meshes.read_description(urdf)[1] == [" /tmp/a b&c.STL "]
+    return "<robot name='r'>" + links + "</robot>"
+
+
+def numbered(character):
+    """A character as XML writes it by its number: the reader of the XML hands it on as it is."""
+    return "&#x{:X};".format(ord(character))
+
+
+def code(character):
+    return "U+{:04X}".format(ord(character))
+
+
+# What Conduit removes at the two ends of an address (trimmingCharacters(in: .whitespacesAndNewlines)):
+# the members of Foundation's CharacterSet.whitespacesAndNewlines, listed with Swift 6.4.4 on Linux on
+# 2026-12-23. The index names an address as the app does only while the two ends cut alike, so this
+# list changes only together with the app.
+CONDUIT_WHITE_SPACE = (
+    [chr(value) for value in range(0x09, 0x0E)]
+    + [chr(0x20), chr(0x85), chr(0xA0), chr(0x1680)]
+    + [chr(value) for value in range(0x2000, 0x200C)]
+    + [chr(0x2028), chr(0x2029), chr(0x202F), chr(0x205F), chr(0x3000)]
+)
+# XML 1.0 has no U+000B and no U+000C, written out or by number.
+IN_XML = [character for character in CONDUIT_WHITE_SPACE if character not in "\x0b\x0c"]
+
+
+def test_the_white_space_of_an_address_is_what_conduit_removes(meshes):
+    assert sorted(meshes.ADDRESS_SPACE) == CONDUIT_WHITE_SPACE
+    assert len(CONDUIT_WHITE_SPACE) == 26
+
+
+def test_the_white_space_at_the_two_ends_of_an_address_is_removed_and_nothing_else(meshes):
+    urdf = naming(
+        " /tmp/a  b&amp;c.STL ",
+        "\n      package://demo/meshes/a%20b.stl\n    ",  # on a line of its own, as xacro leaves it
+        "file:///tmp/c.dae\t",
+    )
+    assert meshes.read_description(urdf)[1] == [
+        "/tmp/a  b&c.STL", "package://demo/meshes/a%20b.stl", "file:///tmp/c.dae"]
+
+
+@pytest.mark.parametrize("character", IN_XML, ids=code)
+def test_each_white_space_is_removed_at_the_two_ends_and_kept_inside(meshes, character):
+    written = numbered(character)
+    urdf = naming(written + "/tmp/a" + written + "b.stl" + written + written)
+    assert meshes.read_description(urdf)[1] == ["/tmp/a" + character + "b.stl"]
+
+
+def test_the_zero_width_space_is_white_space_to_conduit_and_not_to_python(meshes):
+    # The reason for a list of the helper's own: str.strip() alone would leave this address with the
+    # character at its end, and the app would ask for the address without it and find nothing.
+    assert "/tmp/a.stl\u200b".strip() == "/tmp/a.stl\u200b"
+    assert meshes.read_description(naming("/tmp/a.stl&#x200B;"))[1] == ["/tmp/a.stl"]
+
+
+@pytest.mark.parametrize("character", ["\u180e", "\u200c", "\u200d", "\u2060", "\ufeff"], ids=code)
+def test_a_character_that_conduit_does_not_remove_stays(meshes, character):
+    written = numbered(character)
+    assert meshes.read_description(naming(written + "/tmp/a.stl" + written))[1] == [
+        character + "/tmp/a.stl" + character]
+
+
+@pytest.mark.parametrize("written", ["&#xB;", "&#xC;", "&#x1C;", "&#x1D;", "&#x1E;", "&#x1F;", "\x0b", "\x1c"])
+def test_white_space_that_xml_cannot_hold_reaches_no_address(meshes, written):
+    # str.strip() takes U+001C to U+001F and Conduit does not: no description can hold one of them.
+    with pytest.raises(ValueError, match="it is not XML"):
+        meshes.read_description(naming(written + "/tmp/a.stl"))
+
+
+def test_an_address_of_white_space_alone_is_no_address(meshes):
+    urdf = naming("", "   ", "&#9;&#10;&#x3000;", "/tmp/a.stl")
+    assert meshes.read_description(urdf)[1] == ["/tmp/a.stl"]
+
+
+def test_two_spellings_that_differ_in_the_white_space_at_their_ends_are_one_address(meshes):
+    urdf = naming("/tmp/a.stl", " /tmp/a.stl", "/tmp/a.stl\n", "&#xA0;/tmp/a.stl&#x2028;", "/tmp/a .stl")
+    assert meshes.read_description(urdf)[1] == ["/tmp/a.stl", "/tmp/a .stl"]
+
+
+def test_the_length_of_an_address_is_counted_without_the_white_space_at_its_ends(meshes):
+    longest = "/" + "a" * (meshes.MAX_ADDRESS_BYTES - 5) + ".stl"
+    assert len(longest) == meshes.MAX_ADDRESS_BYTES
+    addresses = meshes.read_description(naming("   " + longest + "   ", " " + longest + "b "))[1]
+    assert addresses == [longest, longest + "b"]
+    assert meshes.kept_addresses(addresses) == ([longest], 1, 0)
 
 
 def test_reads_a_description_with_a_namespace(meshes):

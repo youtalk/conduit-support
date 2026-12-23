@@ -56,6 +56,7 @@ def test_the_page_shows_what_the_helper_prints(meshes):
         meshes.read_description("<!DOCTYPE robot><robot/>")
     assert "Cannot read /robot_description: {}.".format(refused.value) in text
     assert "at most 8 million characters" in text and meshes.MAX_DESCRIPTION_CHARS == 8000000
+    assert "White space at the two ends of an address is not part of it." in " ".join(text.split())
     # The limits on the page are the helper's.
     assert "An address of more than {:,} bytes is not served.".format(meshes.MAX_ADDRESS_BYTES) in text
     assert "The list holds {:,} addresses at most".format(meshes.MAX_INDEX_ENTRIES) in text

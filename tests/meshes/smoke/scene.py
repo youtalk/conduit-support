@@ -73,8 +73,10 @@ def descriptions(work, phase):
     mobile = [
         first,
         link("left_wheel", package + "/meshes/wheel.dae"),
-        link("right_wheel", package + "/meshes/wheel.dae", package + "/meshes/absent.stl"),
-        link("hand", os.path.join(work, "outside", "hand.STL")),
+        # White space at the two ends of an address is not part of it: the index names these two
+        # as it names them without it (expected), which is how Conduit asks for them.
+        link("right_wheel", "\n      " + package + "/meshes/wheel.dae\n    ", package + "/meshes/absent.stl"),
+        link("hand", " " + os.path.join(work, "outside", "hand.STL") + "&#9;"),
         link("a", "package://no_such_package/meshes/a.stl", package + "/urdf/robot.urdf"),
         link("b", "http://example.org/b.stl", package + "/meshes/innocent.stl"),
         link("c", "file://" + os.path.join(work, "outside", "huge.dae")),

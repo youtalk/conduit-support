@@ -74,7 +74,8 @@ curl -fsSL https://conduit.direct/meshes.py | less
 - It reads every topic named `robot_description` (`std_msgs/msg/String`) on the ROS 2 graph, in
   any namespace, and follows a description that changes or appears later.
 - It looks up the mesh addresses of each description's visuals and collisions on this computer's
-  disk: `package://` addresses, `file://` addresses and absolute paths.
+  disk: `package://` addresses, `file://` addresses and absolute paths. White space at the two
+  ends of an address is not part of it.
 - A description is read as plain XML of at most 8 million characters. One that has a document type
   (`<!DOCTYPE …>`) is not read.
 - An address of more than 1,024 bytes is not served. The list holds 1,024 addresses at most, the
