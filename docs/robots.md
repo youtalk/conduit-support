@@ -70,6 +70,8 @@ Maker Arm that follows the iPhone through MoveIt Servo.
   ([host setup](robots-arm.md#host-setup)). A `control_msgs/action/GripperCommand` server gives
   the gripper arc, and a `move_group` that publishes the SRDF on `/robot_description_semantic`
   gives **Poses** ([Named poses](robots-arm.md#named-poses)).
+- For the robot's real shape in a 3D panel: the mesh helper, one command on the robot
+  ([Show the robot's shape](robot-shape.md)).
 
 ## Make a robot Dashboard
 

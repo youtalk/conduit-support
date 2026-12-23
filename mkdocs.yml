@@ -63,6 +63,7 @@ nav:
       - Overview: robots.md
       - Mobile robots: robots-mobile.md
       - Robot arms: robots-arm.md
+      - The robot's shape: robot-shape.md
       - Try the demo: robots-demo.md
   - Conduit Plus: plus.md
   - Help:

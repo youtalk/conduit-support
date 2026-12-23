@@ -1,0 +1,45 @@
+"""meshes.py on the site: the page that explains it, and the build step that serves it."""
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+COMMAND = "curl -fsSL https://conduit.direct/meshes.py | python3 -"
+
+
+def test_the_page_has_the_one_line_command():
+    text = (ROOT / "docs/robot-shape.md").read_text(encoding="utf-8")
+    assert COMMAND in text
+    # What the helper publishes, and to whom, is said on the page.
+    for words in (
+        "/conduit/meshes/index",
+        "visualization_msgs/msg/MeshFile",
+        "takes no requests and writes nothing",
+        "Every device on the ROS 2 network can read what the helper publishes",
+    ):
+        assert words in text
+
+
+def test_the_page_is_in_the_navigation():
+    assert "robot-shape.md" in (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+
+
+def test_the_helper_names_its_page_and_its_command():
+    script = (ROOT / "meshes/meshes.py").read_text(encoding="utf-8")
+    assert "https://conduit.direct/robot-shape/" in script
+    assert COMMAND in script
+
+
+def test_the_page_shows_what_the_helper_prints(meshes):
+    text = (ROOT / "docs/robot-shape.md").read_text(encoding="utf-8")
+    index = {"files": [{"bytes": 12504}, {"bytes": 18121}, {"bytes": 29953}, {"bytes": 209114}], "missing": []}
+    assert meshes.serving_line(index) in text
+    assert meshes.NO_MESH in text
+    assert meshes.too_large(81200000, meshes.MAX_FILE_BYTES)["detail"] in text
+    assert meshes.no_ros_message("rclpy", "", []).splitlines()[0] in text
+
+
+def test_the_site_build_serves_the_helper_beside_the_pairing_script():
+    workflow = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+    # Once to check the build, once to deploy.
+    assert workflow.count("cp pair/pair.sh docs/pair.sh && cp meshes/meshes.py docs/meshes.py") == 2
+    # The copy is made at build time and is not committed.
+    assert "/docs/meshes.py" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()

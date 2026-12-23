@@ -1,0 +1,318 @@
+"""The node's behaviour, with stand-ins for the ROS node, the message types and the QoS."""
+import array
+import json
+
+import pytest
+
+QOS = object()
+
+
+class Text:
+    def __init__(self):
+        self.data = ""
+
+
+class MeshFile:
+    def __init__(self):
+        self.filename = ""
+        self.data = b""
+
+
+class Publisher:
+    def __init__(self, topic, qos):
+        self.topic = topic
+        self.qos = qos
+        self.messages = []
+
+    def publish(self, message):
+        self.messages.append(message)
+
+
+class Node:
+    def __init__(self):
+        self.graph = []
+        self.publishers = {}
+        self.created = []
+        self.destroyed = []
+        self.subscriptions = {}
+
+    def get_topic_names_and_types(self):
+        return list(self.graph)
+
+    def create_publisher(self, message_type, topic, qos):
+        assert topic not in self.publishers
+        self.publishers[topic] = Publisher(topic, qos)
+        self.created.append((message_type, topic))
+        return self.publishers[topic]
+
+    def destroy_publisher(self, publisher):
+        self.destroyed.append(publisher.topic)
+        del self.publishers[publisher.topic]
+
+    def create_subscription(self, message_type, topic, callback, qos):
+        assert message_type is Text and qos is QOS
+        assert topic not in self.subscriptions
+        self.subscriptions[topic] = callback
+        return callback
+
+    def say(self, topic, urdf):
+        message = Text()
+        message.data = urdf
+        self.subscriptions[topic](message)
+
+    def index(self):
+        return json.loads(self.publishers["/conduit/meshes/index"].messages[-1].data)
+
+
+def urdf(name, *addresses):
+    links = "".join(
+        '<link name="l{}"><visual><geometry><mesh filename="{}"/></geometry></visual></link>'.format(i, address)
+        for i, address in enumerate(addresses)
+    )
+    return '<robot name="{}">{}</robot>'.format(name, links)
+
+
+@pytest.fixture
+def setup(meshes, package):
+    node = Node()
+    lines = []
+    clock = [0.0]
+    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), lines.append, now=lambda: clock[0])
+    return node, server, lines, clock
+
+
+BASE = "package://demo_robot/meshes/base.stl"
+WHEEL = "package://demo_robot/meshes/wheel.dae"
+
+
+def test_an_empty_index_is_published_at_once_and_latched(setup):
+    node, _, lines, _ = setup
+    index = node.publishers["/conduit/meshes/index"]
+    assert index.qos is QOS
+    assert [json.loads(message.data) for message in index.messages] == [{"version": 1, "files": [], "missing": []}]
+    assert lines == []
+
+
+def test_it_subscribes_to_every_description_once(setup):
+    node, server, _, _ = setup
+    node.graph = [
+        ("/robot_description", ["std_msgs/msg/String"]),
+        ("/arm/robot_description", ["std_msgs/msg/String"]),
+        ("/robot_description_semantic", ["std_msgs/msg/String"]),
+        ("/rosout", ["rcl_interfaces/msg/Log"]),
+    ]
+    server.tick()
+    server.tick()
+    assert sorted(node.subscriptions) == ["/arm/robot_description", "/robot_description"]
+    node.graph.append(("/later/robot_description", ["std_msgs/msg/String"]))
+    server.tick()
+    assert "/later/robot_description" in node.subscriptions
+
+
+def test_a_description_starts_a_latched_topic_a_file_and_the_index(setup):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE, WHEEL))
+    server.tick()
+    files = node.index()["files"]
+    assert [entry["uri"] for entry in files] == [BASE, WHEEL]
+    for entry, name, data in zip(files, ["base.stl", "wheel.dae"], [b"solid base\nendsolid base\n", b"<COLLADA/>"]):
+        publisher = node.publishers[entry["topic"]]
+        assert publisher.qos is QOS
+        assert len(publisher.messages) == 1
+        assert publisher.messages[0].filename == name
+        # An array of bytes: rclpy takes it as it is.
+        assert publisher.messages[0].data == array.array("B", data)
+    assert [kind for kind, topic in node.created if topic != "/conduit/meshes/index"] == [MeshFile, MeshFile]
+    assert lines == [
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/base.stl   25 B",
+        "  package://demo_robot/meshes/wheel.dae  10 B",
+        "Serving 2 files (35 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+
+
+def test_it_prints_what_the_design_shows(meshes, tmp_path):
+    # The terminal picture of the 3.3 design: the demo's mobile robot and its four meshes.
+    folder = tmp_path / "share" / "models" / "turtlebot3_model" / "meshes"
+    folder.mkdir(parents=True)
+    names = [("waffle_base.dae", 12500), ("tire.dae", 18100), ("lds.dae", 30000), ("r200.dae", 209100)]
+    for name, size in names:
+        (folder / name).write_bytes(name.encode() + b"\0" * (size - len(name)))
+    node = Node()
+    lines = []
+    catalog = meshes.Catalog(lambda package: str(tmp_path / "share") if package == "nav2_minimal_tb3_sim" else None)
+    server = meshes.Server(node, Text, MeshFile, QOS, catalog, lines.append)
+    node.graph = [("/turtlebot3/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    prefix = "package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/"
+    node.say("/turtlebot3/robot_description", urdf("turtlebot3_waffle", *[prefix + name for name, _ in names]))
+    server.tick()
+    assert lines == [
+        "Reading /turtlebot3/robot_description (turtlebot3_waffle)",
+        "  package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/waffle_base.dae   12.5 kB",
+        "  package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/tire.dae          18.1 kB",
+        "  package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/lds.dae           30.0 kB",
+        "  package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/r200.dae         209.1 kB",
+        "Serving 4 files (269.7 kB) on /conduit/meshes. Ctrl-C stops.",
+    ]
+
+
+def test_what_is_not_served_is_said_with_the_reason(setup, tmp_path):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say(
+        "/robot_description",
+        urdf("demo", BASE, "package://other/meshes/a.stl", "package://demo_robot/urdf/robot.urdf", "model://a/b.dae"),
+    )
+    server.tick()
+    assert lines == [
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/base.stl  25 B",
+        "  package://other/meshes/a.stl          not found: no package other in this ROS 2 environment",
+        "  package://demo_robot/urdf/robot.urdf  not served: not an .stl, .obj, .dae or .mtl file",
+        "  model://a/b.dae                       not served: only package://, file:// and absolute paths are read",
+        "Serving 1 file (25 B) on /conduit/meshes, 3 files not served. Ctrl-C stops.",
+        "A package that is not found: source the workspace that holds it, then start this again.",
+    ]
+    assert [entry["reason"] for entry in node.index()["missing"]] == ["unsupported", "unsupported", "not_found"]
+
+
+def test_an_obj_is_listed_with_its_material_file(setup, package):
+    node, server, lines, _ = setup
+    (package.path / "meshes" / "bare.obj").write_bytes(b"mtllib gone.mtl\n")
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say(
+        "/robot_description",
+        urdf("demo", "package://demo_robot/meshes/arm.obj", "package://demo_robot/meshes/bare.obj"),
+    )
+    server.tick()
+    assert lines == [
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/arm.obj   23 B",
+        "  package://demo_robot/meshes/arm.mtl   27 B",
+        "  package://demo_robot/meshes/bare.obj  16 B",
+        "  package://demo_robot/meshes/gone.mtl  not served: no such .mtl file beside the OBJ",
+        "Serving 3 files (66 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+
+
+def test_a_description_that_changes_is_followed(setup):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE))
+    server.tick()
+    base_topic = node.index()["files"][0]["topic"]
+    del lines[:]
+    node.say("/robot_description", urdf("demo", WHEEL))
+    server.tick()
+    assert node.destroyed == [base_topic]
+    assert [entry["uri"] for entry in node.index()["files"]] == [WHEEL]
+    assert sorted(node.publishers) == sorted(["/conduit/meshes/index", node.index()["files"][0]["topic"]])
+    assert lines == [
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/wheel.dae  10 B",
+        "Serving 1 file (10 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+
+
+def test_the_same_description_again_changes_nothing(setup):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE))
+    server.tick()
+    count = len(lines)
+    node.say("/robot_description", urdf("demo", BASE))
+    server.tick()
+    assert len(lines) == count
+    assert len(node.publishers["/conduit/meshes/index"].messages) == 2
+
+
+def test_the_index_is_published_only_when_it_changes(setup):
+    node, server, _, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE))
+    server.tick()
+    node.say("/robot_description", urdf("renamed", BASE))
+    server.tick()
+    assert len(node.publishers["/conduit/meshes/index"].messages) == 2
+
+
+def test_two_descriptions_that_name_one_file_share_it(setup):
+    node, server, _, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"]), ("/arm/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("mobile", BASE, WHEEL))
+    node.say("/arm/robot_description", urdf("arm", WHEEL))
+    server.tick()
+    assert [entry["uri"] for entry in node.index()["files"]] == [BASE, WHEEL]
+    assert len(node.publishers) == 3
+    # The file stays while one description still names it.
+    node.say("/robot_description", urdf("mobile", BASE))
+    server.tick()
+    assert node.destroyed == []
+    node.say("/arm/robot_description", urdf("arm"))
+    server.tick()
+    assert len(node.destroyed) == 1
+    assert [entry["uri"] for entry in node.index()["files"]] == [BASE]
+
+
+def test_a_description_that_cannot_be_read_serves_nothing_of_it(setup):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE))
+    server.tick()
+    del lines[:]
+    node.say("/robot_description", "<robot><link></robot>")
+    server.tick()
+    assert lines[0].startswith("Cannot read /robot_description: it is not XML (")
+    assert lines[1:] == ["Serving no files on /conduit/meshes: the descriptions name none. Ctrl-C stops."]
+    assert node.index() == {"version": 1, "files": [], "missing": []}
+
+
+def test_text_from_the_network_cannot_move_the_cursor(setup):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    # XML has no escape character, but it has the one-character CSI and the carriage return.
+    node.say("/robot_description", urdf("evil&#155;2J", "/tmp/&#155;1A&#13;x&#x202E;.stl"))
+    server.tick()
+    assert all(c.isprintable() for line in lines for c in line)
+    assert lines[:2] == [
+        "Reading /robot_description (evil?2J)",
+        "  /tmp/?1A?x?.stl  not found on this computer",
+    ]
+    # The index keeps the address as the description wrote it.
+    assert node.index()["missing"][0]["uri"] == "/tmp/\x9b1A\rx\u202e.stl"
+
+
+def test_it_says_once_that_it_waits_when_there_is_no_description(setup, meshes):
+    node, server, lines, clock = setup
+    server.tick()
+    assert lines == []
+    clock[0] = meshes.WAIT_NOTICE_SECONDS
+    server.tick()
+    server.tick()
+    assert lines == ["No robot_description on this ROS 2 graph yet. Waiting for one. Ctrl-C stops."]
+
+
+def test_it_does_not_say_that_it_waits_once_a_description_was_read(setup, meshes):
+    node, server, lines, clock = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo"))
+    server.tick()
+    clock[0] = meshes.WAIT_NOTICE_SECONDS * 2
+    server.tick()
+    assert lines == [
+        "Reading /robot_description (demo)",
+        "  names no mesh files",
+        "Serving no files on /conduit/meshes: the descriptions name none. Ctrl-C stops.",
+    ]
