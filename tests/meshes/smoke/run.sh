@@ -32,8 +32,10 @@ if [[ "${RMW_IMPLEMENTATION:-}" == rmw_zenoh_cpp ]]; then
   sleep 3
 fi
 
-# The helper starts first, so the robot's descriptions appear while it runs.
-python3 - < "$script" > >(tee "$work/helper.log") 2>&1 &
+# The helper starts first, so the robot's descriptions appear while it runs. It gets a home
+# folder of its own, where ROS would put its log file: the helper writes nothing.
+mkdir "$work/helper-home"
+env -u ROS_HOME -u ROS_LOG_DIR HOME="$work/helper-home" python3 - < "$script" > >(tee "$work/helper.log") 2>&1 &
 helper=$!
 pids+=("$helper")
 sleep 2
@@ -76,6 +78,14 @@ wait "$helper" || helper_status=$?
 sleep 1 # tee writes the helper's last words
 if [[ "$helper_status" -ne 0 ]] || grep -qF "Traceback" "$work/helper.log"; then
   echo "meshes.py did not stop cleanly on Ctrl-C (status $helper_status)." >&2
+  status=1
+fi
+
+# It wrote nothing: no log file of ROS, no compiled Python, nothing else in its home folder.
+written="$(find "$work/helper-home" -mindepth 1)"
+if [[ -n "$written" ]]; then
+  echo "meshes.py wrote into its home folder:" >&2
+  echo "$written" >&2
   status=1
 fi
 

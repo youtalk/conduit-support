@@ -133,6 +133,19 @@ def test_it_imports_nothing_but_the_standard_library_before_it_serves(meshes):
     assert top <= {"array", "glob", "hashlib", "json", "os", "re", "signal", "stat", "sys", "time", "urllib", "xml"}
 
 
+def test_it_leaves_no_compiled_files_behind(tmp_path):
+    # Beside what it imports from a folder that can be written, such as the robot's own workspace.
+    package = tmp_path / "rclpy"
+    package.mkdir()
+    (package / "__init__.py").write_text("raise ImportError('no ROS here', name='rclpy')\n")
+    with open(str(SCRIPT)) as source:
+        result = subprocess.run(
+            [sys.executable, "-"], stdin=source, capture_output=True, text=True, timeout=30,
+            env=dict(os.environ, PYTHONPATH=str(tmp_path)))
+    assert result.returncode == 1 and "Python cannot import rclpy" in result.stderr
+    assert sorted(path.name for path in package.iterdir()) == ["__init__.py"]
+
+
 def test_the_arguments_of_ros_are_left_to_rclpy(meshes):
     assert meshes.options([]) == []
     assert meshes.options(["--ros-args", "-r", "__node:=shape", "-p", "use_sim_time:=true"]) == []

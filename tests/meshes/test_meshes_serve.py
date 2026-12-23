@@ -104,7 +104,8 @@ def interrupt():
 
 def test_the_node_offers_no_service_and_its_topics_are_latched(meshes, ros):
     assert meshes.serve(["--ros-args", "-r", "__ns:=/a"]) == 0
-    assert ros.arguments == ["--ros-args", "-r", "__ns:=/a"]
+    # ROS opens no log file for the helper, and the helper's own arguments follow.
+    assert ros.arguments == ["--ros-args", "--disable-external-lib-logs", "--", "--ros-args", "-r", "__ns:=/a"]
     name, options = ros.made
     assert name == "conduit_meshes"
     assert options["start_parameter_services"] is False

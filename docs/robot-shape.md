@@ -90,7 +90,8 @@ curl -fsSL https://conduit.direct/meshes.py | less
 - It publishes only files that a description names, and the material file (`.mtl`) that an OBJ
   file names beside itself. Of those it publishes only files that end in `.stl`, `.obj`, `.dae` or
   `.mtl`, and it holds a link that leads to any other file to the same rule.
-- It takes no requests and writes nothing to the robot.
+- It takes no requests and writes nothing to the robot's disk: it tells ROS 2 to start no log file
+  for it, and Python to leave no compiled files.
 - It holds the files in memory while it runs: about their size, and for a moment at the start a
   few times the largest file.
 

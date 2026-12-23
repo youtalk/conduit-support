@@ -14,7 +14,8 @@ def test_the_page_has_the_one_line_command():
     for words in (
         "/conduit/meshes/index",
         "visualization_msgs/msg/MeshFile",
-        "takes no requests and writes nothing",
+        "takes no requests and writes nothing to the robot's disk",
+        "start no log file",
         "Every device on the ROS 2 network can read what the helper publishes",
     ):
         assert words in text

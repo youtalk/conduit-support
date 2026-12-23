@@ -33,6 +33,10 @@ if _OWN_FOLDER_FIRST and sys.path[0] == "":
     del sys.path[0]
     _OWN_FOLDER_FIRST = False
 
+# The helper writes nothing to the robot's disk. Python would leave compiled copies beside the
+# modules it imports, where the folder can be written: the packages of the robot's own workspace.
+sys.dont_write_bytecode = True
+
 import os  # noqa: E402  (the interpreter has loaded it already)
 
 if _OWN_FOLDER_FIRST and os.path.realpath(sys.path[0]) == os.path.dirname(os.path.realpath(sys.argv[0])):
@@ -76,6 +80,9 @@ WAIT_NOTICE_SECONDS = 5.0
 # megabytes, and its meshes are five elements deep.
 MAX_DESCRIPTION_CHARS = 8000000
 MAX_DESCRIPTION_DEPTH = 64
+
+# rcl's option that keeps a ROS 2 process from opening a log file (Foxy and later).
+NO_LOG_FILE = ["--ros-args", "--disable-external-lib-logs", "--"]
 
 USAGE = """\
 Usage: meshes.py
@@ -796,7 +803,10 @@ def serve(argv):
         print(no_ros_message(module, os.environ.get("ROS_DISTRO", ""), setups), file=sys.stderr)
         return 1
 
-    rclpy.init(args=argv)
+    # ROS would start a log file for the helper (~/.ros/log/python3_….log): the helper writes
+    # nothing to the robot's disk. What it has to say, it prints. The option comes first, so an
+    # --enable-external-lib-logs among the helper's own arguments still turns the file on.
+    rclpy.init(args=NO_LOG_FILE + list(argv))
     # The helper takes no requests: a node without the services a node has by default
     # (the override is for Jazzy and later, and means nothing to Humble).
     node = rclpy.create_node(
