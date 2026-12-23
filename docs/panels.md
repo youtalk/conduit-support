@@ -1,0 +1,150 @@
+---
+title: Dashboard panels
+description: What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, plots, diagnostics, the ROS 2 log and any topic's newest message, field by field.
+---
+
+# Dashboard panels
+
+A Dashboard is made of panels. Each one shows a topic of your robot, or of this device. To add
+one, tap a topic in **Add to Dashboard**: the word at the end of its row says what the tap adds.
+
+| Row | Panel | Topics |
+| --- | --- | --- |
+| **Picture** | A [picture](#pictures) | `sensor_msgs/Image`, `sensor_msgs/CompressedImage` |
+| **Map**, **Scan** | A [map](#maps) with the robot on it | `nav_msgs/OccupancyGrid`, `sensor_msgs/LaserScan` |
+| **Diagnostics** | The [statuses](#diagnostics), worst first | `diagnostic_msgs/DiagnosticArray` |
+| **Log** | The [log](#logs) of the robot's nodes (Conduit 3.2) | `rcl_interfaces/Log`, such as `/rosout` |
+| **Plot** | A [graph](#plots) of numbers over time | Any other type Conduit can read that has a number in it |
+| **Message** | The [newest message](#messages), field by field (Conduit 3.2) | Every other type Conduit can read |
+
+How many panels fit depends on the display: up to 16 on an iPad or a Mac. A panel's menu sets its
+form:
+
+- **Tile**: its place in the grid.
+- **Window**: a corner window, which floats over the grid and over a panel that fills the screen.
+  Pictures and maps have it.
+- **Chips** or **Chip**: a small value in the row under the Dashboard's bar. A plot has one chip
+  per series; the diagnostics and a log have one.
+- **Full Screen**: the panel over the whole Dashboard. A tap on a tile does the same.
+
+While a picture or a map fills the screen you can keep driving. Any other panel that fills the
+screen pauses the robot's controls ("Paused while a panel is open").
+
+In Conduit, **Settings → Help → Gestures** lists every gesture below.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-plot.png" alt="A plot of a robot's position on an iPhone, moved into the past: a line across the graph reads both series at 51.5 s ago, and a Now button is in the corner" loading="lazy">
+<figcaption><strong>Plot</strong>In the past, with both series read at one time.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-log.png" alt="The /rosout log of a Nav2 robot full screen on an iPhone, with the search field, and one line open to show the file and the line number it was logged from" loading="lazy">
+<figcaption><strong>Log</strong>A Nav2 robot's log, with one line open.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-message.png" alt="The newest Odometry message full screen on an iPhone: 50.1 Hz, its type, one reliable publisher, the node that publishes it, and its fields as a tree" loading="lazy">
+<figcaption><strong>Message</strong>The newest odometry, field by field.</figcaption>
+</figure>
+</div>
+
+## Pictures
+
+- **Pinch** to zoom in or out (on a Mac also with the mouse's wheel) and **drag** to move the
+  picture.
+- **Double-tap** to zoom in on a point, and again to see the whole image.
+- **Touch and hold** (click and hold on a Mac) to read a pixel: where it is in the image, and its
+  value. A depth image gives its distance.
+
+## Maps
+
+A map draws an `OccupancyGrid`, the robot and its LaserScan. From Conduit 3.2 it also shows what
+Nav2 publishes around the map: the plans, the footprint, the costmaps and the localizer's
+particles. You can also tell the robot where it is. See
+[Drive a mobile robot → The map](robots-mobile.md#the-map).
+
+## Plots
+
+A plot draws any numeric fields as lines, several series in one graph. **Add Series…** in its menu
+picks the topic and the field.
+
+From Conduit 3.2 a plot keeps the last ten minutes, and your fingers move through them. This works
+on a tile as well as full screen:
+
+| To | On iPhone and iPad | On a Mac |
+| --- | --- | --- |
+| Show more or less time, from 5 seconds to 10 minutes | Pinch | Pinch on the trackpad, or turn the mouse's wheel |
+| Go back in time | Drag sideways | Drag sideways, or move two fingers on the trackpad |
+| Read every series at one time | Touch and hold, then move your finger | Click and hold, then move the pointer |
+| Return to the newest values | Tap **Now**, or double-tap | Click **Now**, or double-click |
+
+- In the past the plot stands still, and new values keep arriving behind it.
+- Conduit reads a plot's topic only while the plot is on screen. The time in between is a break in
+  the line.
+- **Roll, pitch and yaw**: under a quaternion field, such as an odometry's `orientation`, the list
+  of fields has three more entries. They plot the rotation as angles, in degrees.
+- The time a plot shows is kept on this device once you have pinched it.
+
+## Logs
+
+A Log panel (Conduit 3.2) shows what the robot's nodes log, as RViz's or rqt's log view does. Tap
+`/rosout` under **ROS 2 topics** to add it.
+
+- A line has the time, the level (**D**ebug, **I**nfo, **W**arn, **E**rror, **F**atal), the node
+  and the text. The newest line is at the bottom.
+- **Level** in the panel's menu sets the lowest level it shows ("Info and above" at first), and
+  **Node** shows one node only.
+- Full screen, **Search log** finds words in the text and in the node's name. Tap a line to see the
+  file, the function and the line number it was logged from. Touch and hold it (right-click on a
+  Mac) for **Copy**.
+- At its bottom the log follows the newest line. Scrolled up it stays where it is, and the capsule
+  ("↓ 4 new lines") leads back.
+- As a chip, the log counts the warnings and errors that came since you last had it full screen.
+- A gray row marks what the log does not hold: "not on screen 12:01:20 to 12:01:25", "offline since
+  12:01:20", "1,234 lines skipped".
+
+The panel keeps the newest 2,000 lines that pass its level and node.
+
+## Messages
+
+A Message panel (Conduit 3.2) answers what you would ask `ros2 topic echo`, `ros2 topic hz` and
+`ros2 topic info`, for any topic whose type Conduit can read.
+
+- **A topic without a panel of its own**, such as `/tf`, is under **Other topics** with the word
+  "Message". Tap it.
+- **A topic that has one**, such as an odometry: touch and hold its row (right-click on a Mac) and
+  choose **Add as Message**.
+
+The top of the panel shows how often the topic arrives ("30.0 Hz"), its type, how many publishers it
+has with their QoS, and the nodes that publish it. A topic that was sent once shows how long ago
+that was.
+
+Below it are the message's fields, in the order of the message definition:
+
+- Full screen, tap a field to fold or unfold it. An array says how many values it has, and lists
+  them 20 at a time.
+- A time also says how long ago it was, and a quaternion has a line with roll, pitch and yaw in
+  degrees.
+- Touch and hold a field (right-click on a Mac) for **Copy**, which takes its path and its value.
+
+The panel refreshes four times a second, whatever the topic's rate.
+
+## Diagnostics
+
+The statuses of a `DiagnosticArray`, the worst first. As a chip it reads "2 WARN" or "Diagnostics
+OK".
+
+## Which message types Conduit can read
+
+Conduit reads the types that come with the app. A Message panel takes all of them, and a plot
+every one that has a number in it:
+
+- all of `std_msgs`, `geometry_msgs`, `sensor_msgs`, `nav_msgs`, `diagnostic_msgs`, `tf2_msgs` and
+  `rcl_interfaces`
+- all of `map_msgs` (Conduit 3.2)
+- the types that a robot's controls and map use from `control_msgs` (`GripperCommand`), `moveit_msgs`
+  (such as `ServoStatus` and `PlanningScene`) and `nav2_msgs` (`ParticleCloud`)
+- `audio_common_msgs/AudioData` and `point_cloud_interfaces/CompressedPointCloud2`, which Conduit
+  publishes itself
+
+A topic of another type, such as your robot's own messages, is listed in gray under **Other
+topics**: "Conduit can't read the types in grey yet."

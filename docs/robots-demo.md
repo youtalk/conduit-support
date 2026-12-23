@@ -70,7 +70,8 @@ code appears: they start after the router does.
    and the battery are plots: the second one you tap asks where it goes, **New Plot** or, under
    **Add to Plot**, the first one's plot.
 5. Tap the **Navigation goal** row (`/navigate_to_pose`), now that the Dashboard has a map.
-6. For the diagnostics, tap `/diagnostics` under **ROS 2 topics**.
+6. For the diagnostics, tap `/diagnostics` under **ROS 2 topics**, and for the log of the robots'
+   nodes `/rosout` (Conduit 3.2).
 7. On an iPhone, tap **Done**.
 
 ### Add the robot arm
@@ -106,7 +107,12 @@ See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards 
 - The stick drives the robot. For a navigation goal, tap the flag, then touch the goal on the map
   and drag toward the way the robot should face: Nav2 plans the route there, and **Cancel goal**
   stops it. See [Drive a mobile robot](robots-mobile.md).
-- The speed and battery plots and the diagnostics show live values.
+- From Conduit 3.2, the map also shows the robot's footprint, and Nav2's plan while the robot drives
+  to a goal. Under **Layers** in the map's menu, switch on **Global Costmap** and **Local Costmap** to see
+  what Nav2 keeps away from ([Nav2's layers](robots-mobile.md#nav2s-layers)). The demo robot always
+  knows where it is, so it has no **Particles** and no **Set Initial Pose…**.
+- The speed and battery plots and the diagnostics show live values. Pinch a plot for more time, and
+  drag it sideways to go back ([Plots](panels.md#plots)).
 
 ### The robot arm
 

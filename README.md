@@ -10,7 +10,7 @@
 
 **Your robot, on every screen: ROS 2 Dashboards and sensors on iPhone, iPad and Mac**
 
-Conduit shows your robot's ROS 2 topics in a **Dashboard** of cameras, maps, plots and diagnostics, and drives the robot from the same screen: on an iPhone, and since Conduit 3.1 on the big screen of an iPad or a Mac. It also publishes the sensors of your Apple device to a ROS 2 graph over **Zenoh** or **DDS**. No bridge, no `rcl` / `rclcpp`, nothing to build on the device. Scan a QR code from your ROS 2 PC and the topics show up in `ros2 topic list`.
+Conduit shows your robot's ROS 2 topics in a **Dashboard** of cameras, maps, plots, logs and diagnostics, and drives the robot from the same screen: on an iPhone, and since Conduit 3.1 on the big screen of an iPad or a Mac. It also publishes the sensors of your Apple device to a ROS 2 graph over **Zenoh** or **DDS**. No bridge, no `rcl` / `rclcpp`, nothing to build on the device. Scan a QR code from your ROS 2 PC and the topics show up in `ros2 topic list`.
 Conduit has been downloaded over 10,000 times and has ranked as high as **#4 in Developer Tools** on the Japanese App Store.
 
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20|%20Jazzy%20|%20Kilted%20|%20Lyrical%20|%20Rolling-22314E?style=for-the-badge)](https://docs.ros.org)
@@ -75,14 +75,16 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 
 ## Dashboards on iPhone, iPad and Mac
 
-Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, plots of any numeric field, and diagnostics. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md).
+Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, plots of any numeric field, logs, messages and diagnostics. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md) and [Dashboard panels](docs/panels.md).
 
-New in Conduit 3.1:
+New in Conduit 3.2:
 
-- On the big screen of an iPad or a Mac, up to 16 panels side by side, with your Dashboards in the sidebar.
-- One panel full screen, with others in corner windows over it.
-- Add a field to a plot already on the Dashboard, to compare it with the others.
-- On a Mac: Picture in Picture from a panel's menu, the menu bar and ⌘ keyboard shortcuts. Moving a robot arm needs an iPhone or iPad.
+- Nav2 on the map: the plans, the footprint, the costmaps and AMCL's particles, with nothing to set up. [Set the robot's initial pose](docs/robots-mobile.md#set-the-robots-initial-pose) with one drag.
+- Your robot's log (`/rosout`) as a panel, with a level, a node and a search.
+- Any topic's newest message, field by field, with its rate, its QoS and the nodes that publish it.
+- Plots that keep ten minutes: pinch for more or less time, drag into the past, and touch and hold to read every series.
+
+On the big screen of an iPad or a Mac, up to 16 panels fit side by side, one panel can fill the screen with others in corner windows over it, and your Dashboards are in the sidebar. A Mac also has the menu bar and ⌘ keyboard shortcuts. Moving a robot arm needs an iPhone or iPad.
 
 No robot? [Try the demo robots](docs/robots-demo.md): one command starts a simulated mobile robot and a simulated robot arm.
 
@@ -321,6 +323,7 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 - [On-demand capture](docs/on-demand-capture.md): publish only when subscribed
 - [Game controller teleop](docs/teleop.md): drive a robot with a game controller through `teleop_twist_joy`
 - [Robots](docs/robots.md): watch a ROS 2 robot in a Dashboard and drive it from there
+- [Dashboard panels](docs/panels.md): pictures, maps, plots, logs, messages and diagnostics, and which message types Conduit can read
 - [Conduit Plus](docs/plus.md): weekly free time, plans and Founder
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Known issues](docs/known-issues.md)
 - [Privacy policy](docs/privacy.md)
