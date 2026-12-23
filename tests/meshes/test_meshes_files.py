@@ -242,3 +242,41 @@ def test_a_file_topic_is_a_ros_name(meshes):
     assert meshes.file_topic(digest) == "/conduit/meshes/f/h0123456789abcdef"
     # A token of a ROS name must not start with a digit, and a hash does ten times in sixteen.
     assert all(not token[0].isdigit() for token in meshes.file_topic(digest).split("/")[1:])
+
+
+# ----- the limits of an address -----
+
+def test_an_address_has_a_longest_length_in_utf8_bytes(meshes):
+    assert meshes.MAX_ADDRESS_BYTES == 1024
+    assert not meshes.too_long("/" + "a" * 1019 + ".stl")
+    assert meshes.too_long("/" + "a" * 1020 + ".stl")
+    # Three bytes a character: 341 of them fit, 342 do not.
+    assert not meshes.too_long("ロ" * 341)
+    assert meshes.too_long("ロ" * 342)
+
+
+def test_what_is_kept_of_a_descriptions_addresses(meshes):
+    few = ["/m/b.stl", "/m/a.stl"]
+    assert meshes.kept_addresses(few) == (few, 0, 0)
+    long = "/" + "x" * 2000 + ".stl"
+    assert meshes.kept_addresses(["/m/b.stl", long, "/m/a.stl", long + "2"]) == (few, 2, 0)
+    # More than the index holds: the first in the order of their text are kept, in the description's order.
+    many = ["/m/{:04}.stl".format(number) for number in reversed(range(1500))]
+    kept, too_long, more = meshes.kept_addresses(many + [long])
+    assert (len(kept), too_long, more) == (1024, 1, 476)
+    assert kept[0] == "/m/1023.stl" and kept[-1] == "/m/0000.stl"
+
+
+def test_a_material_name_that_could_not_be_an_address_is_no_name(meshes):
+    obj = b"mtllib " + b"a" * 2000 + b".mtl\nmtllib arm.mtl\n"
+    assert meshes.material_names(obj) == [["arm.mtl"]]
+
+
+def test_a_file_is_found_and_then_read(meshes, package, tmp_path):
+    path = str(package.path / "meshes" / "base.stl")
+    assert meshes.real_file(path) == (path, None)
+    assert meshes.read_file(path) == (b"solid base\nendsolid base\n", None)
+    os.symlink(path, str(tmp_path / "link.stl"))
+    assert meshes.real_file(str(tmp_path / "link.stl")) == (path, None)
+    assert meshes.real_file(path, (".mtl",))[1]["reason"] == "unsupported"
+    assert meshes.real_file(str(tmp_path / "none.stl"))[1]["reason"] == "not_found"

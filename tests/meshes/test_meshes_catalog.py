@@ -210,3 +210,120 @@ def test_a_file_that_was_read_and_is_no_entry_starts_no_topic(meshes, package):
     # Nothing is left running when the two go.
     _, stop = catalog.update([])
     assert stop == sorted(entry["topic"] for entry in files)
+
+
+# ----- the limits: how long an address is, how many the index holds, how often a file is read -----
+
+def test_an_address_that_is_too_long_is_in_neither_list(meshes, package):
+    catalog = meshes.Catalog(package)
+    long = "/" + "a" * 1020 + ".stl"
+    catalog.update([BASE, long])
+    index = catalog.index()
+    assert [entry["uri"] for entry in index["files"]] == [BASE]
+    assert index["missing"] == []
+    assert catalog.find(long) is None
+
+
+def test_the_index_holds_so_many_addresses_the_first_in_the_order_of_their_text(meshes, package):
+    assert meshes.MAX_INDEX_ENTRIES == 1024
+    catalog = meshes.Catalog(package, room=3)
+    start, _ = catalog.update(["/z/9.stl", WHEEL, "/a/1.stl", BASE, "/a/0.dae"])
+    index = catalog.index()
+    # "/" comes before "p": the three paths are the first, and they are not on the disk.
+    assert [entry["uri"] for entry in index["missing"]] == ["/a/0.dae", "/a/1.stl", "/z/9.stl"]
+    assert index["files"] == [] and start == []
+    assert catalog.find(BASE) is None and catalog.find(WHEEL) is None
+    # One of the first goes: the next one moves up, and its file starts.
+    start, stop = catalog.update(["/z/9.stl", WHEEL, BASE, "/a/0.dae"])
+    assert [name for _, name, _ in start] == ["base.stl"] and stop == []
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [BASE]
+    assert [entry["uri"] for entry in catalog.index()["missing"]] == ["/a/0.dae", "/z/9.stl"]
+    # And back: the file's topic stops.
+    start, stop = catalog.update(["/z/9.stl", WHEEL, "/a/1.stl", BASE, "/a/0.dae"])
+    assert start == [] and stop == [topic_of(b"solid base\nendsolid base\n")]
+
+
+def test_an_obj_takes_room_for_its_material_files_too(meshes, package):
+    catalog = meshes.Catalog(package, room=2)
+    start, _ = catalog.update([ARM, BASE])
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [ARM_MTL, ARM]
+    assert catalog.find(BASE) is None and len(start) == 2
+    # With room for one, the OBJ and its material file are left out and the next address fits.
+    catalog = meshes.Catalog(package, room=1)
+    start, _ = catalog.update([ARM, BASE])
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [BASE]
+    assert catalog.find(ARM) is None and catalog.find(ARM_MTL) is None
+    assert [name for _, name, _ in start] == ["base.stl"]
+
+
+def test_the_largest_index_is_one_that_conduit_reads(meshes, package):
+    # Conduit reads an index of up to 4 MiB. A quote takes two bytes in JSON.
+    quotes = ['/{:04}{}.stl'.format(number, '"' * 1015) for number in range(2000)]
+    assert not meshes.too_long(quotes[0]) and meshes.too_long(quotes[0] + "x")
+    catalog = meshes.Catalog(package)
+    catalog.update(quotes)
+    assert len(catalog.index()["missing"]) == 1024
+    assert len(catalog.index_text().encode("utf-8")) < 2400000
+    # Served entries are the larger ones: an address, a hash, a size and a topic.
+    base = str(package.path / "meshes")
+    served = [base + "/." * ((1010 - len(base)) // 2 - number % 2) + "/base.stl" for number in range(2)]
+    served += ["file://" + base + "/%2E" * number + "/base.stl" for number in range(1, 1200)]
+    served = [address for address in served if not meshes.too_long(address)]
+    catalog = meshes.Catalog(package)
+    start, _ = catalog.update(served)
+    assert len(start) == 1
+    assert len(catalog.index()["files"]) == min(len(served), 1024)
+    assert len(catalog.index_text().encode("utf-8")) < 4 * 1024 * 1024
+
+
+class Reads:
+    """Counts the bytes read from the disk."""
+
+    def __init__(self, meshes, monkeypatch):
+        self.count = 0
+        real = meshes.os.read
+
+        def read(descriptor, size):
+            chunk = real(descriptor, size)
+            self.count += len(chunk)
+            return chunk
+
+        monkeypatch.setattr(meshes.os, "read", read)
+
+
+def test_a_file_is_read_once_however_many_addresses_lead_to_it(meshes, package, monkeypatch):
+    # 200 spellings of one 4 MB file were 800 MB read and hashed.
+    reads = Reads(meshes, monkeypatch)
+    folder = str(package.path / "meshes")
+    spellings = [folder + "/." * number + "/base.stl" for number in range(200)]
+    catalog = meshes.Catalog(package)
+    start, _ = catalog.update(spellings)
+    assert len(start) == 1 and reads.count == 25
+    files = catalog.index()["files"]
+    assert len(files) == 200 and len({entry["topic"] for entry in files}) == 1
+
+
+def test_an_obj_under_two_addresses_is_read_once_with_its_material_file(meshes, package, monkeypatch):
+    reads = Reads(meshes, monkeypatch)
+    other = "package://demo_robot/meshes/./arm.obj"
+    catalog = meshes.Catalog(package)
+    start, _ = catalog.update([ARM, other])
+    assert len(start) == 2 and reads.count == 23 + 27
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [
+        "package://demo_robot/meshes/./arm.mtl", "package://demo_robot/meshes/./arm.obj", ARM_MTL, ARM]
+    assert catalog.entry(other)["materials"] == ["package://demo_robot/meshes/./arm.mtl"]
+
+
+def test_a_new_address_of_a_file_that_is_served_reads_nothing(meshes, package, monkeypatch):
+    catalog = meshes.Catalog(package)
+    catalog.update([BASE])
+    reads = Reads(meshes, monkeypatch)
+    (package.path / "meshes" / "base.stl").write_bytes(b"changed on the disk")
+    other = "package://demo_robot/meshes/./base.stl"
+    assert catalog.update([BASE, other]) == ([], [])
+    assert reads.count == 0
+    assert catalog.entry(other)["sha256"] == catalog.entry(BASE)["sha256"]
+    # Once no address names the file, the next one reads it again.
+    catalog.update([])
+    start, _ = catalog.update([other])
+    assert start == [(topic_of(b"changed on the disk"), "base.stl", b"changed on the disk")]

@@ -77,6 +77,9 @@ curl -fsSL https://conduit.direct/meshes.py | less
   disk: `package://` addresses, `file://` addresses and absolute paths.
 - A description is read as plain XML of at most 8 million characters. One that has a document type
   (`<!DOCTYPE …>`) is not read.
+- An address of more than 1,024 bytes is not served. The list holds 1,024 addresses at most, the
+  first in the order of their text, and the helper says how many it left out. It follows up to 256
+  descriptions, and reads a file once, however many addresses lead to it.
 - It publishes two things, both latched, so a Conduit that connects later still gets them:
 
     | Topic | Type | What |

@@ -43,6 +43,12 @@ WIRE_VERSION = 1
 # (67,108,864 bytes); the margin is for the message around the file.
 MAX_FILE_BYTES = 64000000
 MESH_SUFFIXES = (".stl", ".obj", ".dae", ".mtl")
+# The longest address that is served, in UTF-8 bytes, and how many addresses the
+# index holds, served or not. Conduit reads an index of up to 4 MiB.
+MAX_ADDRESS_BYTES = 1024
+MAX_INDEX_ENTRIES = 1024
+# How many descriptions are followed at once.
+MAX_DESCRIPTIONS = 256
 DESCRIPTION_NAME = "robot_description"
 STRING_TYPE = "std_msgs/msg/String"
 # How often the ROS 2 graph is searched for descriptions, and how long the
@@ -104,6 +110,11 @@ def say(line):
 
 def files_text(count):
     return "1 file" if count == 1 else "{} files".format(count)
+
+
+def addresses_text(count, one, many):
+    """A count of addresses and what is said of them: "1 address is …", "3 addresses are …"."""
+    return "1 address {}".format(one) if count == 1 else "{:,} addresses {}".format(count, many)
 
 
 def problem(reason, detail, size=None):
@@ -184,7 +195,36 @@ def read_description(text):
     return root[1], addresses
 
 
+def fingerprint(text):
+    """What is kept of a description to know it again: not its text, which can be megabytes."""
+    if len(text) > MAX_DESCRIPTION_CHARS:
+        return len(text)  # it is not read: its length is all that is looked at
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+
+
 # ----- Addresses and files -----
+
+def too_long(address):
+    """An address of more than MAX_ADDRESS_BYTES UTF-8 bytes: it is served nowhere and listed nowhere."""
+    return len(address) > MAX_ADDRESS_BYTES or len(address.encode("utf-8", "surrogatepass")) > MAX_ADDRESS_BYTES
+
+
+def kept_addresses(addresses):
+    """What is kept of the addresses a description names: (kept, too long, more).
+
+    Kept are the addresses that are not too long, and of more than the index
+    holds the first MAX_INDEX_ENTRIES in the order of their text, which is the
+    order the index is filled in; they stay in the order the description names
+    them. The two numbers count the addresses that are too long and those that
+    are more than the index holds.
+    """
+    fit = [address for address in addresses if not too_long(address)]
+    kept = fit
+    if len(fit) > MAX_INDEX_ENTRIES:
+        first = set(sorted(fit)[:MAX_INDEX_ENTRIES])
+        kept = [address for address in fit if address in first]
+    return kept, len(addresses) - len(fit), len(fit) - len(kept)
+
 
 _PACKAGE_NAME = re.compile(r"^[A-Za-z0-9_.+-]+$")
 
@@ -230,18 +270,33 @@ def resolve(address, share_of):
     return path, None
 
 
-def load(path, limit=MAX_FILE_BYTES, suffixes=MESH_SUFFIXES):
-    """A file's bytes, or the problem that keeps it from being served: (data, None) or (None, problem).
+def _cannot_be_read(error):
+    reason = error.strerror if isinstance(error, OSError) and error.strerror else "bad name"
+    return problem("not_found", "cannot be read ({})".format(reason))
 
-    The file a link leads to must end like a mesh file too, must be a plain
-    file and must not be larger than the limit.
+
+def real_file(path, suffixes=MESH_SUFFIXES):
+    """The file a path leads to, through every link: (real path, None) or (None, problem).
+
+    The real file must be a file and must end like a mesh file too.
     """
     try:
         real = os.path.realpath(path)
         if not os.path.isfile(real):
             return None, problem("not_found", "not found on this computer")
-        if not real.lower().endswith(suffixes):
-            return None, problem("unsupported", "not served: it links to a file that is no mesh")
+    except (OSError, ValueError) as error:
+        return None, _cannot_be_read(error)
+    if not real.lower().endswith(suffixes):
+        return None, problem("unsupported", "not served: it links to a file that is no mesh")
+    return real, None
+
+
+def read_file(real, limit=MAX_FILE_BYTES):
+    """The bytes of a real file (real_file): (data, None) or (None, problem).
+
+    It must be a plain file and must not be larger than the limit.
+    """
+    try:
         # No link is followed from here on, and a pipe put in the file's place does not block.
         flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
         descriptor = os.open(real, flags)
@@ -262,11 +317,22 @@ def load(path, limit=MAX_FILE_BYTES, suffixes=MESH_SUFFIXES):
         finally:
             os.close(descriptor)
     except (OSError, ValueError) as error:
-        reason = error.strerror if isinstance(error, OSError) and error.strerror else "bad name"
-        return None, problem("not_found", "cannot be read ({})".format(reason))
+        return None, _cannot_be_read(error)
     if count > limit:  # it grew while it was read
         return None, too_large(count, limit)
     return b"".join(chunks), None
+
+
+def load(path, limit=MAX_FILE_BYTES, suffixes=MESH_SUFFIXES):
+    """A file's bytes, or the problem that keeps it from being served: (data, None) or (None, problem).
+
+    The file a link leads to must end like a mesh file too, must be a plain
+    file and must not be larger than the limit.
+    """
+    real, trouble = real_file(path, suffixes)
+    if trouble is not None:
+        return None, trouble
+    return read_file(real, limit)
 
 
 def too_large(size, limit):
@@ -289,6 +355,8 @@ def material_names(obj):
             line = match.group(1).decode("utf-8").strip()
         except UnicodeDecodeError:
             continue
+        if too_long(line):
+            continue  # no file has such a name, and its address could not be listed
         words = line.split()
         candidates = [line] + (words if len(words) > 1 else [])
         if line and candidates not in lines:
@@ -317,37 +385,45 @@ def file_topic(sha256):
 class Catalog:
     """An entry for every address the descriptions name, and for the material files of their OBJs.
 
-    A served entry has uri, sha256, bytes, topic and filename; one that is not
-    served has uri, reason, detail and, when it is too large, bytes. The bytes
-    of a file are handed out once, with the topic to start (update), and are
-    not kept here: the publisher of a latched topic holds them.
+    A served entry has uri, sha256, bytes, topic, filename and real (the file's
+    real path); one that is not served has uri, reason, detail and, when it is
+    too large, bytes. The bytes of a file are handed out once, with the topic to
+    start (update), and are not kept here: the publisher of a latched topic
+    holds them.
     """
 
-    def __init__(self, share_of, limit=MAX_FILE_BYTES):
+    def __init__(self, share_of, limit=MAX_FILE_BYTES, room=MAX_INDEX_ENTRIES):
         self._share_of = share_of
         self._limit = limit
+        self._room = room
         self._entries = {}
         self._topics = set()
+        self._real = {}
 
     def update(self, addresses):
-        """Makes the catalog hold exactly these addresses, reading the files that are new.
+        """Makes the catalog hold these addresses, reading the files that are new.
+
+        The addresses are taken in the order of their text, each once, while
+        the index has room: an address with the material files of its OBJ that
+        finds none is left out, and so is an address that is too long. A file is
+        read once, however many addresses lead to it.
 
         Returns the file topics to start, as (topic, filename, data), and the
         topics to stop, both sorted by topic.
         """
         entries = {}
         read = {}
-        for address in addresses:
-            if address in entries:
-                continue
+        real = dict(self._real)
+        for address in sorted(set(addresses)):
+            if address in entries or too_long(address):
+                continue  # an OBJ brought it as its material file, or it is listed nowhere
+            if len(entries) >= self._room:
+                break
             found = self._entries.get(address)
-            fresh = [] if found else self._read(address)
-            for entry, data in fresh:
-                if data is not None:
-                    read.setdefault(entry["topic"], (entry["filename"], data))
+            fresh = [] if found else self._read(address, real)
             if found is None:
                 found = fresh[0][0]
-            entries[address] = found
+            group = {address: found}
             for uri in found.get("materials", ()):
                 # An address has one entry. Where a description also names an OBJ's material
                 # address by itself and that file is not there, the file beside the OBJ is it.
@@ -355,37 +431,50 @@ class Catalog:
                 if material is None or "topic" not in material:
                     material = next((entry for entry, _ in fresh if entry["uri"] == uri), material)
                 if material is not None:
-                    entries[uri] = material
+                    group[uri] = material
+            if len(entries) + sum(1 for uri in group if uri not in entries) > self._room:
+                continue  # no room for the OBJ with its material files: a smaller one may still fit
+            entries.update(group)
+            for entry, data in fresh:
+                if data is not None:
+                    read.setdefault(entry["topic"], (entry["filename"], data))
         # The topics follow the entries: a file that was read and is no entry starts no topic.
         used = {entry["topic"] for entry in entries.values() if "topic" in entry}
         start = sorted(used - self._topics)
         stop = sorted(self._topics - used)
         self._entries = entries
         self._topics = used
+        held = {entry["real"] for entry in entries.values() if "real" in entry}
+        self._real = {where: facts for where, facts in real.items() if where in held}
         return [(topic,) + read[topic] for topic in start], stop
 
-    def _read(self, address):
-        """The entry of an address and of an OBJ's material files, each with its bytes: [(entry, data)]."""
+    def _read(self, address, real):
+        """The entry of an address and of an OBJ's material files, each with its bytes: [(entry, data)].
+
+        `real` holds what is known of the files read so far, by real path. A
+        file that is in it is not read again, and its entry comes without bytes:
+        its topic runs already or starts with the bytes of the first reading.
+        """
         path, trouble = resolve(address, self._share_of)
-        data = None
+        entry, data = None, None
         if trouble is None:
-            data, trouble = load(path, self._limit)
+            entry, data, trouble = self._file(address, path, MESH_SUFFIXES, real)
         if trouble is not None:
             return [(dict(trouble, uri=address), None)]
-        entry = self._served(address, path, data)
         result = [(entry, data)]
         if path.lower().endswith(".obj"):
             entry["materials"] = []
             entry["material_notes"] = []
-            for candidates in material_names(data):
+            for candidates in self._material_names(entry["real"], data, real):
                 served = False
                 for name in candidates:
-                    material = material_path(path, name)
-                    content, trouble = load(material, self._limit, (".mtl",)) if material else (None, True)
                     uri = sibling_address(address, name)
+                    material = None if too_long(uri) else material_path(path, name)
+                    found, content, trouble = (
+                        self._file(uri, material, (".mtl",), real) if material else (None, None, True))
                     if trouble is None and uri not in entry["materials"] and uri != address:
                         entry["materials"].append(uri)
-                        result.append((self._served(uri, material, content), content))
+                        result.append((found, content))
                     served = served or trouble is None
                     if served and name == candidates[0]:
                         break  # the whole line is one file's name: its words are not files
@@ -393,13 +482,36 @@ class Catalog:
                     entry["material_notes"].append(candidates[0])
         return result
 
-    @staticmethod
-    def _served(address, path, data):
-        digest = hashlib.sha256(data).hexdigest()
-        return {
-            "uri": address, "sha256": digest, "bytes": len(data),
-            "topic": file_topic(digest), "filename": os.path.basename(path),
+    def _file(self, address, path, suffixes, real):
+        """A served entry for the file at a path: (entry, data, None) or (None, None, problem).
+
+        The bytes come with it only when this call read the file.
+        """
+        where, trouble = real_file(path, suffixes)
+        if trouble is not None:
+            return None, None, trouble
+        data = None
+        if where not in real:
+            data, trouble = read_file(where, self._limit)
+            if trouble is not None:
+                return None, None, trouble
+            real[where] = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+        facts = real[where]
+        entry = {
+            "uri": address, "sha256": facts["sha256"], "bytes": facts["bytes"],
+            "topic": file_topic(facts["sha256"]), "filename": os.path.basename(path), "real": where,
         }
+        return entry, data, None
+
+    def _material_names(self, where, data, real):
+        """The material lines of the OBJ at a real path, read out of its bytes once."""
+        facts = real[where]
+        if "mtllib" not in facts:
+            if data is None:
+                # The file was read under a name that is no OBJ's: once more, for its lines.
+                data = read_file(where, self._limit)[0] or b""
+            facts["mtllib"] = material_names(data)
+        return facts["mtllib"]
 
     def entry(self, address):
         return self._entries[address]
@@ -430,9 +542,14 @@ class Catalog:
         )
 
 
-def description_lines(catalog, topic, name, addresses):
-    """What the helper prints for one description: its heading and a line a file."""
-    heading = "Reading {}".format(topic) + (" ({})".format(safe(name)) if name else "")
+def description_lines(catalog, topic, name, addresses, long=0, more=0):
+    """What the helper prints for one description: its heading and a line a file.
+
+    `addresses` are those kept of it (kept_addresses), `long` and `more` count
+    the ones that are too long and the ones that are more than the index holds.
+    """
+    shown = name if len(name) <= 80 else name[:80] + "..."
+    heading = "Reading {}".format(topic) + (" ({})".format(safe(shown)) if name else "")
     rows = []
     listed = set()
 
@@ -444,6 +561,7 @@ def description_lines(catalog, topic, name, addresses):
     for address in addresses:
         entry = catalog.find(address)
         if entry is None:
+            more += 1  # the index had no room for it
             continue
         if "topic" not in entry:
             row(address, None, entry["detail"])
@@ -455,14 +573,22 @@ def description_lines(catalog, topic, name, addresses):
                 row(uri, size_text(material["bytes"]), None)
         for note in entry.get("material_notes", ()):
             row(sibling_address(address, note), None, "not served: no such .mtl file beside the OBJ")
-    if not rows:
-        return [heading, "  names no mesh files"]
-    width = max(len(row[0]) for row in rows)
-    sizes = max([len(row[1]) for row in rows if row[1]] or [0])
     lines = [heading]
-    for address, size, note in rows:
-        tail = size.rjust(sizes) if size else note
-        lines.append("  {}  {}".format(safe(address).ljust(width), tail))
+    if rows:
+        width = max(len(row[0]) for row in rows)
+        sizes = max([len(row[1]) for row in rows if row[1]] or [0])
+        for address, size, note in rows:
+            tail = size.rjust(sizes) if size else note
+            lines.append("  {}  {}".format(safe(address).ljust(width), tail))
+    if long:
+        lines.append("  {}".format(addresses_text(
+            long, "is longer than {:,} bytes and is not served".format(MAX_ADDRESS_BYTES),
+            "are longer than {:,} bytes and are not served".format(MAX_ADDRESS_BYTES))))
+    if more:
+        room = "the index holds {:,} at most".format(MAX_INDEX_ENTRIES)
+        lines.append("  {}".format(addresses_text(more, "is left out: " + room, "are left out: " + room)))
+    if len(lines) == 1:
+        lines.append("  names no mesh files")
     return lines
 
 
@@ -504,7 +630,8 @@ class Server:
         self._started = now()
         self._waiting_said = False
         self._subscriptions = {}
-        self._texts = {}
+        self._full_said = False
+        self._seen = {}
         self._descriptions = {}
         self._changed = []
         self._files = {}
@@ -544,22 +671,32 @@ class Server:
 
     def _tick(self):
         for name, types in self._node.get_topic_names_and_types():
-            if name not in self._subscriptions and is_description_topic(name, types):
-                self._subscriptions[name] = self._node.create_subscription(
-                    self._string_type, name, lambda message, topic=name: self.read(topic, message.data), self._qos,
-                )
+            if name in self._subscriptions or not is_description_topic(name, types):
+                continue
+            if len(self._subscriptions) >= MAX_DESCRIPTIONS:
+                if not self._full_said:
+                    self._full_said = True
+                    self._out("More than {} robot_description topics on this ROS 2 graph: the others are not read."
+                              .format(MAX_DESCRIPTIONS))
+                break
+            self._subscriptions[name] = self._node.create_subscription(
+                self._string_type, name, lambda message, topic=name: self.read(topic, message.data), self._qos,
+            )
         if self._changed:
             self._sync()
-        elif not self._texts and not self._waiting_said and self._now() - self._started >= WAIT_NOTICE_SECONDS:
+        elif not self._seen and not self._waiting_said and self._now() - self._started >= WAIT_NOTICE_SECONDS:
             self._waiting_said = True
             self._out("No robot_description on this ROS 2 graph yet. Waiting for one. Ctrl-C stops.")
 
     def _read(self, topic, text):
-        if self._texts.get(topic) == text:
+        # Neither the text nor every address of it is kept: both can be megabytes, for each description.
+        seen = fingerprint(text)
+        if self._seen.get(topic) == seen:
             return
-        self._texts[topic] = text
+        self._seen[topic] = seen
         try:
-            self._descriptions[topic] = read_description(text)
+            name, addresses = read_description(text)
+            self._descriptions[topic] = (name,) + kept_addresses(addresses)
         except ValueError as error:
             self._descriptions[topic] = None
             self._out("Cannot read {}: {}.".format(topic, safe(str(error))))
@@ -571,6 +708,7 @@ class Server:
         addresses = []
         for topic in sorted(self._descriptions):
             addresses.extend((self._descriptions[topic] or ("", []))[1])
+        # The catalog takes them in the order of their text, as far as the index has room.
         start, stop = self._catalog.update(addresses)
         for topic in stop:
             self._node.destroy_publisher(self._files.pop(topic))
@@ -586,8 +724,7 @@ class Server:
             self._files[topic] = publisher
         for topic in changed:
             if self._descriptions[topic] is not None:
-                name, named = self._descriptions[topic]
-                for line in description_lines(self._catalog, topic, name, named):
+                for line in description_lines(self._catalog, topic, *self._descriptions[topic]):
                     self._out(line)
         self._publish_index()
         self._out(serving_line(self._catalog.index()))

@@ -407,3 +407,92 @@ def test_a_terminal_that_is_gone_does_not_stop_the_helper(meshes, package):
     server.tick()
     # What could be done before the first word was printed is done: the file's topic is there.
     assert len(node.publishers) == 2
+
+
+# ----- the limits -----
+
+def test_addresses_that_are_too_long_or_too_many_are_counted_and_not_kept(setup, meshes):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    long = "/" + "x" * 2000 + ".stl"
+    named = ["/m/{:04}.stl".format(number) for number in range(1030)]
+    node.say("/robot_description", urdf("big", long, *(named + [long + "2"])))
+    server.tick()
+    assert lines[0] == "Reading /robot_description (big)"
+    assert lines[1:1025] == ["  /m/{:04}.stl  not found on this computer".format(number) for number in range(1024)]
+    assert lines[1025:] == [
+        "  2 addresses are longer than 1,024 bytes and are not served",
+        "  6 addresses are left out: the index holds 1,024 at most",
+        "Serving no files on /conduit/meshes, 1024 files not served. Ctrl-C stops.",
+    ]
+    index = node.index()
+    assert len(index["missing"]) == 1024 and index["files"] == []
+    assert index["missing"][-1]["uri"] == "/m/1023.stl"
+    # What the helper keeps of a description is bounded, whatever the description names.
+    name, kept, too_long, more = server._descriptions["/robot_description"]
+    assert (name, len(kept), too_long, more) == ("big", 1024, 2, 6)
+    assert len(server._seen["/robot_description"]) == 32
+
+
+def test_one_address_that_is_too_long_and_one_that_finds_no_room(meshes, package):
+    node = Node()
+    lines = []
+    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package, room=1), lines.append)
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("two", "/" + "x" * 2000 + ".stl", WHEEL, BASE))
+    server.tick()
+    assert lines == [
+        "Reading /robot_description (two)",
+        "  package://demo_robot/meshes/base.stl  25 B",
+        "  1 address is longer than 1,024 bytes and is not served",
+        "  1 address is left out: the index holds 1,024 at most",
+        "Serving 1 file (25 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+
+
+def test_a_description_that_names_only_addresses_that_are_too_long(setup):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("long", "/" + "x" * 2000 + ".stl"))
+    server.tick()
+    assert lines == [
+        "Reading /robot_description (long)",
+        "  1 address is longer than 1,024 bytes and is not served",
+        "Serving no files on /conduit/meshes: the descriptions name none. Ctrl-C stops.",
+    ]
+
+
+def test_a_long_name_of_a_robot_is_cut_where_it_is_printed(setup):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("n" * 5000))
+    server.tick()
+    assert lines[0] == "Reading /robot_description ({}...)".format("n" * 80)
+
+
+def test_a_description_that_is_too_long_is_refused_by_its_length_alone(setup, meshes, monkeypatch):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    monkeypatch.setattr(meshes, "MAX_DESCRIPTION_CHARS", 1000)
+    node.say("/robot_description", urdf("a" * 1000))
+    node.say("/robot_description", urdf("b" * 1000))
+    server.tick()
+    assert [line for line in lines if line.startswith("Cannot read")] == [
+        "Cannot read /robot_description: it is too long: 1023 characters (a description can have 1000 at most)."
+    ]
+    assert server._seen["/robot_description"] == 1023
+
+
+def test_so_many_descriptions_are_followed_and_no_more(setup, meshes):
+    node, server, lines, _ = setup
+    assert meshes.MAX_DESCRIPTIONS == 256
+    node.graph = [("/r{}/robot_description".format(number), ["std_msgs/msg/String"]) for number in range(300)]
+    server.tick()
+    server.tick()
+    assert len(node.subscriptions) == 256
+    assert lines == ["More than 256 robot_description topics on this ROS 2 graph: the others are not read."]
