@@ -423,7 +423,9 @@ def test_an_error_while_ros_stops_is_the_end_and_is_not_said(meshes, package):
     assert lines == []
 
 
-def test_a_terminal_that_is_gone_does_not_stop_the_helper(meshes, package):
+def test_a_terminal_that_is_gone_stops_no_serving(meshes, package):
+    # The helper outlives the terminal it was started in (nohup, a launch that closed its pipe).
+    # Its words are for a reader; the index and the files are what Conduit waits for.
     def gone(line):
         raise BrokenPipeError()
 
@@ -431,10 +433,186 @@ def test_a_terminal_that_is_gone_does_not_stop_the_helper(meshes, package):
     server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), gone)
     node.graph = [("/robot_description", ["std_msgs/msg/String"])]
     server.tick()
+    node.say("/robot_description", urdf("demo", BASE, "model://a/b.dae"))
+    server.tick()
+    index = node.index()
+    assert [entry["uri"] for entry in index["files"]] == [BASE]
+    assert [entry["uri"] for entry in index["missing"]] == ["model://a/b.dae"]
+    assert sorted(node.publishers) == sorted(["/conduit/meshes/index", index["files"][0]["topic"]])
+    # A description that cannot be read still takes its files with it, though that cannot be said.
+    node.say("/robot_description", "<robot")
+    server.tick()
+    assert node.index() == {"version": 1, "files": [], "missing": []}
+    assert sorted(node.publishers) == ["/conduit/meshes/index"]
+
+
+# ----- a file that cannot be published -----
+
+ARM = "package://demo_robot/meshes/arm.obj"
+ARM_MTL = "package://demo_robot/meshes/arm.mtl"
+NOT_PUBLISHED = "Something went wrong and was skipped (RuntimeError: Failed to publish, line "
+
+
+def refuse(node, filename):
+    """Makes the node's publishers refuse the file of this name while node.refusing is true,
+    as rclpy raises when the middleware does not take a message."""
+    create = node.create_publisher
+
+    def create_publisher(message_type, topic, qos):
+        publisher = create(message_type, topic, qos)
+        publish = publisher.publish
+
+        def publish_or_refuse(message):
+            if node.refusing and getattr(message, "filename", None) == filename:
+                raise RuntimeError("Failed to publish")
+            publish(message)
+
+        publisher.publish = publish_or_refuse
+        return publisher
+
+    node.create_publisher = create_publisher
+    node.refusing = True
+
+
+def published(node):
+    """The index, after a look that every file of it has its topic with one message and no topic is left over."""
+    index = node.index()
+    assert sorted(node.publishers) == sorted({"/conduit/meshes/index"} | {entry["topic"] for entry in index["files"]})
+    for entry in index["files"]:
+        assert len(node.publishers[entry["topic"]].messages) == 1
+    return index
+
+
+def test_a_file_that_cannot_be_published_costs_only_itself(setup):
+    node, server, lines, _ = setup
+    refuse(node, "wheel.dae")
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE, WHEEL, ARM))
+    server.tick()
+    index = published(node)
+    assert [entry["uri"] for entry in index["files"]] == [ARM_MTL, ARM, BASE]
+    assert index["missing"] == []
+    assert lines[0].startswith(NOT_PUBLISHED) and lines[0].endswith(GOES_ON)
+    assert lines[1:] == [
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/base.stl   25 B",
+        "  package://demo_robot/meshes/wheel.dae  not served: it could not be published",
+        "  package://demo_robot/meshes/arm.obj    23 B",
+        "  package://demo_robot/meshes/arm.mtl    27 B",
+        "Serving 3 files (75 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+    # When a description changes, the file is read and tried again, and no other topic starts twice.
+    del lines[:]
+    node.refusing = False
+    node.say("/robot_description", urdf("demo", BASE, WHEEL, ARM, "/a/absent.dae"))
+    server.tick()
+    index = published(node)
+    assert [entry["uri"] for entry in index["files"]] == [ARM_MTL, ARM, BASE, WHEEL]
+    assert lines[-1] == "Serving 4 files (85 B) on /conduit/meshes, 1 file not served. Ctrl-C stops."
+    assert not [line for line in lines if "went wrong" in line or "could not" in line]
+    assert len(node.created) == 1 + 3 + 2  # the index, three files, and the wheel's topic twice
+
+
+def test_a_material_file_that_cannot_be_published_leaves_its_obj_served(setup):
+    node, server, lines, _ = setup
+    refuse(node, "arm.mtl")
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", ARM))
+    server.tick()
+    assert [entry["uri"] for entry in published(node)["files"]] == [ARM]
+    assert lines[1:] == [
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/arm.obj  23 B",
+        "  package://demo_robot/meshes/arm.mtl  not served: it could not be published",
+        "Serving 1 file (23 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+    node.refusing = False
+    node.say("/robot_description", urdf("demo", ARM, BASE))
+    server.tick()
+    assert [entry["uri"] for entry in published(node)["files"]] == [ARM_MTL, ARM, BASE]
+
+
+def test_a_topic_that_cannot_be_created_costs_only_itself(setup, meshes):
+    node, server, lines, _ = setup
+    create = node.create_publisher
+    wheel = meshes.file_topic(meshes.hashlib.sha256(b"<COLLADA/>").hexdigest())
+
+    def create_publisher(message_type, topic, qos):
+        if topic == wheel:
+            raise RuntimeError("Failed to create publisher")
+        return create(message_type, topic, qos)
+
+    node.create_publisher = create_publisher
+    node.graph = [("/robot_description", ["std_msgs/msg/String"]), ("/arm/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE, WHEEL))
+    node.say("/arm/robot_description", urdf("arm", WHEEL))
+    server.tick()
+    assert [entry["uri"] for entry in published(node)["files"]] == [BASE]
+    assert lines[1:] == [
+        "Reading /arm/robot_description (arm)",
+        "  package://demo_robot/meshes/wheel.dae  not served: it could not be published",
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/base.stl   25 B",
+        "  package://demo_robot/meshes/wheel.dae  not served: it could not be published",
+        "Serving 1 file (25 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+
+
+def test_a_topic_that_cannot_be_stopped_is_stopped_the_next_time(setup):
+    node, server, lines, _ = setup
+    destroy = node.destroy_publisher
+    failures = [RuntimeError("Failed to destroy publisher")]
+
+    def destroy_publisher(publisher):
+        if failures:
+            raise failures.pop()
+        destroy(publisher)
+
+    node.destroy_publisher = destroy_publisher
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE, WHEEL))
+    server.tick()
+    wheel = [entry["topic"] for entry in node.index()["files"] if entry["uri"] == WHEEL][0]
+    del lines[:]
     node.say("/robot_description", urdf("demo", BASE))
     server.tick()
-    # What could be done before the first word was printed is done: the file's topic is there.
-    assert len(node.publishers) == 2
+    # The index is right at once; the topic that no entry names is still there.
+    assert [entry["uri"] for entry in node.index()["files"]] == [BASE]
+    assert wheel in node.publishers
+    assert lines[0].startswith("Something went wrong and was skipped (RuntimeError: Failed to destroy publisher, line ")
+    assert lines[1:] == [
+        "Reading /robot_description (demo)",
+        "  package://demo_robot/meshes/base.stl  25 B",
+        "Serving 1 file (25 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+    node.say("/robot_description", urdf("demo", BASE, "/a/absent.dae"))
+    server.tick()
+    assert [entry["uri"] for entry in published(node)["files"]] == [BASE]
+
+
+def test_every_file_is_tried_when_one_cannot_be_published(setup, package):
+    # The topics start in the order of their names, which are hashes: whichever file comes first,
+    # the ones after it are still published.
+    node, server, lines, _ = setup
+    names = []
+    for count in range(12):
+        (package.path / "meshes" / "part{}.stl".format(count)).write_bytes(b"solid %d" % count)
+        names.append("package://demo_robot/meshes/part{}.stl".format(count))
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    for refused in ("part0.stl", "part7.stl", "part11.stl"):
+        refuse(node, refused)
+    server.tick()
+    node.say("/robot_description", urdf("parts", *names))
+    server.tick()
+    served = [entry["uri"].rsplit("/", 1)[-1] for entry in published(node)["files"]]
+    assert sorted(served) == sorted("part{}.stl".format(count) for count in range(12) if count not in (0, 7, 11))
+    assert len([line for line in lines if line.endswith("not served: it could not be published")]) == 3
+    # The same words are said once.
+    assert len([line for line in lines if "went wrong" in line]) == 1
 
 
 # ----- the limits -----

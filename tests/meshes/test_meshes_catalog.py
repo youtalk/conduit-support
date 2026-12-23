@@ -178,6 +178,87 @@ def test_a_material_file_that_a_description_names_too_is_one_entry(meshes, packa
 
 # "meshes%2Farm.obj" is one path component, so the address of arm.obj's material file is
 # package://demo_robot/arm.mtl. As an address of its own that names a file in the package's folder.
+# ----- A file whose topic did not start -----
+
+def test_a_file_whose_topic_did_not_start_is_forgotten_and_read_again(meshes, package):
+    catalog = meshes.Catalog(package)
+    base, wheel = b"solid base\nendsolid base\n", b"<COLLADA/>"
+    catalog.update([BASE, WHEEL, "/a/absent.dae"])
+    # The server could publish the base alone.
+    assert catalog.keep({topic_of(base)}) == [WHEEL]
+    index = catalog.index()
+    assert [entry["uri"] for entry in index["files"]] == [BASE]
+    assert [entry["uri"] for entry in index["missing"]] == ["/a/absent.dae"]
+    assert catalog.find(WHEEL) is None
+    # The next time the wheel is read again and comes with its bytes; the base does not start twice.
+    assert catalog.update([BASE, WHEEL, "/a/absent.dae"]) == ([(topic_of(wheel), "wheel.dae", wheel)], [])
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [BASE, WHEEL]
+
+
+def test_an_obj_whose_material_file_was_forgotten_is_served_and_brings_it_again(meshes, package):
+    catalog = meshes.Catalog(package)
+    obj, mtl = b"mtllib arm.mtl\nv 0 0 0\n", b"newmtl grey\nKd 0.5 0.5 0.5\n"
+    catalog.update([ARM])
+    assert catalog.keep({topic_of(obj)}) == [ARM_MTL]
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [ARM]
+    assert catalog.update([ARM]) == ([(topic_of(mtl), "arm.mtl", mtl)], [])
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [ARM_MTL, ARM]
+    # And the other way round: the material file is published and the OBJ is not.
+    assert catalog.keep({topic_of(mtl)}) == [ARM]
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [ARM_MTL]
+    assert catalog.update([ARM]) == ([(topic_of(obj), "arm.obj", obj)], [])
+    assert [entry["uri"] for entry in catalog.index()["files"]] == [ARM_MTL, ARM]
+
+
+def test_a_topic_that_did_not_stop_is_stopped_the_next_time(meshes, package):
+    catalog = meshes.Catalog(package)
+    base, wheel = b"solid base\nendsolid base\n", b"<COLLADA/>"
+    catalog.update([BASE, WHEEL])
+    assert catalog.update([BASE]) == ([], [topic_of(wheel)])
+    # The wheel's topic is still there: the catalog is told so and names it again.
+    assert catalog.keep({topic_of(base), topic_of(wheel)}) == []
+    assert catalog.update([BASE]) == ([], [topic_of(wheel)])
+
+
+def test_with_twins_one_topic_that_did_not_start_forgets_both(meshes, package):
+    twin = package.path / "meshes" / "twin.stl"
+    twin.write_bytes((package.path / "meshes" / "base.stl").read_bytes())
+    catalog = meshes.Catalog(package)
+    data = b"solid base\nendsolid base\n"
+    catalog.update([BASE, "package://demo_robot/meshes/twin.stl"])
+    assert catalog.keep(set()) == [BASE, "package://demo_robot/meshes/twin.stl"]
+    start, stop = catalog.update([BASE, "package://demo_robot/meshes/twin.stl"])
+    assert [(topic, data) for topic, _, data in start] == [(topic_of(data), data)]
+    assert stop == []
+
+
+def test_an_error_in_the_middle_of_an_update_leaves_the_catalog_as_it_was(meshes, package, monkeypatch):
+    catalog = meshes.Catalog(package)
+    wheel = b"<COLLADA/>"
+    catalog.update([BASE])
+    before = catalog.index()
+    read_file = meshes.read_file
+
+    def broken(real, limit=meshes.MAX_FILE_BYTES):
+        if real.endswith("wheel.dae"):
+            raise RuntimeError("the disk is gone")
+        return read_file(real, limit)
+
+    monkeypatch.setattr(meshes, "read_file", broken)
+    try:
+        catalog.update([ARM, BASE, WHEEL])
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("the error did not come out")
+    assert catalog.index() == before
+    monkeypatch.setattr(meshes, "read_file", read_file)
+    # Nothing of the broken update is kept: the three files that are new all come with their bytes.
+    start, stop = catalog.update([ARM, BASE, WHEEL])
+    assert sorted(filename for _, filename, _ in start) == ["arm.mtl", "arm.obj", "wheel.dae"]
+    assert (topic_of(wheel), "wheel.dae", wheel) in start and stop == []
+
+
 SLY_OBJ = "package://demo_robot/meshes%2Farm.obj"
 SLY_MTL = "package://demo_robot/arm.mtl"
 

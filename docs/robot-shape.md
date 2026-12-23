@@ -147,6 +147,7 @@ are missing ("2 files missing"). A link whose file is missing stays a shape or a
 | "not served: only package://, file:// and absolute paths are read" | The address is of another kind, such as `http://` or `model://` |
 | "not served: not an .stl, .obj, .dae or .mtl file" | Conduit reads STL, OBJ and DAE meshes |
 | "not served: it links to a file that is no mesh" | The name is a link to a file of another kind, which the helper never reads |
+| "not served: it could not be published" | ROS 2 did not take the file's message. The line "Something went wrong and was skipped (…)" that the helper prints first names the error of ROS 2. The other files are served. Start the helper again to try this file once more |
 | "Cannot read /robot_description: it has a document type (<!DOCTYPE …>), which the helper does not read." | The description has a `<!DOCTYPE …>` declaration. The helper refuses every one, because that is where XML can be made to grow without end. Publish the description without it |
 | "No robot_description on this ROS 2 graph yet. Waiting for one." | `robot_state_publisher` is not running, or the helper's `ROS_DOMAIN_ID` or `RMW_IMPLEMENTATION` is not the robot's |
 | "ROS 2 is not set up in this shell: Python cannot import rclpy." | Source ROS 2 and the robot's workspace in this shell, then run the command again |

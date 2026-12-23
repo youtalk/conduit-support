@@ -162,6 +162,7 @@ def problem(reason, detail, size=None):
 
 
 NO_MESH = "not served: not an .stl, .obj, .dae or .mtl file"
+NOT_PUBLISHED = "not served: it could not be published"
 
 
 # ----- Descriptions -----
@@ -462,6 +463,8 @@ class Catalog:
             if len(entries) >= self._room:
                 break
             found = self._entries.get(address)
+            if found is not None and any(uri not in self._entries for uri in found.get("materials", ())):
+                found = None  # a material file of this OBJ was forgotten (keep): it is looked up again
             fresh = [] if found else self._read(address, real)
             if found is None:
                 found = fresh[0][0]
@@ -482,13 +485,31 @@ class Catalog:
                     read.setdefault(entry["topic"], (entry["filename"], data))
         # The topics follow the entries: a file that was read and is no entry starts no topic.
         used = {entry["topic"] for entry in entries.values() if "topic" in entry}
-        start = sorted(used - self._topics)
+        # Built before anything is kept: whatever goes wrong up to here leaves the catalog as it was.
+        start = [(topic,) + read[topic] for topic in sorted(used - self._topics)]
         stop = sorted(self._topics - used)
         self._entries = entries
         self._topics = used
         held = {entry["real"] for entry in entries.values() if "real" in entry}
         self._real = {where: facts for where, facts in real.items() if where in held}
-        return [(topic,) + read[topic] for topic in start], stop
+        return start, stop
+
+    def keep(self, running):
+        """Makes the catalog hold only files that are published: `running` are the file topics that are.
+
+        The server calls it when a topic that update() named did not start or
+        stop. A file without its topic is forgotten: the index does not name
+        it, and the next update() reads it again. Returns the addresses that
+        are forgotten, sorted.
+        """
+        lost = sorted(
+            uri for uri, entry in self._entries.items() if "topic" in entry and entry["topic"] not in running)
+        for uri in lost:
+            del self._entries[uri]
+        self._topics = set(running)
+        self._real = {
+            where: facts for where, facts in self._real.items() if file_topic(facts["sha256"]) in running}
+        return lost
 
     def _read(self, address, real):
         """The entry of an address and of an OBJ's material files, each with its bytes: [(entry, data)].
@@ -584,11 +605,12 @@ class Catalog:
         )
 
 
-def description_lines(catalog, topic, name, addresses, long=0, more=0):
+def description_lines(catalog, topic, name, addresses, long=0, more=0, lost=()):
     """What the helper prints for one description: its heading and a line a file.
 
     `addresses` are those kept of it (kept_addresses), `long` and `more` count
-    the ones that are too long and the ones that are more than the index holds.
+    the ones that are too long and the ones that are more than the index holds,
+    and `lost` are the addresses whose files could not be published.
     """
     shown = name if len(name) <= 80 else name[:80] + "..."
     heading = "Reading {}".format(topic) + (" ({})".format(safe(shown)) if name else "")
@@ -603,7 +625,10 @@ def description_lines(catalog, topic, name, addresses, long=0, more=0):
     for address in addresses:
         entry = catalog.find(address)
         if entry is None:
-            more += 1  # the index had no room for it
+            if address in lost:
+                row(address, None, NOT_PUBLISHED)
+            else:
+                more += 1  # the index had no room for it
             continue
         if "topic" not in entry:
             row(address, None, entry["detail"])
@@ -613,6 +638,8 @@ def description_lines(catalog, topic, name, addresses, long=0, more=0):
             material = catalog.find(uri)
             if material is not None and "topic" in material:
                 row(uri, size_text(material["bytes"]), None)
+            elif uri in lost:
+                row(uri, None, NOT_PUBLISHED)
         for note in entry.get("material_notes", ()):
             row(sibling_address(address, note), None, "not served: no such .mtl file beside the OBJ")
     lines = [heading]
@@ -690,26 +717,33 @@ class Server:
         """A description arrived. One that says what the last one said changes nothing."""
         self._safely(self._read, topic, text)
 
+    def _say(self, line):
+        """Prints a line. A terminal that is gone stops no serving: the words are for a reader."""
+        try:
+            self._out(line)
+        except Exception:
+            pass
+
     def _safely(self, work, *arguments):
-        """Runs a callback of the node. The helper runs on a robot and reads what the network sends:
-        whatever goes wrong in one callback, it says so, once for the same words, and goes on."""
+        """Runs a piece of work and tells whether it was done. The helper runs on a robot and reads
+        what the network sends: whatever goes wrong in a callback or with one file, it says so, once
+        for the same words, and goes on."""
         try:
             work(*arguments)
+            return True
         except Exception as error:
             if not self._running():
-                return  # ROS is stopping under the callback: that is the end, not an error
+                return False  # ROS is stopping under the callback: that is the end, not an error
             last = error.__traceback__
             while last.tb_next is not None:
                 last = last.tb_next
             trouble = "{}: {}, line {}".format(type(error).__name__, error, last.tb_lineno)
             if trouble != self._trouble:
                 self._trouble = trouble
-                try:
-                    self._out(
-                        "Something went wrong and was skipped ({}). The helper keeps running; "
-                        "what it serves may be out of date until a description changes.".format(safe(trouble)))
-                except Exception:
-                    pass  # not even the words can be printed: serving goes on
+                self._say(
+                    "Something went wrong and was skipped ({}). The helper keeps running; "
+                    "what it serves may be out of date until a description changes.".format(safe(trouble)))
+            return False
 
     def _tick(self):
         for name, types in self._node.get_topic_names_and_types():
@@ -718,7 +752,7 @@ class Server:
             if len(self._subscriptions) >= MAX_DESCRIPTIONS:
                 if not self._full_said:
                     self._full_said = True
-                    self._out("More than {} robot_description topics on this ROS 2 graph: the others are not read."
+                    self._say("More than {} robot_description topics on this ROS 2 graph: the others are not read."
                               .format(MAX_DESCRIPTIONS))
                 break
             self._subscriptions[name] = self._node.create_subscription(
@@ -728,7 +762,7 @@ class Server:
             self._sync()
         elif not self._seen and not self._waiting_said and self._now() - self._started >= WAIT_NOTICE_SECONDS:
             self._waiting_said = True
-            self._out("No robot_description on this ROS 2 graph yet. Waiting for one. Ctrl-C stops.")
+            self._say("No robot_description on this ROS 2 graph yet. Waiting for one. Ctrl-C stops.")
 
     def _read(self, topic, text):
         # Neither the text nor every address of it is kept: both can be megabytes, for each description.
@@ -741,7 +775,7 @@ class Server:
             self._descriptions[topic] = (name,) + kept_addresses(addresses)
         except ValueError as error:
             self._descriptions[topic] = None
-            self._out("Cannot read {}: {}.".format(topic, safe(str(error))))
+            self._say("Cannot read {}: {}.".format(topic, safe(str(error))))
         if topic not in self._changed:
             self._changed.append(topic)
 
@@ -752,26 +786,45 @@ class Server:
             addresses.extend((self._descriptions[topic] or ("", []))[1])
         # The catalog takes them in the order of their text, as far as the index has room.
         start, stop = self._catalog.update(addresses)
+        whole = True
         for topic in stop:
-            self._node.destroy_publisher(self._files.pop(topic))
+            whole = self._safely(self._stop, topic) and whole
         while start:
-            # One file at a time leaves the list, so that it is not held twice for long.
-            topic, filename, data = start.pop()
-            publisher = self._node.create_publisher(self._mesh_file_type, topic, self._qos)
+            # One file at a time leaves the list, so that it is not held twice for long. A file that
+            # cannot be published costs only itself: the others are still served.
+            whole = self._safely(self._start, *start.pop()) and whole
+        # The index names only what is published. The catalog forgets a file whose topic did not
+        # start, and reads it again when a description changes.
+        lost = set() if whole else set(self._catalog.keep(set(self._files)))
+        # The index goes out before the words: it is what Conduit waits for.
+        self._publish_index()
+        for topic in changed:
+            if self._descriptions[topic] is not None:
+                for line in description_lines(self._catalog, topic, *self._descriptions[topic], lost=lost):
+                    self._say(line)
+        self._say(serving_line(self._catalog.index()))
+        if self._catalog.packages_not_found():
+            self._say("A package that is not found: source the workspace that holds it, then start this again.")
+
+    def _start(self, topic, filename, data):
+        publisher = self._node.create_publisher(self._mesh_file_type, topic, self._qos)
+        try:
             message = self._mesh_file_type()
             message.filename = filename
             # An array is taken as it is; a bytes value would be checked byte by byte.
             message.data = array.array("B", data)
             publisher.publish(message)
-            self._files[topic] = publisher
-        for topic in changed:
-            if self._descriptions[topic] is not None:
-                for line in description_lines(self._catalog, topic, *self._descriptions[topic]):
-                    self._out(line)
-        self._publish_index()
-        self._out(serving_line(self._catalog.index()))
-        if self._catalog.packages_not_found():
-            self._out("A package that is not found: source the workspace that holds it, then start this again.")
+        except Exception:
+            # A topic without its file is no use: Conduit would wait on it for a message that never comes.
+            self._node.destroy_publisher(publisher)
+            raise
+        self._files[topic] = publisher
+
+    def _stop(self, topic):
+        publisher = self._files.get(topic)
+        if publisher is not None:
+            self._node.destroy_publisher(publisher)
+            del self._files[topic]  # after it is gone: one that did not stop is named again the next time
 
     def _publish_index(self):
         text = self._catalog.index_text()

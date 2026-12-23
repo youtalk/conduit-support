@@ -50,6 +50,8 @@ def test_the_page_shows_what_the_helper_prints(meshes):
     index = {"files": [{"bytes": 12504}, {"bytes": 18121}, {"bytes": 29953}, {"bytes": 209114}], "missing": []}
     assert meshes.serving_line(index) in text
     assert meshes.NO_MESH in text
+    assert '"{}"'.format(meshes.NOT_PUBLISHED) in text
+    assert '"Something went wrong and was skipped (…)"' in text
     assert meshes.too_large(81200000, meshes.MAX_FILE_BYTES)["detail"] in text
     assert meshes.no_ros_message("rclpy", "", []).splitlines()[0] in text
     with pytest.raises(ValueError) as refused:
