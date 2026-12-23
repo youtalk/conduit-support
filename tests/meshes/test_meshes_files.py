@@ -5,6 +5,7 @@ anything but a mesh file: the rule is the file name's ending, on the address and
 real file a link leads to.
 """
 import os
+import signal
 
 import pytest
 
@@ -123,10 +124,37 @@ def test_a_directory_is_no_file(meshes, tmp_path):
     assert reason(meshes.load(str(tmp_path / "folder.stl"))[1]) == "not_found"
 
 
-def test_a_pipe_is_not_read(meshes, tmp_path):
-    # A pipe would block a reader for ever.
+def test_a_pipe_is_no_file(meshes, tmp_path):
     os.mkfifo(str(tmp_path / "pipe.stl"))
     assert reason(meshes.load(str(tmp_path / "pipe.stl"))[1]) == "not_found"
+
+
+def opened_within(seconds, work):
+    """What work() returns, or an AssertionError if it is still going after so many seconds."""
+    def stuck(*_):
+        raise AssertionError("the pipe was opened and the reader waits for a writer")
+
+    previous = signal.signal(signal.SIGALRM, stuck)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        return work()
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def test_a_pipe_put_in_a_files_place_does_not_block_the_reader(meshes, tmp_path, monkeypatch):
+    # load() looks at a name before it opens it, and a pipe is turned away at the look: the test
+    # above never reaches the opening. What must not block is the opening itself, of a pipe that
+    # took the file's place after the look. Opening a pipe for reading waits for a writer, for ever.
+    path = str(tmp_path / "late.stl")
+    os.mkfifo(path)
+    assert opened_within(5, lambda: meshes.read_file(path)) == (
+        None, {"reason": "not_found", "detail": "not found on this computer"})
+    # The same without the flag that read_file() opens with: this is what the flag is for.
+    monkeypatch.delattr(meshes.os, "O_NONBLOCK")
+    with pytest.raises(AssertionError, match="waits for a writer"):
+        opened_within(0.5, lambda: meshes.read_file(path))
 
 
 def test_a_link_to_a_mesh_is_followed(meshes, tmp_path):
