@@ -297,8 +297,8 @@ def test_a_tag_without_end_is_refused_before_the_parser_has_all_of_it(meshes):
 
 def test_the_largest_tag_that_gets_through_is_refused_for_its_names(meshes):
     # The most that a description can make the parser hold: a tag of three times the limit.
-    text = "<robot name='r'" + "".join(' a{:07d}=""'.format(i) for i in range(250000)) + "/>"
-    assert 2990000 < len(text) < 3 * meshes.MAX_DESCRIPTION_PIECE + 10000
+    text = "<robot name='r'" + "".join(' a{:07d}=""'.format(i) for i in range(270000)) + "/>"
+    assert 3 * meshes.MAX_DESCRIPTION_PIECE < len(text) < 3 * meshes.MAX_DESCRIPTION_PIECE + 4 * 65536
     result, peak = peak_of(lambda: meshes.read_description(text))
     assert str(result) == "it has more than 10,000 different names of elements and attributes"
     assert peak < 80000000
@@ -318,6 +318,8 @@ def test_a_tag_a_comment_and_a_text_of_the_limit_are_read(meshes):
         [" " * most, tag, " " * most, comment, " " * most, instruction],
         [comment, comment, instruction, instruction, tag, tag, tag],
         ["é" * (most // 2), "<a b='" + "é" * ((most - 9) // 2) + "'/>"],
+        # The limit is in bytes, and the text goes to the parser in steps of characters.
+        ["\U0001F916" * (most // 4), "<a b='" + "\U0001F916" * ((most - 9) // 4) + "'/>", "<!--" + "\u30ed" * 333331 + "-->"],
     ):
         urdf = "<robot name='r'>" + "".join(pieces) + mesh + "</robot>"
         assert meshes.read_description(urdf) == ("r", ["/tmp/a.stl"])

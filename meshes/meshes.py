@@ -259,7 +259,8 @@ def read_description(text):
         # has all of it: it holds a tag until the tag is whole, and then every attribute of it
         # at once. While nothing gets through, one tag, comment or text is growing. A text and
         # the tag after it can each have the limit, and a parser may wait for twice the bytes
-        # of a tag before it looks at it again: so three times the limit is where it ends.
+        # of a tag before it looks at it again: so three times the limit is where it ends, and
+        # a step more, which is up to four bytes a character.
         fed = last = 0
         for begin in range(0, len(text), _DESCRIPTION_STEP):
             step = text[begin:begin + _DESCRIPTION_STEP]
@@ -268,7 +269,7 @@ def read_description(text):
             if pieces != before:
                 last = fed
             fed += len(step.encode("utf-8", "surrogatepass"))
-            if fed - last > 3 * MAX_DESCRIPTION_PIECE + _DESCRIPTION_STEP:
+            if fed - last > 3 * MAX_DESCRIPTION_PIECE + 4 * _DESCRIPTION_STEP:
                 raise ValueError("one of its tags, comments or texts is longer than {:,} bytes".format(
                     MAX_DESCRIPTION_PIECE))
         parser.Parse("", True)
