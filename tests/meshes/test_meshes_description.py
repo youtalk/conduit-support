@@ -196,9 +196,9 @@ def test_a_document_type_is_refused_before_what_it_declares_is_used(meshes):
 
 def test_a_namespace_is_not_spelled_out_into_every_name(meshes):
     # As a tree with full names this takes the namespace's 2,000 characters for each of 20,000
-    # names: 100 MB from 170 kB.
+    # elements: 100 MB from 170 kB.
     text = '<robot xmlns="{}" name="r">{}</robot>'.format(
-        "u" * 2000, "".join("<a{}/>".format(i) for i in range(20000)))
+        "u" * 2000, "".join("<a{}/>".format(i % 100) for i in range(20000)))
     tracemalloc.start()
     try:
         assert meshes.read_description(text) == ("r", [])
@@ -240,10 +240,94 @@ def test_a_description_has_a_longest_length(meshes):
     assert meshes.MAX_DESCRIPTION_CHARS == 8000000
     fits = "<robot name='r'>{}</robot>"
     padding = meshes.MAX_DESCRIPTION_CHARS - len(fits.format(""))
-    assert meshes.read_description(fits.format(" " * padding)) == ("r", [])
+    filled = "<a/>" * (padding // 4) + " " * (padding % 4)
+    assert len(fits.format(filled)) == meshes.MAX_DESCRIPTION_CHARS
+    assert meshes.read_description(fits.format(filled)) == ("r", [])
     with pytest.raises(ValueError) as error:
-        meshes.read_description(fits.format(" " * (padding + 1)))
+        meshes.read_description(fits.format(filled + " "))
     assert str(error.value) == "it is too long: 8000001 characters (a description can have 8000000 at most)"
+
+
+# ----- What the parser keeps: every name it has met, and all the attributes of a tag at once -----
+
+def peak_of(work):
+    """What work() returns or raises, and the most memory that was held while it ran, in bytes.
+    The parser's own memory is counted: Python hands it the allocator."""
+    tracemalloc.start()
+    try:
+        try:
+            result = work()
+        except ValueError as error:
+            result = error
+        return result, tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+
+def test_a_description_has_so_many_different_names_at_most(meshes):
+    assert meshes.MAX_DESCRIPTION_NAMES == 10000
+
+    def named(count):  # "robot", "name" and count - 2 more, half of them elements and half attributes
+        more = "".join("<e{0}/><a b{0}=''/>".format(i) for i in range((count - 3) // 2))
+        return "<robot name='r'>" + more + ("<last/>" if count % 2 == 0 else "") + "</robot>"
+
+    assert meshes.read_description(named(10000)) == ("r", [])
+    with pytest.raises(ValueError) as error:
+        meshes.read_description(named(10001))
+    assert str(error.value) == "it has more than 10,000 different names of elements and attributes"
+
+
+def test_different_names_without_end_are_refused_after_the_first_ten_thousand(meshes):
+    # The parser keeps every name it has met: 8 MB of different element names took 180 MB.
+    text = "<robot name='r'>" + "".join("<e{:07d}/>".format(i) for i in range(700000)) + "</robot>"
+    result, peak = peak_of(lambda: meshes.read_description(text))
+    assert str(result) == "it has more than 10,000 different names of elements and attributes"
+    assert peak < 8000000
+
+
+def test_a_tag_without_end_is_refused_before_the_parser_has_all_of_it(meshes):
+    # The parser holds a tag until it is whole and then every attribute of it at once: one tag of
+    # 8 MB took 140 MB. It is refused while it is still growing.
+    text = "<robot name='r'" + "".join(' a{:07d}=""'.format(i) for i in range(650000)) + "/>"
+    assert len(text) > 7800000
+    result, peak = peak_of(lambda: meshes.read_description(text))
+    assert str(result) == "one of its tags, comments or texts is longer than 1,000,000 bytes"
+    assert peak < 16000000
+
+
+def test_the_largest_tag_that_gets_through_is_refused_for_its_names(meshes):
+    # The most that a description can make the parser hold: a tag of three times the limit.
+    text = "<robot name='r'" + "".join(' a{:07d}=""'.format(i) for i in range(250000)) + "/>"
+    assert 2990000 < len(text) < 3 * meshes.MAX_DESCRIPTION_PIECE + 10000
+    result, peak = peak_of(lambda: meshes.read_description(text))
+    assert str(result) == "it has more than 10,000 different names of elements and attributes"
+    assert peak < 80000000
+
+
+def test_a_tag_a_comment_and_a_text_of_the_limit_are_read(meshes):
+    # Whatever the parser does with a piece before it hands it on: what is within the limit is read.
+    assert meshes.MAX_DESCRIPTION_PIECE == 1000000
+    most = meshes.MAX_DESCRIPTION_PIECE
+    mesh = "<link name='a'><visual><geometry><mesh filename='/tmp/a.stl'/></geometry></visual></link>"
+    comment = "<!--" + "c" * (most - 7) + "-->"
+    instruction = "<?about " + "i" * (most - 10) + "?>"
+    tag = "<a b='" + "v" * (most - 9) + "'/>"
+    assert len(comment) == len(instruction) == len(tag) == most
+    for pieces in (
+        [comment, " " * most, tag],
+        [" " * most, tag, " " * most, comment, " " * most, instruction],
+        [comment, comment, instruction, instruction, tag, tag, tag],
+        ["é" * (most // 2), "<a b='" + "é" * ((most - 9) // 2) + "'/>"],
+    ):
+        urdf = "<robot name='r'>" + "".join(pieces) + mesh + "</robot>"
+        assert meshes.read_description(urdf) == ("r", ["/tmp/a.stl"])
+
+
+def test_a_text_or_a_comment_far_over_the_limit_is_refused(meshes):
+    for piece in (" " * 4000000, "<!--" + "c" * 4000000 + "-->", "é" * 2000000):
+        with pytest.raises(ValueError) as error:
+            meshes.read_description("<robot name='r'>" + piece + "</robot>")
+        assert str(error.value) == "one of its tags, comments or texts is longer than 1,000,000 bytes"
 
 
 def test_a_description_has_a_deepest_nesting(meshes):

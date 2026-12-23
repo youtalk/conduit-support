@@ -91,6 +91,12 @@ WAIT_NOTICE_SECONDS = 5.0
 # megabytes, and its meshes are five elements deep.
 MAX_DESCRIPTION_CHARS = 8000000
 MAX_DESCRIPTION_DEPTH = 64
+# How many different names of elements and attributes a description may have, and how long one
+# tag, comment or text of it may be, in UTF-8 bytes. The parser keeps every name it has met and
+# all the attributes of a tag at once, each in far more memory than its text takes; a robot's
+# URDF has some hundred names and tags of a line or two.
+MAX_DESCRIPTION_NAMES = 10000
+MAX_DESCRIPTION_PIECE = 1000000
 
 # rcl's option that keeps a ROS 2 process from opening a log file (Foxy and later).
 NO_LOG_FILE = ["--ros-args", "--disable-external-lib-logs", "--"]
@@ -172,6 +178,9 @@ def is_description_topic(name, types):
     return name.rsplit("/", 1)[-1] == DESCRIPTION_NAME and STRING_TYPE in types
 
 
+_DESCRIPTION_STEP = 65536
+
+
 def read_description(text):
     """A URDF's robot name and the mesh addresses of its visuals and collisions.
 
@@ -185,8 +194,10 @@ def read_description(text):
 
     It is read as a stream: no tree is built, a namespace is not spelled out
     into every name, and a document type, which is where entities and default
-    attribute values are declared, is refused. So reading one takes little more
-    memory than its text, whatever the text says.
+    attribute values are declared, is refused. What the parser keeps is
+    bounded too: the depth, the number of different names and the length of
+    one tag. So reading a description takes some tens of megabytes over its
+    text at most, whatever the text says.
     """
     if len(text) > MAX_DESCRIPTION_CHARS:
         raise ValueError("it is too long: {} characters (a description can have {} at most)".format(
@@ -195,10 +206,19 @@ def read_description(text):
     root = []  # the root element's name and its name attribute
     addresses = []
     seen = set()
+    known = set()  # the different names of elements and attributes
     depth = 0
+    pieces = 0  # the tags, comments and instructions that the parser has gone through
 
     def start(tag, attributes):
-        nonlocal depth
+        nonlocal depth, pieces
+        pieces += 1
+        if len(attributes) <= MAX_DESCRIPTION_NAMES:
+            known.add(tag)
+            known.update(attributes)
+        if len(attributes) > MAX_DESCRIPTION_NAMES or len(known) > MAX_DESCRIPTION_NAMES:
+            raise ValueError("it has more than {:,} different names of elements and attributes".format(
+                MAX_DESCRIPTION_NAMES))
         depth += 1
         if depth > 5:
             if depth > MAX_DESCRIPTION_DEPTH:
@@ -217,8 +237,13 @@ def read_description(text):
                 addresses.append(address)
 
     def end(_):
-        nonlocal depth
+        nonlocal depth, pieces
+        pieces += 1
         depth -= 1
+
+    def other(*_):
+        nonlocal pieces
+        pieces += 1
 
     def doctype(*_):
         raise ValueError("it has a document type (<!DOCTYPE …>), which the helper does not read")
@@ -226,9 +251,27 @@ def read_description(text):
     parser = expat.ParserCreate()
     parser.StartElementHandler = start
     parser.EndElementHandler = end
+    parser.CommentHandler = other
+    parser.ProcessingInstructionHandler = other
     parser.StartDoctypeDeclHandler = doctype
     try:
-        parser.Parse(text, True)
+        # The text goes in step by step, so that a tag without end is refused before the parser
+        # has all of it: it holds a tag until the tag is whole, and then every attribute of it
+        # at once. While nothing gets through, one tag, comment or text is growing. A text and
+        # the tag after it can each have the limit, and a parser may wait for twice the bytes
+        # of a tag before it looks at it again: so three times the limit is where it ends.
+        fed = last = 0
+        for begin in range(0, len(text), _DESCRIPTION_STEP):
+            step = text[begin:begin + _DESCRIPTION_STEP]
+            before = pieces
+            parser.Parse(step, False)
+            if pieces != before:
+                last = fed
+            fed += len(step.encode("utf-8", "surrogatepass"))
+            if fed - last > 3 * MAX_DESCRIPTION_PIECE + _DESCRIPTION_STEP:
+                raise ValueError("one of its tags, comments or texts is longer than {:,} bytes".format(
+                    MAX_DESCRIPTION_PIECE))
+        parser.Parse("", True)
     except expat.ExpatError as error:
         raise ValueError("it is not XML ({})".format(error))
     if root[0] != "robot":
