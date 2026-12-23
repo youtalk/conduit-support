@@ -31,7 +31,7 @@ import stat
 import sys
 import time
 from urllib.parse import unquote
-from xml.etree import ElementTree
+from xml.parsers import expat
 
 NODE_NAME = "conduit_meshes"
 INDEX_TOPIC = "/conduit/meshes/index"
@@ -49,6 +49,11 @@ STRING_TYPE = "std_msgs/msg/String"
 # helper waits before it says that it has found none.
 TICK_SECONDS = 0.5
 WAIT_NOTICE_SECONDS = 5.0
+# The longest description that is read, in characters, and how deep its elements
+# may be nested. A robot's URDF is some hundred kilobytes, a large one a few
+# megabytes, and its meshes are five elements deep.
+MAX_DESCRIPTION_CHARS = 8000000
+MAX_DESCRIPTION_DEPTH = 64
 
 USAGE = """\
 Usage: meshes.py
@@ -119,40 +124,64 @@ def is_description_topic(name, types):
     return name.rsplit("/", 1)[-1] == DESCRIPTION_NAME and STRING_TYPE in types
 
 
-def _tag(element):
-    return element.tag.rsplit("}", 1)[-1] if isinstance(element.tag, str) else ""
-
-
 def read_description(text):
     """A URDF's robot name and the mesh addresses of its visuals and collisions.
 
     The addresses are in the order they first appear, each once. A description
     comes from the network: one that cannot be read raises ValueError with the
     reason in plain words, and nothing of it is used.
+
+    It is read as a stream: no tree is built, a namespace is not spelled out
+    into every name, and a document type, which is where entities and default
+    attribute values are declared, is refused. So reading one takes little more
+    memory than its text, whatever the text says.
     """
-    if "<!ENTITY" in text:
-        raise ValueError("it declares XML entities")
-    try:
-        root = ElementTree.fromstring(text)
-    except ElementTree.ParseError as error:
-        raise ValueError("it is not XML ({})".format(error))
-    if _tag(root) != "robot":
-        raise ValueError("its root element is not <robot>")
+    if len(text) > MAX_DESCRIPTION_CHARS:
+        raise ValueError("it is too long: {} characters (a description can have {} at most)".format(
+            len(text), MAX_DESCRIPTION_CHARS))
+    names = []  # the names of the open elements, from the root down to a mesh's level
+    root = []  # the root element's name and its name attribute
     addresses = []
-    for link in root:
-        if _tag(link) != "link":
-            continue
-        for part in link:
-            if _tag(part) not in ("visual", "collision"):
-                continue
-            for geometry in part:
-                if _tag(geometry) != "geometry":
-                    continue
-                for mesh in geometry:
-                    address = mesh.get("filename") if _tag(mesh) == "mesh" else None
-                    if address and address not in addresses:
-                        addresses.append(address)
-    return root.get("name") or "", addresses
+    seen = set()
+    depth = 0
+
+    def start(tag, attributes):
+        nonlocal depth
+        depth += 1
+        if depth > 5:
+            if depth > MAX_DESCRIPTION_DEPTH:
+                # The parser keeps something for every open element, far more than "<a>" takes in the text.
+                raise ValueError("its elements are nested more than {} deep".format(MAX_DESCRIPTION_DEPTH))
+            return
+        del names[depth - 1:]
+        names.append(tag.rsplit(":", 1)[-1])  # without the prefix of a namespace
+        if depth == 1:
+            root.extend((names[0], attributes.get("name") or ""))
+        elif depth == 5 and names[1] == "link" and names[2] in ("visual", "collision") and names[3:] == [
+                "geometry", "mesh"]:
+            address = attributes.get("filename")
+            if address and address not in seen:
+                seen.add(address)
+                addresses.append(address)
+
+    def end(_):
+        nonlocal depth
+        depth -= 1
+
+    def doctype(*_):
+        raise ValueError("it has a document type (<!DOCTYPE …>), which the helper does not read")
+
+    parser = expat.ParserCreate()
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.StartDoctypeDeclHandler = doctype
+    try:
+        parser.Parse(text, True)
+    except expat.ExpatError as error:
+        raise ValueError("it is not XML ({})".format(error))
+    if root[0] != "robot":
+        raise ValueError("its root element is not <robot>")
+    return root[1], addresses
 
 
 # ----- Addresses and files -----

@@ -1,4 +1,6 @@
 """Reading a robot's description: which mesh addresses it names."""
+import tracemalloc
+
 import pytest
 
 URDF = """<?xml version="1.0" encoding="utf-8"?>
@@ -75,6 +77,9 @@ def test_a_description_that_cannot_be_read_says_why(meshes, text, reason):
     assert str(error.value).startswith(reason)
 
 
+DOCTYPE = "it has a document type (<!DOCTYPE …>), which the helper does not read"
+
+
 def test_a_description_that_declares_entities_is_not_read(meshes):
     bomb = (
         '<?xml version="1.0"?><!DOCTYPE robot [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;">]>'
@@ -82,7 +87,101 @@ def test_a_description_that_declares_entities_is_not_read(meshes):
     )
     with pytest.raises(ValueError) as error:
         meshes.read_description(bomb)
-    assert str(error.value) == "it declares XML entities"
+    assert str(error.value) == DOCTYPE
+
+
+def test_a_document_type_is_refused_before_what_it_declares_is_used(meshes):
+    # A default value of 2,000 characters that every one of 20,000 elements would get: 40 MB from 80 kB.
+    text = '<!DOCTYPE robot [<!ATTLIST m x CDATA "{}">]><robot name="r">{}</robot>'.format("v" * 2000, "<m/>" * 20000)
+    tracemalloc.start()
+    try:
+        with pytest.raises(ValueError) as error:
+            meshes.read_description(text)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert str(error.value) == DOCTYPE
+    assert peak < 2000000
+    # Also one that declares nothing.
+    with pytest.raises(ValueError):
+        meshes.read_description("<!DOCTYPE robot><robot name='r'/>")
+
+
+def test_a_namespace_is_not_spelled_out_into_every_name(meshes):
+    # As a tree with full names this takes the namespace's 2,000 characters for each of 20,000
+    # names: 100 MB from 170 kB.
+    text = '<robot xmlns="{}" name="r">{}</robot>'.format(
+        "u" * 2000, "".join("<a{}/>".format(i) for i in range(20000)))
+    tracemalloc.start()
+    try:
+        assert meshes.read_description(text) == ("r", [])
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 16000000
+
+
+def test_reads_a_description_whose_names_have_a_prefix(meshes):
+    urdf = (
+        "<u:robot xmlns:u='http://example.org/urdf' name='r'><u:link name='a'><u:collision><u:geometry>"
+        "<u:mesh filename='/tmp/a.stl'/></u:geometry></u:collision></u:link></u:robot>"
+    )
+    assert meshes.read_description(urdf) == ("r", ["/tmp/a.stl"])
+
+
+def test_only_a_mesh_of_a_links_visual_or_collision_is_an_address(meshes):
+    def nest(*names):
+        return "".join("<{}>".format(n) for n in names[:-1]) + "<{} filename='/tmp/{}.stl'/>".format(
+            names[-1], "_".join(names)) + "".join("</{}>".format(n) for n in reversed(names[:-1]))
+
+    urdf = "<robot name='r'>{}</robot>".format("".join([
+        nest("link", "visual", "geometry", "mesh"),
+        nest("link", "collision", "geometry", "mesh"),
+        nest("link", "inertial", "geometry", "mesh"),
+        nest("link", "visual", "mesh"),
+        nest("link", "visual", "geometry", "box"),
+        nest("gazebo", "visual", "geometry", "mesh"),
+        nest("link", "visual", "geometry", "extra", "mesh"),
+        nest("link", "link", "visual", "geometry", "mesh"),
+        nest("link", "visual", "geometry", "mesh"),
+    ]))
+    assert meshes.read_description(urdf)[1] == [
+        "/tmp/link_visual_geometry_mesh.stl", "/tmp/link_collision_geometry_mesh.stl"]
+
+
+def test_a_description_has_a_longest_length(meshes):
+    assert meshes.MAX_DESCRIPTION_CHARS == 8000000
+    fits = "<robot name='r'>{}</robot>"
+    padding = meshes.MAX_DESCRIPTION_CHARS - len(fits.format(""))
+    assert meshes.read_description(fits.format(" " * padding)) == ("r", [])
+    with pytest.raises(ValueError) as error:
+        meshes.read_description(fits.format(" " * (padding + 1)))
+    assert str(error.value) == "it is too long: 8000001 characters (a description can have 8000000 at most)"
+
+
+def test_a_description_has_a_deepest_nesting(meshes):
+    # The parser keeps about 150 bytes for an open element, and "<a>" is three.
+    def nested(count):
+        return "<robot name='r'>" + "<a>" * (count - 1) + "</a>" * (count - 1) + "</robot>"
+
+    assert meshes.MAX_DESCRIPTION_DEPTH == 64
+    assert meshes.read_description(nested(64)) == ("r", [])
+    with pytest.raises(ValueError) as error:
+        meshes.read_description(nested(65))
+    assert str(error.value) == "its elements are nested more than 64 deep"
+    with pytest.raises(ValueError):
+        meshes.read_description("<robot>" + "<a>" * 1000000)
+
+
+def test_a_description_with_very_many_addresses_is_read_in_one_pass(meshes):
+    # Looking each address up in a list took minutes for a description of a few megabytes.
+    count = 60000
+    urdf = "<robot name='r'>{}</robot>".format("".join(
+        "<link><visual><geometry><mesh filename='/m/{}.stl'/></geometry></visual></link>".format(i % (count // 2))
+        for i in range(count)))
+    name, addresses = meshes.read_description(urdf)
+    assert len(addresses) == count // 2
+    assert addresses[:2] == ["/m/0.stl", "/m/1.stl"]
 
 
 @pytest.mark.parametrize(

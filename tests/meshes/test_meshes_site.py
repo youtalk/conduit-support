@@ -1,6 +1,8 @@
 """meshes.py on the site: the page that explains it, and the build step that serves it."""
 import pathlib
 
+import pytest
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = "curl -fsSL https://conduit.direct/meshes.py | python3 -"
 
@@ -35,6 +37,10 @@ def test_the_page_shows_what_the_helper_prints(meshes):
     assert meshes.NO_MESH in text
     assert meshes.too_large(81200000, meshes.MAX_FILE_BYTES)["detail"] in text
     assert meshes.no_ros_message("rclpy", "", []).splitlines()[0] in text
+    with pytest.raises(ValueError) as refused:
+        meshes.read_description("<!DOCTYPE robot><robot/>")
+    assert "Cannot read /robot_description: {}.".format(refused.value) in text
+    assert "at most 8 million characters" in text and meshes.MAX_DESCRIPTION_CHARS == 8000000
 
 
 def test_the_site_build_serves_the_helper_beside_the_pairing_script():
