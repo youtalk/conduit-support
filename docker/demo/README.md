@@ -66,8 +66,11 @@ Gazebo took 82 % of one processor with the cloud not read and 99 % with it read,
 kept their rate, and the cloud came at 5 Hz of Gazebo's clock; without the depth sensor in
 the world Gazebo took the same as with it unread. `measure_arm.sh` prints these for an image.
 
-`map_lidar` takes about 14 % of one processor while its cloud is read and about 4 % otherwise
-(its TF listener), measured in a `ros:<distro>-ros-base` container on an x86 server.
+`map_lidar` takes 16 to 21 % of one processor while its cloud is read and 1 % or less
+otherwise: it listens to TF only while something reads the cloud, because the loopback
+simulator's two hundred transform messages a second cost it about as much as the rays. Measured
+by `tests/demo/smoke/run.sh`, which sends as many, in `ros:<distro>-ros-base` containers on an
+x86 server.
 
 The entrypoint starts the mesh helper (`meshes/meshes.py`, `/opt/conduit/meshes.py` in the
 image) beside the robots in every mode, so Conduit shows their real shape: it serves the mesh
@@ -141,8 +144,8 @@ All in `ros/conduit_demo/scripts`, against a local image:
   `hold_clock_check.py` (Conduit's HOLD on the arm's clock) and `grasp_test.py` (10 grasps).
 - Unit tests: `python3 -m pytest test` in `ros/conduit_demo`.
 - `tests/demo/smoke/run.sh`, in a container of `ros:<distro>-ros-base` with the package's
-  sources: `map_lidar` against a stand-in map and pose, its cloud read back by a second
-  process. `.github/workflows/demo-smoke.yml` runs it on every distribution.
+  sources: `map_lidar` against a stand-in map and robot, its cloud read back by a second
+  process, and its rest while nothing reads it. `.github/workflows/demo-smoke.yml` runs it on every distribution.
 
 ## Names and the conflict check
 
