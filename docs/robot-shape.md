@@ -39,7 +39,8 @@ environment:
 - Python 3 and what every ROS 2 install has (`rclpy`, `std_msgs`, `visualization_msgs`). Nothing
   is installed.
 
-If the robot's ROS 2 runs in a container, run the helper in that container.
+If the robot's ROS 2 runs in a container, run the helper in that container. The
+[demo robots](robots-demo.md) need no command: the demo runs the helper next to them.
 
 It says what it found, and serves it until you stop it:
 
