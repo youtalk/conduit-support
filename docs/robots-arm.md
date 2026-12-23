@@ -151,7 +151,8 @@ added, and otherwise closes the Dashboard. Leaving the Dashboard restarts what i
 stops Device Pose if the controls started it.
 
 Offline, HOLD, Align and the gripper arc are dimmed, and the status says "Offline" over
-**Go Online**. The controls stay over the grid and over a picture or a map that fills the screen.
+**Go Online**. The controls stay over the grid and over a picture, a map or a 3D panel that fills
+the screen.
 
 ### Where the controls are
 
@@ -199,8 +200,8 @@ held.
 ### What pauses the controls
 
 Add to Dashboard (as a sheet or as the column beside the Dashboard), Edit, an alert, the paywall,
-a chip's panel, and a panel other than a picture or a map that fills the screen pause the arm
-controls. HOLD lets go, a gripper drag stops, a pose move is cancelled, and the status line says
+a chip's panel, and a panel other than a picture, a map or a 3D panel that fills the screen pause
+the arm controls. HOLD lets go, a gripper drag stops, a pose move is cancelled, and the status line says
 "Paused while a panel is open". When they close, press HOLD again.
 
 ## Move the arm

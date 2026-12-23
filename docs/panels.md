@@ -1,6 +1,6 @@
 ---
 title: Dashboard panels
-description: What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, plots, diagnostics, the ROS 2 log and any topic's newest message, field by field.
+description: What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, 3D, plots, diagnostics, the ROS 2 log and any topic's newest message, field by field.
 ---
 
 # Dashboard panels
@@ -12,6 +12,7 @@ one, tap a topic in **Add to Dashboard**: the word at the end of its row says wh
 | --- | --- | --- |
 | **Picture** | A [picture](#pictures) | `sensor_msgs/Image`, `sensor_msgs/CompressedImage` |
 | **Map**, **Scan** | A [map](#maps) with the robot on it | `nav_msgs/OccupancyGrid`, `sensor_msgs/LaserScan` |
+| **3D** | A [3D view](#3d) of clouds and markers (Conduit 3.3) | `sensor_msgs/PointCloud2`, `point_cloud_interfaces/CompressedPointCloud2`, `visualization_msgs/Marker`, `visualization_msgs/MarkerArray` |
 | **Diagnostics** | The [statuses](#diagnostics), worst first | `diagnostic_msgs/DiagnosticArray` |
 | **Log** | The [log](#logs) of the robot's nodes (Conduit 3.2) | `rcl_interfaces/Log`, such as `/rosout` |
 | **Plot** | A [graph](#plots) of numbers over time | Any other type Conduit can read that has a number in it |
@@ -22,13 +23,13 @@ form:
 
 - **Tile**: its place in the grid.
 - **Window**: a corner window, which floats over the grid and over a panel that fills the screen.
-  Pictures and maps have it.
+  Pictures, maps and 3D panels have it.
 - **Chips** or **Chip**: a small value in the row under the Dashboard's bar. A plot has one chip
   per series; the diagnostics and a log have one.
 - **Full Screen**: the panel over the whole Dashboard. A tap on a tile does the same.
 
-While a picture or a map fills the screen you can keep driving. Any other panel that fills the
-screen pauses the robot's controls ("Paused while a panel is open").
+While a picture, a map or a 3D panel fills the screen you can keep driving. Any other panel that
+fills the screen pauses the robot's controls ("Paused while a panel is open").
 
 In Conduit, **Settings → Help → Gestures** lists every gesture below.
 
@@ -61,6 +62,13 @@ A map draws an `OccupancyGrid`, the robot and its LaserScan. From Conduit 3.2 it
 Nav2 publishes around the map: the plans, the footprint, the costmaps and the localizer's
 particles. You can also tell the robot where it is. See
 [Drive a mobile robot → The map](robots-mobile.md#the-map).
+
+## 3D
+
+From Conduit 3.3 a 3D panel draws the robot's point clouds and markers, and around them the robot
+model, the map as the floor, the laser scan and Nav2's plans. Drag to turn the view, drag with two
+fingers to move it, pinch to come closer, and double-tap to go back. See
+[The 3D panel](panel-3d.md).
 
 ## Plots
 
