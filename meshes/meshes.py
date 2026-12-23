@@ -20,18 +20,34 @@ Needs Python 3.6 or later and ROS 2 Humble or later (rclpy, ament_index_python,
 std_msgs, visualization_msgs), nothing else. Everything of ROS is imported in
 serve(), so the rest of this file runs, and is tested, without ROS.
 """
-import array
-import glob
-import hashlib
-import json
-import os
-import re
-import signal
-import stat
 import sys
-import time
-from urllib.parse import unquote
-from xml.parsers import expat
+
+# This file imports nothing that lies beside it, and Python would look beside it first:
+# "python3 -" puts the folder the shell stands in at the head of the search path, and
+# "python3 FILE" the file's folder. A json.py or a signal.py there would run in place of the
+# standard module. So that folder leaves the path before anything else is imported. With -I
+# or -P Python has put no such folder there.
+_OWN_FOLDER_FIRST = __name__ == "__main__" and bool(sys.path) and not (
+    sys.flags.isolated or getattr(sys.flags, "safe_path", False))
+if _OWN_FOLDER_FIRST and sys.path[0] == "":
+    del sys.path[0]
+    _OWN_FOLDER_FIRST = False
+
+import os  # noqa: E402  (the interpreter has loaded it already)
+
+if _OWN_FOLDER_FIRST and os.path.realpath(sys.path[0]) == os.path.dirname(os.path.realpath(sys.argv[0])):
+    del sys.path[0]
+
+import array  # noqa: E402
+import glob  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import re  # noqa: E402
+import signal  # noqa: E402
+import stat  # noqa: E402
+import time  # noqa: E402
+from urllib.parse import unquote  # noqa: E402
+from xml.parsers import expat  # noqa: E402
 
 NODE_NAME = "conduit_meshes"
 INDEX_TOPIC = "/conduit/meshes/index"
