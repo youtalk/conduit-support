@@ -164,3 +164,19 @@ def test_a_second_ctrl_c_on_the_way_out_does_not_break_it(meshes, ros):
     ros.node.on_destroy = interrupt
     assert meshes.serve([]) == 0
     assert signal.getsignal(signal.SIGINT) == signal.SIG_IGN
+
+
+def test_what_goes_wrong_in_a_callback_is_said_unless_ros_is_stopping(meshes, ros, capsys):
+    def gone():
+        raise RuntimeError("the context is not valid")
+
+    assert meshes.serve([]) == 0
+    ((_, tick, _),) = ros.node.timers
+    ros.node.get_topic_names_and_types = gone
+    # serve() has shut ROS down by now: an error of a callback that still runs is the stop itself.
+    tick()
+    assert capsys.readouterr().out == ""
+    ros.ok = True
+    tick()
+    assert capsys.readouterr().out.startswith(
+        "Something went wrong and was skipped (RuntimeError: the context is not valid, line ")

@@ -336,26 +336,33 @@ class Catalog:
         topics to stop, both sorted by topic.
         """
         entries = {}
-        start = {}
+        read = {}
         for address in addresses:
             if address in entries:
                 continue
             found = self._entries.get(address)
             fresh = [] if found else self._read(address)
             for entry, data in fresh:
-                if data is not None and entry["topic"] not in self._topics:
-                    start.setdefault(entry["topic"], (entry["filename"], data))
+                if data is not None:
+                    read.setdefault(entry["topic"], (entry["filename"], data))
             if found is None:
                 found = fresh[0][0]
             entries[address] = found
             for uri in found.get("materials", ()):
-                material = self._entries.get(uri) or next(e for e, _ in fresh if e["uri"] == uri)
-                entries.setdefault(uri, material)
+                # An address has one entry. Where a description also names an OBJ's material
+                # address by itself and that file is not there, the file beside the OBJ is it.
+                material = entries.get(uri) or self._entries.get(uri)
+                if material is None or "topic" not in material:
+                    material = next((entry for entry, _ in fresh if entry["uri"] == uri), material)
+                if material is not None:
+                    entries[uri] = material
+        # The topics follow the entries: a file that was read and is no entry starts no topic.
         used = {entry["topic"] for entry in entries.values() if "topic" in entry}
+        start = sorted(used - self._topics)
         stop = sorted(self._topics - used)
         self._entries = entries
         self._topics = used
-        return [(topic,) + start[topic] for topic in sorted(start)], stop
+        return [(topic,) + read[topic] for topic in start], stop
 
     def _read(self, address):
         """The entry of an address and of an OBJ's material files, each with its bytes: [(entry, data)]."""
@@ -397,6 +404,10 @@ class Catalog:
     def entry(self, address):
         return self._entries[address]
 
+    def find(self, address):
+        """The entry of an address, or None."""
+        return self._entries.get(address)
+
     def index(self):
         """The index as Conduit reads it: version, files and missing, both sorted by address."""
         files = []
@@ -423,16 +434,27 @@ def description_lines(catalog, topic, name, addresses):
     """What the helper prints for one description: its heading and a line a file."""
     heading = "Reading {}".format(topic) + (" ({})".format(safe(name)) if name else "")
     rows = []
+    listed = set()
+
+    def row(address, size, note):
+        if address not in listed:
+            listed.add(address)
+            rows.append((address, size, note))
+
     for address in addresses:
-        entry = catalog.entry(address)
-        if "topic" not in entry:
-            rows.append((address, None, entry["detail"]))
+        entry = catalog.find(address)
+        if entry is None:
             continue
-        rows.append((address, size_text(entry["bytes"]), None))
+        if "topic" not in entry:
+            row(address, None, entry["detail"])
+            continue
+        row(address, size_text(entry["bytes"]), None)
         for uri in entry.get("materials", ()):
-            rows.append((uri, size_text(catalog.entry(uri)["bytes"]), None))
+            material = catalog.find(uri)
+            if material is not None and "topic" in material:
+                row(uri, size_text(material["bytes"]), None)
         for note in entry.get("material_notes", ()):
-            rows.append((sibling_address(address, note), None, "not served: no such .mtl file beside the OBJ"))
+            row(sibling_address(address, note), None, "not served: no such .mtl file beside the OBJ")
     if not rows:
         return [heading, "  names no mesh files"]
     width = max(len(row[0]) for row in rows)
@@ -469,8 +491,10 @@ class Server:
     tested with stand-ins and imports nothing of ROS.
     """
 
-    def __init__(self, node, string_type, mesh_file_type, qos, catalog, out, now=time.monotonic):
+    def __init__(self, node, string_type, mesh_file_type, qos, catalog, out, now=time.monotonic, running=None):
         self._node = node
+        self._running = running or (lambda: True)
+        self._trouble = None
         self._string_type = string_type
         self._mesh_file_type = mesh_file_type
         self._qos = qos
@@ -491,6 +515,34 @@ class Server:
 
     def tick(self):
         """Called every TICK_SECONDS: finds new descriptions and serves what changed."""
+        self._safely(self._tick)
+
+    def read(self, topic, text):
+        """A description arrived. One that says what the last one said changes nothing."""
+        self._safely(self._read, topic, text)
+
+    def _safely(self, work, *arguments):
+        """Runs a callback of the node. The helper runs on a robot and reads what the network sends:
+        whatever goes wrong in one callback, it says so, once for the same words, and goes on."""
+        try:
+            work(*arguments)
+        except Exception as error:
+            if not self._running():
+                return  # ROS is stopping under the callback: that is the end, not an error
+            last = error.__traceback__
+            while last.tb_next is not None:
+                last = last.tb_next
+            trouble = "{}: {}, line {}".format(type(error).__name__, error, last.tb_lineno)
+            if trouble != self._trouble:
+                self._trouble = trouble
+                try:
+                    self._out(
+                        "Something went wrong and was skipped ({}). The helper keeps running; "
+                        "what it serves may be out of date until a description changes.".format(safe(trouble)))
+                except Exception:
+                    pass  # not even the words can be printed: serving goes on
+
+    def _tick(self):
         for name, types in self._node.get_topic_names_and_types():
             if name not in self._subscriptions and is_description_topic(name, types):
                 self._subscriptions[name] = self._node.create_subscription(
@@ -502,8 +554,7 @@ class Server:
             self._waiting_said = True
             self._out("No robot_description on this ROS 2 graph yet. Waiting for one. Ctrl-C stops.")
 
-    def read(self, topic, text):
-        """A description arrived. One that says what the last one said changes nothing."""
+    def _read(self, topic, text):
         if self._texts.get(topic) == text:
             return
         self._texts[topic] = text
@@ -601,7 +652,7 @@ def serve(argv):
     )
     # Latched: a Conduit that connects later still gets the index and the files.
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE)
-    server = Server(node, String, MeshFile, qos, Catalog(ament_share), say)
+    server = Server(node, String, MeshFile, qos, Catalog(ament_share), say, running=rclpy.ok)
     # A steady clock, so that simulation time does not stop the search.
     node.create_timer(TICK_SECONDS, server.tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
     try:

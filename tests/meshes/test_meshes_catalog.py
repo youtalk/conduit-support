@@ -174,3 +174,39 @@ def test_a_material_file_that_a_description_names_too_is_one_entry(meshes, packa
     assert [entry["uri"] for entry in catalog.index()["files"]] == [ARM_MTL, ARM]
     start, stop = catalog.update([ARM])
     assert (start, stop) == ([], [])
+
+
+# "meshes%2Farm.obj" is one path component, so the address of arm.obj's material file is
+# package://demo_robot/arm.mtl. As an address of its own that names a file in the package's folder.
+SLY_OBJ = "package://demo_robot/meshes%2Farm.obj"
+SLY_MTL = "package://demo_robot/arm.mtl"
+
+
+def test_an_address_that_is_missing_by_itself_and_is_an_objs_material_address(meshes, package):
+    for order in ([SLY_MTL, SLY_OBJ], [SLY_OBJ, SLY_MTL]):
+        catalog = meshes.Catalog(package)
+        start, stop = catalog.update(order)
+        index = catalog.index()
+        # One entry an address: the file beside the OBJ is it, and "not found" is not said as well.
+        assert [entry["uri"] for entry in index["files"]] == [SLY_MTL, SLY_OBJ]
+        assert index["missing"] == []
+        assert sorted(topic for topic, _, _ in start) == sorted(entry["topic"] for entry in index["files"])
+        assert stop == []
+        assert catalog.update(order) == ([], [])
+        assert catalog.index() == index
+        # The OBJ goes: its topic stops, and the address that stays keeps what it had.
+        assert catalog.update([SLY_MTL]) == ([], [topic_of(b"mtllib arm.mtl\nv 0 0 0\n")])
+
+
+def test_a_file_that_was_read_and_is_no_entry_starts_no_topic(meshes, package):
+    # The address names a file of its own here, with other bytes than the file beside the OBJ.
+    (package.path / "arm.mtl").write_bytes(b"newmtl other\n")
+    catalog = meshes.Catalog(package)
+    start, _ = catalog.update([SLY_MTL, SLY_OBJ])
+    files = catalog.index()["files"]
+    assert [entry["uri"] for entry in files] == [SLY_MTL, SLY_OBJ]
+    assert files[0]["topic"] == topic_of(b"newmtl other\n")
+    assert sorted(topic for topic, _, _ in start) == sorted(entry["topic"] for entry in files)
+    # Nothing is left running when the two go.
+    _, stop = catalog.update([])
+    assert stop == sorted(entry["topic"] for entry in files)

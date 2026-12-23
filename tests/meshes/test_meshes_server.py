@@ -316,3 +316,94 @@ def test_it_does_not_say_that_it_waits_once_a_description_was_read(setup, meshes
         "  names no mesh files",
         "Serving no files on /conduit/meshes: the descriptions name none. Ctrl-C stops.",
     ]
+
+
+SLY_OBJ = "package://demo_robot/meshes%2Farm.obj"
+SLY_MTL = "package://demo_robot/arm.mtl"
+
+
+def test_an_address_that_is_missing_by_itself_and_is_an_objs_material_address(setup):
+    # This ended the helper with KeyError: 'bytes', and left a topic running that no entry named.
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("sly", SLY_MTL, SLY_OBJ))
+    server.tick()
+    assert lines == [
+        "Reading /robot_description (sly)",
+        "  package://demo_robot/arm.mtl           27 B",
+        "  package://demo_robot/meshes%2Farm.obj  23 B",
+        "Serving 2 files (50 B) on /conduit/meshes. Ctrl-C stops.",
+    ]
+    files = node.index()["files"]
+    assert [entry["uri"] for entry in files] == [SLY_MTL, SLY_OBJ]
+    assert node.index()["missing"] == []
+    assert sorted(node.publishers) == sorted(["/conduit/meshes/index"] + [entry["topic"] for entry in files])
+
+
+def broken():
+    raise RuntimeError("the graph is\x1b[2J gone")
+
+
+WENT_WRONG = "Something went wrong and was skipped (RuntimeError: the graph is?[2J gone, line "
+GOES_ON = "). The helper keeps running; what it serves may be out of date until a description changes."
+
+
+def test_whatever_goes_wrong_in_a_tick_is_said_once_and_the_helper_goes_on(setup):
+    node, server, lines, _ = setup
+    graph = node.get_topic_names_and_types
+    node.get_topic_names_and_types = broken
+    server.tick()
+    server.tick()
+    assert len(lines) == 1
+    assert lines[0].startswith(WENT_WRONG) and lines[0].endswith(GOES_ON)
+    del lines[:]
+    node.get_topic_names_and_types = graph
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE))
+    server.tick()
+    assert lines[-1] == "Serving 1 file (25 B) on /conduit/meshes. Ctrl-C stops."
+    assert [entry["uri"] for entry in node.index()["files"]] == [BASE]
+
+
+def test_a_description_that_breaks_the_reader_does_not_stop_the_helper(setup, meshes, monkeypatch):
+    node, server, lines, _ = setup
+    node.graph = [("/robot_description", ["std_msgs/msg/String"]), ("/arm/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    reader = meshes.read_description
+
+    def read(text):
+        if "breaks" in text:
+            raise MemoryError()
+        return reader(text)
+
+    monkeypatch.setattr(meshes, "read_description", read)
+    node.say("/robot_description", urdf("breaks"))
+    node.say("/arm/robot_description", urdf("arm", WHEEL))
+    server.tick()
+    assert lines[0].startswith("Something went wrong and was skipped (MemoryError: , line ")
+    assert lines[-1] == "Serving 1 file (10 B) on /conduit/meshes. Ctrl-C stops."
+
+
+def test_an_error_while_ros_stops_is_the_end_and_is_not_said(meshes, package):
+    node = Node()
+    lines = []
+    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), lines.append, running=lambda: False)
+    node.get_topic_names_and_types = broken
+    server.tick()
+    assert lines == []
+
+
+def test_a_terminal_that_is_gone_does_not_stop_the_helper(meshes, package):
+    def gone(line):
+        raise BrokenPipeError()
+
+    node = Node()
+    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), gone)
+    node.graph = [("/robot_description", ["std_msgs/msg/String"])]
+    server.tick()
+    node.say("/robot_description", urdf("demo", BASE))
+    server.tick()
+    # What could be done before the first word was printed is done: the file's topic is there.
+    assert len(node.publishers) == 2

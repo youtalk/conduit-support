@@ -61,6 +61,11 @@ if grep -qF "Traceback" "$work/helper.log"; then
   echo "meshes.py printed a traceback." >&2
   status=1
 fi
+# An error in one of its callbacks does not end the helper: it says this line and goes on.
+if grep -qF "Something went wrong" "$work/helper.log"; then
+  echo "meshes.py skipped an error of its own." >&2
+  status=1
+fi
 
 # Ctrl-C ends it without a traceback and with status 0. Twice in a row, as under
 # ros2 launch, where the terminal and launch each send one.
