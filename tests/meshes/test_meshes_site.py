@@ -21,6 +21,20 @@ def test_the_page_has_the_one_line_command():
         assert words in text
 
 
+def test_the_page_and_the_help_say_which_files_anyone_on_the_network_can_get(meshes):
+    # A description comes from the network: whoever can publish one chooses the files.
+    page = " ".join((ROOT / "docs/robot-shape.md").read_text(encoding="utf-8").split())
+    assert (
+        "The helper sends any `.stl`, `.obj`, `.dae` or `.mtl` file that a description names, and that the user "
+        "who runs it can read, to every device on the ROS 2 network."
+    ) in page
+    assert "any device on that network can publish one" in page
+    assert "Files of other kinds are never sent." in page
+    usage = " ".join(meshes.USAGE.split())
+    assert "every device there can get any file of these four kinds that you can read on this computer" in usage
+    assert "Run it only on a network you trust with that." in usage
+
+
 def test_the_page_is_in_the_navigation():
     assert "robot-shape.md" in (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
 

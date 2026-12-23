@@ -96,8 +96,11 @@ curl -fsSL https://conduit.direct/meshes.py | less
   few times the largest file.
 
 !!! warning "Every device on the ROS 2 network can read what the helper publishes"
-    The mesh files go to the ROS 2 network as topics, like the description that names them. Run
-    the helper only where the robot's meshes may be read by everyone who can reach its ROS 2 graph.
+    The helper sends any `.stl`, `.obj`, `.dae` or `.mtl` file that a description names, and that
+    the user who runs it can read, to every device on the ROS 2 network. A description is a topic
+    too, and any device on that network can publish one. So every device there can get any file of
+    these four kinds from this computer's disk, not only the robot's meshes. Files of other kinds
+    are never sent. Run the helper only on a network you trust with that.
 
 Conduit fetches the files it does not have, two at a time, and checks each against the SHA-256
 of the index before it keeps it. It reads STL, OBJ and DAE files. It draws the colours of a file's

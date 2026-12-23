@@ -14,7 +14,9 @@ name on this computer's disk and publishes them, latched, for Conduit to fetch:
 
 It takes no requests and writes nothing. It publishes only files that a
 description names (and the material files of its OBJ files), and of those only
-.stl, .obj, .dae and .mtl files.
+.stl, .obj, .dae and .mtl files. A description is a topic that any device on
+the ROS 2 network can publish, so every device there can get any file of these
+four kinds that the helper's user can read: run it on a network you trust.
 
 Needs Python 3.6 or later and ROS 2 Humble or later (rclpy, ament_index_python,
 std_msgs, visualization_msgs), nothing else. Everything of ROS is imported in
@@ -96,7 +98,9 @@ fetch. It runs until it is stopped, takes no requests and writes nothing.
 
 It publishes only files that a description names, and of those only .stl,
 .obj, .dae and .mtl files of at most 64 MB. Every device on the ROS 2 network
-can read what it publishes.
+can read what it publishes, and can publish a description: so every device
+there can get any file of these four kinds that you can read on this computer.
+Run it only on a network you trust with that.
 
 Options:
   -h, --help            Show this help.
