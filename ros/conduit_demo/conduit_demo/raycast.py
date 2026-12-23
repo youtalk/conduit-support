@@ -1,6 +1,7 @@
 """First-person view of an occupancy grid, drawn by casting one ray per image column.
 
-Pure numpy, no ROS: the ``map_camera`` node converts its messages to these types.
+Pure numpy, no ROS: the ``map_camera`` node converts its messages to these types. The
+3D LiDAR (``lidar``) casts its rays with ``cast_rays`` too.
 """
 
 from dataclasses import dataclass
@@ -38,8 +39,13 @@ class Pose2D:
     yaw: float
 
 
-def _cast_rays(grid, x, y, angles, max_range):
-    """Distance along each angle to the first wall cell or the grid edge, capped."""
+def cast_rays(grid, x, y, angles, max_range):
+    """Walks each ray in steps of half a cell until a wall cell or the grid edge.
+
+    Returns (distance, wall, edge), one value an angle: the distance walked, capped at
+    ``max_range``, and whether the ray ended at a wall cell or left the grid there.
+    Neither means that it reached ``max_range``. Unknown cells are free.
+    """
     angles = np.asarray(angles, dtype=np.float64)
     cells = np.asarray(grid.data, dtype=np.int16).reshape(grid.height, grid.width)
     step = grid.resolution / 2.0
@@ -52,8 +58,15 @@ def _cast_rays(grid, x, y, angles, max_range):
     values = cells[np.clip(row, 0, grid.height - 1), np.clip(col, 0, grid.width - 1)]
     hit = outside | (values >= OCCUPIED)
     first = np.argmax(hit, axis=1)
-    found = hit[np.arange(len(angles)), first]
-    return np.where(found, distances[first], max_range)
+    rays = np.arange(len(angles))
+    found = hit[rays, first]
+    edge = found & outside[rays, first]
+    return np.where(found, distances[first], max_range), found & ~edge, edge
+
+
+def _cast_rays(grid, x, y, angles, max_range):
+    """Distance along each angle to the first wall cell or the grid edge, capped."""
+    return cast_rays(grid, x, y, angles, max_range)[0]
 
 
 def cast_ray(grid, x, y, angle, max_range=8.0):

@@ -14,13 +14,15 @@
   - head_camera_link on panda_link0, a fixed camera above and behind the arm's left
     shoulder that sees the arm, the table, the cubes and the tray (a visual only), and
     head_camera_optical_frame; its Gazebo camera sensor on /head_camera/image_raw and
-    /head_camera/camera_info;
+    /head_camera/camera_info, and its depth sensor, a second Gazebo sensor in the same
+    place, whose coloured cloud is /head_camera/points;
   - one ros2_control system on gz_ros2_control for the seven arm joints and the hand
     (panda_finger_joint2 mimics panda_finger_joint1, as in the description).
 
   Argument gpu (default false): false is the light setting (each camera 320 x 240 at
   10 Hz, the low-poly collision meshes as visuals, for software rendering); true is the
-  GPU setting (640 x 480 at 15 Hz, the full visual meshes).
+  GPU setting (640 x 480 at 15 Hz, the full visual meshes). The head camera's cloud is
+  320 x 240 points at 5 Hz in both.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="panda">
   <xacro:arg name="gpu" default="false"/>
@@ -43,6 +45,11 @@
   <xacro:property name="head_camera_xyz" value="-0.35 0.5 1.5"/>
   <xacro:property name="head_camera_rpy" value="0 1.032 -0.619"/>
   <xacro:property name="head_camera_hfov" value="0.95"/>
+  <!-- The head camera's cloud: a point a pixel, so its size is the size of a message
+       (76,800 points), whatever the pictures' size is. -->
+  <xacro:property name="head_cloud_width" value="320"/>
+  <xacro:property name="head_cloud_height" value="240"/>
+  <xacro:property name="head_cloud_rate" value="5"/>
 
   <!-- Visual meshes: the full ones on a GPU, the collision meshes (200-300 triangles a
        link) otherwise. -->
@@ -341,6 +348,35 @@
         <image>
           <width>${camera_width}</width>
           <height>${camera_height}</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>5.0</far>
+        </clip>
+      </camera>
+    </sensor>
+    <!-- The head camera's depth: a second sensor in the same place, because a sensor has
+         one rate and one frame, and the cloud needs its own of both. Gazebo's cloud has
+         x along the viewing direction, y left and z up, which is head_camera_link, where
+         a picture's frame is the optical one; and it comes five times a second, where the
+         pictures come ten times. It publishes head_camera/depth/points (and image,
+         depth_image and camera_info beside it, which nothing reads). Gazebo renders a
+         sensor only while something subscribes to it, and the bridge subscribes only
+         while a ROS node does (lazy, config/gz_bridge.yaml), so the depth costs nothing
+         until a cloud is shown. A pixel nearer than near is -inf in the cloud and one
+         farther than far +inf; nothing in the demo's world is. -->
+    <sensor name="head_depth" type="rgbd_camera">
+      <always_on>true</always_on>
+      <update_rate>${head_cloud_rate}</update_rate>
+      <topic>head_camera/depth</topic>
+      <frame_id>head_camera_link</frame_id>
+      <gz_frame_id>head_camera_link</gz_frame_id>
+      <camera>
+        <horizontal_fov>${head_camera_hfov}</horizontal_fov>
+        <image>
+          <width>${head_cloud_width}</width>
+          <height>${head_cloud_height}</height>
           <format>R8G8B8</format>
         </image>
         <clip>

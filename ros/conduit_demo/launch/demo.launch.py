@@ -2,8 +2,8 @@
 
 The one launch the demo image's modes start (docker/demo/entrypoint.sh standalone, join
 and all): mobile.launch.py (the TurtleBot3 on Nav2's loopback simulator with the map
-camera) and arm.launch.py (the Panda in Gazebo with the wrist and head cameras, Servo
-and move_group).
+camera and the 3D LiDAR) and arm.launch.py (the Panda in Gazebo with the wrist and head
+cameras, the head camera's cloud, Servo and move_group).
 
 Each runs in its own scope, so the launch configurations one sets do not reach the other:
 Nav2's bringup sets use_composition and container_name, which ros_gz_sim's

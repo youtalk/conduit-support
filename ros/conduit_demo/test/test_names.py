@@ -56,7 +56,8 @@ def test_the_names_the_demo_uses_conflict():
         '/panda_arm_controller/joint_trajectory', '/wrist_camera/image_raw',
         '/wrist_camera/image_raw/compressed', '/wrist_camera/camera_info',
         '/head_camera/image_raw', '/head_camera/image_raw/compressed',
-        '/head_camera/camera_info', '/clock',
+        '/head_camera/camera_info', '/clock', '/points', '/head_camera/points',
+        '/conduit/meshes/index', '/conduit/meshes/f/h0123456789abcdef',
     ]
     services = ['/controller_manager/list_controllers', '/servo_node/switch_command_type']
     actions = [
@@ -71,6 +72,13 @@ def test_the_names_the_demo_uses_conflict():
     ]
     assert find_conflicts(topics, services, actions, frames) == sorted(
         topics + services + actions + frames)
+
+
+def test_the_mesh_helpers_topics_conflict_by_prefix():
+    # One topic a mesh file, named after the file's hash; Conduit's sensors are not under it.
+    assert '/conduit/meshes/' in DEMO_SERVICE_PREFIXES
+    topics = ['/conduit/meshes/index', '/conduit/meshes/f/hfedcba9876543210', '/conduit/imu']
+    assert find_conflicts(topics, [], [], []) == sorted(topics[:2])
 
 
 def test_names_the_demo_uses_on_jazzy_and_kilted_conflict():

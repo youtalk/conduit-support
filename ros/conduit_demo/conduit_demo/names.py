@@ -25,10 +25,14 @@ the namespace's first part, the node or namespace that offers it (DEMO_SERVICE_P
 /panda_ stands for both Panda controllers, /move_group/ for move_group's own), and a
 topic or an action under one of those prefixes counts too; the services at the top level
 (MoveIt's capabilities, Nav2's /is_path_valid, the waypoint follower's /fromLL client) are
-listed by name (DEMO_SERVICES). Listed from the Jazzy, Kilted and Lyrical images on
-2026-11-11; the lists are their union, so a name the demo has on one distribution only (Nav2's
-lifecycle managers, for example: lifecycle_manager_navigation and the map server's before
-Lyrical, lifecycle_manager_nav2 on Lyrical) counts on every distribution.
+listed by name (DEMO_SERVICES). The mesh helper the demo runs (meshes.py) has one topic
+a mesh file, named after the file's hash, so its topics are listed by their prefix too
+(/conduit/meshes/): a helper the PC already runs has the same index topic, and Conduit
+reads one index. Listed from the Jazzy, Kilted and Lyrical images on 2026-11-11, with
+/points, /head_camera/points and the mesh helper's prefix added by hand since; the lists
+are their union, so a name the demo has on one distribution only (Nav2's lifecycle
+managers, for example: lifecycle_manager_navigation and the map server's before Lyrical,
+lifecycle_manager_nav2 on Lyrical) counts on every distribution.
 """
 
 from collections.abc import Iterable
@@ -106,6 +110,7 @@ DEMO_TOPICS = frozenset({
     '/head_camera/camera_info',
     '/head_camera/image_raw',
     '/head_camera/image_raw/compressed',
+    '/head_camera/points',
     '/initialpose',
     '/joint_state_broadcaster/dynamic_joint_states',
     '/joint_state_broadcaster/joint_states',
@@ -146,6 +151,7 @@ DEMO_TOPICS = frozenset({
     '/planner_server/transition_event',
     '/planning_scene',
     '/planning_scene_world',
+    '/points',
     '/preempt_teleop',
     '/progress_checker_selector',
     '/robot_description',
@@ -209,6 +215,7 @@ DEMO_SERVICE_PREFIXES = (
     '/bt_navigator_navigate_through_poses_rclcpp_node/',
     '/bt_navigator_navigate_to_pose_rclcpp_node/',
     '/collision_monitor/',
+    '/conduit/meshes/',
     '/controller_manager/',
     '/controller_server/',
     '/docking_server/',
