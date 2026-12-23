@@ -15,6 +15,8 @@
 #   - /camera/image_raw at 8 Hz or more, and JPEG on /camera/image_raw/compressed too;
 #   - /points (the 3D LiDAR): 16 x 720 points with x, y, z and intensity in base_scan at
 #     8 Hz or more;
+#   - /conduit/meshes/index, from the mesh helper: it lists the robot's mesh files and
+#     none missing, and one of them arrives;
 #   - the patrol: /odom moves by itself, stands while /joy carries released Joy and
 #     while /cmd_vel has a second subscriber, and moves again after each;
 #   - a NavigateToPose goal to a free point of the map succeeds within 60 s (the patrol
@@ -31,9 +33,9 @@
 # arm on the same graph (any mode but mobile), /clock, /robot_description and
 # /joint_states must come from the arm alone (ros_gz_bridge, robot_state_publisher and
 # arm_clock), and /head_camera/image_raw and /wrist_camera/image_raw, each with its
-# /compressed, are image topics too, and /head_camera/points is there. The patrol is
-# checked when that container runs it
-# (a node named patrol) and skipped otherwise.
+# /compressed, are image topics too, /head_camera/points is there, and the mesh helper
+# serves the arm's files too. The patrol is checked when that container runs it (a node
+# named patrol) and skipped otherwise.
 set -u
 
 if [ $# -ne 3 ]; then
@@ -216,6 +218,43 @@ def cloud(node, topic, frame, height, width, min_hz, names, window_s=5.0):
         return f'{topic}: {numbers} of {len(xs)} sampled points are numbers'
     if hz < min_hz:
         return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
+    return None
+
+
+def meshes(node, packages, timeout_s=60.0):
+    """The mesh helper serves the robots' mesh files: its index lists files of each ROS
+    package named and says of none of them that it is missing, and the smallest of them
+    arrives on its topic as the index describes it."""
+    import hashlib
+    import json
+    from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+    from std_msgs.msg import String
+    from visualization_msgs.msg import MeshFile
+    latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                         reliability=ReliabilityPolicy.RELIABLE)
+    index = {}
+    node.create_subscription(
+        String, '/conduit/meshes/index', lambda msg: index.update(json.loads(msg.data)), latched)
+    def entries(kind, package):
+        return [e for e in index.get(kind, []) if f'/{package}/' in e['uri']]
+    # The helper reads each description as its robot comes up, so the index grows.
+    if not spin_until(node, lambda: all(entries('files', p) for p in packages), timeout_s):
+        return (f'/conduit/meshes/index does not list files of {" and ".join(packages)} '
+                f'within {timeout_s:.0f} s: {index or "no message"}')
+    missing = [e for package in packages for e in entries('missing', package)]
+    if missing:
+        return f'mesh files the robots name are not served: {missing}'
+    served = [e for package in packages for e in entries('files', package)]
+    smallest = min(served, key=lambda e: e['bytes'])
+    got = []
+    node.create_subscription(MeshFile, smallest['topic'], got.append, latched)
+    if not spin_until(node, lambda: got, 20.0):
+        return f'no message on {smallest["topic"]} within 20 s'
+    data = bytes(got[0].data)
+    if len(data) != smallest['bytes'] or hashlib.sha256(data).hexdigest() != smallest['sha256']:
+        return f'{smallest["topic"]} carries another file than {smallest}'
+    print(f'/conduit/meshes/index: {len(served)} files of {" and ".join(packages)}, '
+          f'{sum(e["bytes"] for e in served)} bytes, none missing; {got[0].filename} arrived')
     return None
 
 
@@ -430,6 +469,8 @@ def main():
         elif name == 'cloud':
             error = cloud(node, args[0], args[1], int(args[2]), int(args[3]), float(args[4]),
                           args[5].split(','))
+        elif name == 'meshes':
+            error = meshes(node, args)
         elif name == 'navigate':
             error = navigate(node, float(args[0]), float(args[1]))
         elif name == 'drive':
@@ -483,6 +524,7 @@ EXPECTED_TOPICS=(
   "/camera/image_raw [sensor_msgs/msg/Image]"
   "/camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   "/points [sensor_msgs/msg/PointCloud2]"
+  "/conduit/meshes/index [std_msgs/msg/String]"
   "/battery_state [sensor_msgs/msg/BatteryState]"
   "/joy [sensor_msgs/msg/Joy]"
   "/turtlebot3/robot_description [std_msgs/msg/String]"
@@ -547,6 +589,10 @@ check 60 rate /camera/image_raw 8 || fail "/camera/image_raw rate"
 check 60 jpeg /camera/image_raw/compressed 8 || fail "/camera/image_raw/compressed"
 # The 3D LiDAR, which casts its rays only while something reads its cloud.
 check 60 cloud /points base_scan 16 720 8 x,y,z,intensity || fail "/points"
+# The robots' mesh files, from the helper the entrypoint starts.
+MESH_PACKAGES="nav2_minimal_tb3_sim"
+[ "$WITH_ARM" = false ] || MESH_PACKAGES="$MESH_PACKAGES moveit_resources_panda_description"
+check 90 meshes "$MESH_PACKAGES" || fail "the mesh helper"
 
 # 3. The patrol: required in the container this script started, checked in a running one
 #    when it has the node.
