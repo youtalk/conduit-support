@@ -1,6 +1,7 @@
 """meshes.py as a command: through a pipe and as a file, its help, its words."""
 import ast
 import io
+import os
 import pathlib
 import subprocess
 import sys
@@ -50,6 +51,67 @@ def test_without_ros_it_says_what_to_source_and_shows_no_traceback():
     assert result.stdout == ""
 
 
+STANDARD = ("array", "glob", "hashlib", "json", "re", "signal", "stat", "urllib", "xml")
+
+
+def shadows(folder):
+    """Files that would run in place of the standard modules if Python looked in this folder first."""
+    for name in STANDARD:
+        (folder / (name + ".py")).write_text("raise SystemExit('{}.py of this folder ran')\n".format(name))
+
+
+def test_through_the_pipe_it_imports_nothing_from_the_folder_the_shell_stands_in(tmp_path):
+    # "python3 -" puts that folder first in the search path.
+    shadows(tmp_path)
+    with open(str(SCRIPT)) as source:
+        result = subprocess.run(
+            [sys.executable, "-", "--help"], stdin=source, capture_output=True, text=True, timeout=30,
+            cwd=str(tmp_path))
+    assert (result.returncode, result.stderr) == (0, "")
+    assert result.stdout.startswith("Usage: meshes.py\n")
+
+
+def test_as_a_file_it_imports_nothing_from_its_own_folder(tmp_path):
+    # "python3 ~/meshes.py" puts the home folder first, also when the file is reached through a link.
+    (tmp_path / "home").mkdir()
+    (tmp_path / "bin").mkdir()
+    saved = tmp_path / "home" / "meshes.py"
+    saved.write_text(SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "bin" / "shape").symlink_to(saved)
+    shadows(tmp_path / "home")
+    for command in (str(saved), str(tmp_path / "bin" / "shape")):
+        result = run(command, "--help")
+        assert (result.returncode, result.stderr) == (0, "")
+        assert result.stdout.startswith("Usage: meshes.py\n")
+
+
+PATH_AFTER = """
+import contextlib, io, runpy, sys
+sys.argv[1:] = ["--help"]
+before = list(sys.path)
+with contextlib.redirect_stdout(io.StringIO()):
+    try:
+        runpy.run_path(sys.argv[1] if False else {script!r}, run_name="__main__")
+    except SystemExit:
+        pass
+print(before == sys.path, before[1:] == sys.path, repr(before[0]))
+"""
+
+
+def test_only_the_folder_python_put_first_leaves_the_search_path(tmp_path):
+    code = PATH_AFTER.format(script=str(SCRIPT))
+    # -c puts "" first, as "python3 -" does: it goes, and a PYTHONPATH that names the same folder stays.
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=30, cwd=str(tmp_path),
+        env=dict(os.environ, PYTHONPATH=str(tmp_path)))
+    assert result.stdout.split()[:2] == ["False", "True"], result.stdout + result.stderr
+    assert result.stdout.split()[2] == "''"
+    # With -I Python put no folder first: the path is left as it is.
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=30, cwd=str(tmp_path))
+    assert result.stdout.split()[0] == "True", result.stdout + result.stderr
+
+
 def test_the_script_is_executable_and_starts_with_python3():
     assert SCRIPT.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n")
     assert SCRIPT.stat().st_mode & 0o111
@@ -69,6 +131,19 @@ def test_it_imports_nothing_but_the_standard_library_before_it_serves(meshes):
         elif isinstance(node, ast.ImportFrom):
             top.add(node.module.split(".")[0])
     assert top <= {"array", "glob", "hashlib", "json", "os", "re", "signal", "stat", "sys", "time", "urllib", "xml"}
+
+
+def test_it_leaves_no_compiled_files_behind(tmp_path):
+    # Beside what it imports from a folder that can be written, such as the robot's own workspace.
+    package = tmp_path / "rclpy"
+    package.mkdir()
+    (package / "__init__.py").write_text("raise ImportError('no ROS here', name='rclpy')\n")
+    with open(str(SCRIPT)) as source:
+        result = subprocess.run(
+            [sys.executable, "-"], stdin=source, capture_output=True, text=True, timeout=30,
+            env=dict(os.environ, PYTHONPATH=str(tmp_path)))
+    assert result.returncode == 1 and "Python cannot import rclpy" in result.stderr
+    assert sorted(path.name for path in package.iterdir()) == ["__init__.py"]
 
 
 def test_the_arguments_of_ros_are_left_to_rclpy(meshes):

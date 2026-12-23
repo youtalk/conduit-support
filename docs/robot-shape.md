@@ -75,7 +75,13 @@ curl -fsSL https://conduit.direct/meshes.py | less
 - It reads every topic named `robot_description` (`std_msgs/msg/String`) on the ROS 2 graph, in
   any namespace, and follows a description that changes or appears later.
 - It looks up the mesh addresses of each description's visuals and collisions on this computer's
-  disk: `package://` addresses, `file://` addresses and absolute paths.
+  disk: `package://` addresses, `file://` addresses and absolute paths. White space at the two
+  ends of an address is not part of it.
+- A description is read as plain XML of at most 8 million characters. One that has a document type
+  (`<!DOCTYPE …>`) is not read.
+- An address of more than 1,024 bytes is not served. The list holds 1,024 addresses at most, the
+  first in the order of their text, and the helper says how many it left out. It follows up to 256
+  descriptions, and reads a file once, however many addresses lead to it.
 - It publishes two things, both latched, so a Conduit that connects later still gets them:
 
     | Topic | Type | What |
@@ -86,13 +92,17 @@ curl -fsSL https://conduit.direct/meshes.py | less
 - It publishes only files that a description names, and the material file (`.mtl`) that an OBJ
   file names beside itself. Of those it publishes only files that end in `.stl`, `.obj`, `.dae` or
   `.mtl`, and it holds a link that leads to any other file to the same rule.
-- It takes no requests and writes nothing to the robot.
+- It takes no requests and writes nothing to the robot's disk: it tells ROS 2 to start no log file
+  for it, and Python to leave no compiled files.
 - It holds the files in memory while it runs: about their size, and for a moment at the start a
   few times the largest file.
 
 !!! warning "Every device on the ROS 2 network can read what the helper publishes"
-    The mesh files go to the ROS 2 network as topics, like the description that names them. Run
-    the helper only where the robot's meshes may be read by everyone who can reach its ROS 2 graph.
+    The helper sends any `.stl`, `.obj`, `.dae` or `.mtl` file that a description names, and that
+    the user who runs it can read, to every device on the ROS 2 network. A description is a topic
+    too, and any device on that network can publish one. So every device there can get any file of
+    these four kinds from this computer's disk, not only the robot's meshes. Files of other kinds
+    are never sent. Run the helper only on a network you trust with that.
 
 Conduit fetches the files it does not have, two at a time, and checks each against the SHA-256
 of the index before it keeps it. It reads STL, OBJ and DAE files. It draws the colours of a file's
@@ -138,6 +148,8 @@ are missing ("2 files missing"). A link whose file is missing stays a shape or a
 | "not served: only package://, file:// and absolute paths are read" | The address is of another kind, such as `http://` or `model://` |
 | "not served: not an .stl, .obj, .dae or .mtl file" | Conduit reads STL, OBJ and DAE meshes |
 | "not served: it links to a file that is no mesh" | The name is a link to a file of another kind, which the helper never reads |
+| "not served: it could not be published" | ROS 2 did not take the file's message. The line "Something went wrong and was skipped (…)" that the helper prints first names the error of ROS 2. The other files are served. Start the helper again to try this file once more |
+| "Cannot read /robot_description: it has a document type (<!DOCTYPE …>), which the helper does not read." | The description has a `<!DOCTYPE …>` declaration. The helper refuses every one, because that is where XML can be made to grow without end. Publish the description without it |
 | "No robot_description on this ROS 2 graph yet. Waiting for one." | `robot_state_publisher` is not running, or the helper's `ROS_DOMAIN_ID` or `RMW_IMPLEMENTATION` is not the robot's |
 | "ROS 2 is not set up in this shell: Python cannot import rclpy." | Source ROS 2 and the robot's workspace in this shell, then run the command again |
 

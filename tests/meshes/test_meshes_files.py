@@ -5,6 +5,7 @@ anything but a mesh file: the rule is the file name's ending, on the address and
 real file a link leads to.
 """
 import os
+import signal
 
 import pytest
 
@@ -52,13 +53,30 @@ def test_a_bad_package_name_is_never_looked_up(meshes, name):
         ("file://localhost/opt/robot/base.stl", "/opt/robot/base.stl"),
         ("file:///opt/my%20robot/base.stl", "/opt/my robot/base.stl"),
         ("/opt/robot/base.STL", "/opt/robot/base.STL"),
-        ("  /opt/robot/base.dae ", "/opt/robot/base.dae"),
         ("/opt/robot/base.Obj", "/opt/robot/base.Obj"),
         ("/opt/robot/base.mtl", "/opt/robot/base.mtl"),
     ],
 )
 def test_file_addresses_and_absolute_paths(meshes, address, path):
     assert meshes.resolve(address, lambda _: None) == (path, None)
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        " /opt/robot/base.dae",
+        "/opt/robot/base.dae ",
+        "\n/opt/robot/base.dae",
+        " package://demo_robot/meshes/base.stl",
+        "package://demo_robot/meshes/base.stl\u200b",
+    ],
+)
+def test_an_address_is_resolved_as_it_is(meshes, package, address):
+    # The white space at the two ends of an address is removed in one place, where a description is
+    # read. What is resolved is the address that the index names, to the character.
+    path, problem = meshes.resolve(address, package)
+    assert path is None
+    assert reason(problem) == "unsupported"
 
 
 @pytest.mark.parametrize(
@@ -123,10 +141,37 @@ def test_a_directory_is_no_file(meshes, tmp_path):
     assert reason(meshes.load(str(tmp_path / "folder.stl"))[1]) == "not_found"
 
 
-def test_a_pipe_is_not_read(meshes, tmp_path):
-    # A pipe would block a reader for ever.
+def test_a_pipe_is_no_file(meshes, tmp_path):
     os.mkfifo(str(tmp_path / "pipe.stl"))
     assert reason(meshes.load(str(tmp_path / "pipe.stl"))[1]) == "not_found"
+
+
+def opened_within(seconds, work):
+    """What work() returns, or an AssertionError if it is still going after so many seconds."""
+    def stuck(*_):
+        raise AssertionError("the pipe was opened and the reader waits for a writer")
+
+    previous = signal.signal(signal.SIGALRM, stuck)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        return work()
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def test_a_pipe_put_in_a_files_place_does_not_block_the_reader(meshes, tmp_path, monkeypatch):
+    # load() looks at a name before it opens it, and a pipe is turned away at the look: the test
+    # above never reaches the opening. What must not block is the opening itself, of a pipe that
+    # took the file's place after the look. Opening a pipe for reading waits for a writer, for ever.
+    path = str(tmp_path / "late.stl")
+    os.mkfifo(path)
+    assert opened_within(5, lambda: meshes.read_file(path)) == (
+        None, {"reason": "not_found", "detail": "not found on this computer"})
+    # The same without the flag that read_file() opens with: this is what the flag is for.
+    monkeypatch.delattr(meshes.os, "O_NONBLOCK")
+    with pytest.raises(AssertionError, match="waits for a writer"):
+        opened_within(0.5, lambda: meshes.read_file(path))
 
 
 def test_a_link_to_a_mesh_is_followed(meshes, tmp_path):
@@ -242,3 +287,41 @@ def test_a_file_topic_is_a_ros_name(meshes):
     assert meshes.file_topic(digest) == "/conduit/meshes/f/h0123456789abcdef"
     # A token of a ROS name must not start with a digit, and a hash does ten times in sixteen.
     assert all(not token[0].isdigit() for token in meshes.file_topic(digest).split("/")[1:])
+
+
+# ----- the limits of an address -----
+
+def test_an_address_has_a_longest_length_in_utf8_bytes(meshes):
+    assert meshes.MAX_ADDRESS_BYTES == 1024
+    assert not meshes.too_long("/" + "a" * 1019 + ".stl")
+    assert meshes.too_long("/" + "a" * 1020 + ".stl")
+    # Three bytes a character: 341 of them fit, 342 do not.
+    assert not meshes.too_long("ロ" * 341)
+    assert meshes.too_long("ロ" * 342)
+
+
+def test_what_is_kept_of_a_descriptions_addresses(meshes):
+    few = ["/m/b.stl", "/m/a.stl"]
+    assert meshes.kept_addresses(few) == (few, 0, 0)
+    long = "/" + "x" * 2000 + ".stl"
+    assert meshes.kept_addresses(["/m/b.stl", long, "/m/a.stl", long + "2"]) == (few, 2, 0)
+    # More than the index holds: the first in the order of their text are kept, in the description's order.
+    many = ["/m/{:04}.stl".format(number) for number in reversed(range(1500))]
+    kept, too_long, more = meshes.kept_addresses(many + [long])
+    assert (len(kept), too_long, more) == (1024, 1, 476)
+    assert kept[0] == "/m/1023.stl" and kept[-1] == "/m/0000.stl"
+
+
+def test_a_material_name_that_could_not_be_an_address_is_no_name(meshes):
+    obj = b"mtllib " + b"a" * 2000 + b".mtl\nmtllib arm.mtl\n"
+    assert meshes.material_names(obj) == [["arm.mtl"]]
+
+
+def test_a_file_is_found_and_then_read(meshes, package, tmp_path):
+    path = str(package.path / "meshes" / "base.stl")
+    assert meshes.real_file(path) == (path, None)
+    assert meshes.read_file(path) == (b"solid base\nendsolid base\n", None)
+    os.symlink(path, str(tmp_path / "link.stl"))
+    assert meshes.real_file(str(tmp_path / "link.stl")) == (path, None)
+    assert meshes.real_file(path, (".mtl",))[1]["reason"] == "unsupported"
+    assert meshes.real_file(str(tmp_path / "none.stl"))[1]["reason"] == "not_found"
