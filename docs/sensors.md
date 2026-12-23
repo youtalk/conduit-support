@@ -5,7 +5,7 @@ description: Every Conduit sensor with its ROS 2 topic, message type, default ra
 
 # Sensors and topics
 
-This page lists what Conduit publishes. Topic names use the default namespace `conduit`; if you change **Namespace** in Settings, replace `/conduit` with yours.
+This page lists what Conduit publishes. Topic names use the default namespace `conduit`; if you change **Namespace** in Settings, replace `/conduit` with yours. Frame names use the default frame prefix `conduit_` (see [Frame prefix](#frame-prefix)).
 
 ## Sensors
 
@@ -60,11 +60,11 @@ Each camera publishes on its own topics under `/conduit/camera/<camera>/`:
 
 | Camera | `<camera>` | Optical frame |
 |---|---|---|
-| Front | `front` | `camera_front_optical_frame` |
-| Wide (back) | `wide` | `camera_back_optical_frame` |
-| Ultra Wide (back) | `ultrawide` | `camera_ultrawide_optical_frame` |
-| Telephoto (back) | `telephoto` | `camera_telephoto_optical_frame` |
-| USB webcam (Conduit 3.1, iPad and Mac) | `external`, then `external_2`, … | `camera_external_optical_frame`, `camera_external_2_optical_frame`, … |
+| Front | `front` | `conduit_camera_front_optical_frame` |
+| Wide (back) | `wide` | `conduit_camera_back_optical_frame` |
+| Ultra Wide (back) | `ultrawide` | `conduit_camera_ultrawide_optical_frame` |
+| Telephoto (back) | `telephoto` | `conduit_camera_telephoto_optical_frame` |
+| USB webcam (Conduit 3.1, iPad and Mac) | `external`, then `external_2`, … | `conduit_camera_external_optical_frame`, `conduit_camera_external_2_optical_frame`, … |
 
 You see only the cameras your device has. You can turn on several at once.
 
@@ -73,7 +73,7 @@ A USB webcam plugged into an iPad or a Mac gets a row with the camera's own name
 Each camera's settings sheet has:
 
 - **Output**: **Compressed** publishes JPEG images on `image_raw/compressed` (`sensor_msgs/msg/CompressedImage`). **Raw** publishes uncompressed `bgra8` images on `image_raw` (`sensor_msgs/msg/Image`). Raw images are much larger, so use them on a fast network.
-- **Resolution**: QVGA (320 × 240), VGA (640 × 480, the default), 720p (1280 × 720) or 1080p (1920 × 1080). The image is rotated to match the **Mounting** setting.
+- **Resolution**: QVGA (320 × 240), VGA (640 × 480, the default), 720p (1280 × 720) or 1080p (1920 × 1080). On an iPhone and an iPad the image is rotated to match the **Mounting** setting.
 - **JPEG Quality**: 10 to 100 %, 80 % by default (Compressed only).
 - **Rate** and **QoS**.
 
@@ -89,11 +89,11 @@ The LiDAR settings sheet has an **Output** setting:
 
 | Output | Publishes |
 |---|---|
-| **Point Cloud** (default) | `/conduit/points` (`sensor_msgs/msg/PointCloud2`, fields `x`, `y`, `z`, in `lidar_link`) |
+| **Point Cloud** (default) | `/conduit/points` (`sensor_msgs/msg/PointCloud2`, fields `x`, `y`, `z`, in `conduit_lidar_link`) |
 | **Depth** | `/conduit/camera/wide/depth/image_raw` (`sensor_msgs/msg/Image`, `16UC1`, millimeters, `0` = no depth) and `/conduit/camera/wide/depth/camera_info` |
 | **Both** | All of the above |
 
-The depth image is aligned with the wide camera and uses `camera_back_optical_frame`. With the wide camera also on, LiDAR mode takes the color image from ARKit and publishes it on `/conduit/camera/wide/image_raw/compressed` with `/conduit/camera/wide/camera_info`. In LiDAR mode the color image is always compressed; the camera's resolution, JPEG quality and rate settings still apply.
+The depth image is aligned with the wide camera and uses `conduit_camera_back_optical_frame`. With the wide camera also on, LiDAR mode takes the color image from ARKit and publishes it on `/conduit/camera/wide/image_raw/compressed` with `/conduit/camera/wide/camera_info`. In LiDAR mode the color image is always compressed; the camera's resolution, JPEG quality and rate settings still apply.
 
 Messages from the same ARKit frame carry the same `header.stamp`, the time ARKit captured the frame. Match a color image with its depth image by equal stamps. See [Capture an RGB and depth pair](on-demand-capture.md#capture-an-rgb-and-depth-pair).
 
@@ -116,20 +116,32 @@ Conduit publishes the transforms between its frames on `/tf_static` (`tf2_msgs/m
 All frames are children of `conduit_base_link`:
 
 - `conduit_base_link`: x forward (where the back camera looks), y left, z up (REP-103). The origin is at the IMU.
-- `imu_link`, `magnetometer_link`, `barometer_link`, `thermal_link`, `battery_link`: at the origin, same axes.
-- `gps_link`, `microphone_link`, `illuminance_link`: same axes as `conduit_base_link`.
-- `lidar_link`: same axes as `conduit_base_link`, at the wide camera. `/conduit/points` is in this frame.
-- `proximity_link`: x points out of the screen, because `sensor_msgs/Range` measures along x.
-- `camera_back_optical_frame`, `camera_ultrawide_optical_frame`, `camera_telephoto_optical_frame`, `camera_front_optical_frame`: optical frames (x right, y down, z forward) in the published image.
+- `conduit_imu_link`, `conduit_magnetometer_link`, `conduit_barometer_link`, `conduit_thermal_link`, `conduit_battery_link`: at the origin, same axes.
+- `conduit_gps_link`, `conduit_microphone_link`, `conduit_illuminance_link`: same axes as `conduit_base_link`.
+- `conduit_lidar_link`: same axes as `conduit_base_link`, at the wide camera. `/conduit/points` is in this frame.
+- `conduit_proximity_link`: x points out of the screen, because `sensor_msgs/Range` measures along x.
+- `conduit_camera_back_optical_frame`, `conduit_camera_ultrawide_optical_frame`, `conduit_camera_telephoto_optical_frame`, `conduit_camera_front_optical_frame`: optical frames (x right, y down, z forward) in the published image.
+
+Game Controller messages say `joy`, whatever the prefix, as the host's `joy_node` does.
 
 Sensor offsets are approximate, based on an iPhone 14 Pro.
 
-The **Mounting** setting (Settings → ROS 2 Node) says how the device is held. In both options the back camera faces forward (+x):
+### Frame prefix
+
+From Conduit 3.1.1, every frame name starts with the **Frame Prefix** (Settings → ROS 2 Node), `conduit_` by default. It keeps the device's frames apart from your robot's own `base_link` and `imu_link`, and from another device's: `/tf` and `/tf_static` are global topics, whatever the namespace. You cannot change it while publishing or recording.
+
+Conduit 3.1.0 and earlier have the prefix only on `conduit_base_link` and `conduit_odom`; the sensor frames are `imu_link`, `lidar_link`, `camera_back_optical_frame` and so on. If a launch file, an RViz configuration or a node of yours names one of them, add `conduit_` when you update.
+
+### Mounting
+
+On an iPhone and an iPad, the **Mounting** setting (Settings → ROS 2 Node) says how the device is held. In both options the back camera faces forward (+x):
 
 - **Portrait**: top of the phone up.
 - **Landscape**: top of the phone to the left.
 
 Pick the one that matches how the device is mounted on your robot. Mounting changes the frames, the IMU axes and the image rotation together. You cannot change it while publishing or recording.
+
+A Mac has no **Mounting** setting from Conduit 3.1.1: its frames are those of an upright screen, and its cameras' images are not turned.
 
 ### Device Pose frames (Conduit 3)
 
@@ -150,9 +162,19 @@ The Game Controller is reliable by default because `joy` consumers such as `tele
 
 To send data only while a subscriber is connected, turn on **Publish only when subscribed**. See [On-demand capture](on-demand-capture.md).
 
-## Namespace and node name
+## Node name, namespace and several devices
 
 Settings → ROS 2 Node:
 
 - **Node Name**: `conduit_node` by default.
 - **Namespace**: `conduit` by default. Every sensor topic is under it, for example `/conduit/imu`. `/tf_static` and `/tf` are always global.
+- **Frame Prefix** (Conduit 3.1.1): `conduit_` by default. See [Frame prefix](#frame-prefix).
+
+To run Conduit on several devices at once, give each its own node name, namespace and frame prefix, for example `phone2_node`, `phone2` and `phone2_`. The topics are then `/conduit/imu` and `/phone2/imu`, and the frames `conduit_imu_link` and `phone2_imu_link`. To place the devices relative to your robot or to each other, publish a static transform to each device's base frame:
+
+```bash
+ros2 run tf2_ros static_transform_publisher --x 0.1 --z 0.3 --frame-id base_link --child-frame-id conduit_base_link
+ros2 run tf2_ros static_transform_publisher --x -0.1 --z 0.3 --frame-id base_link --child-frame-id phone2_base_link
+```
+
+While Device Pose is on, a device's base frame already has a parent, its `conduit_odom`. Place that one in your fixed frame (`map`, for example) instead.
