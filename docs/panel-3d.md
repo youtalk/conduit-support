@@ -96,7 +96,8 @@ A LiDAR driver that publishes through `point_cloud_transport` sends them once th
 on the robot. For any other driver, let `republish` compress the topic:
 
 ```bash
-sudo apt install ros-$ROS_DISTRO-point-cloud-transport ros-$ROS_DISTRO-zstd-point-cloud-transport
+sudo apt install ros-$ROS_DISTRO-point-cloud-transport \
+  ros-$ROS_DISTRO-zstd-point-cloud-transport
 ros2 run point_cloud_transport republish --ros-args \
   -p in_transport:=raw -p out_transport:=zstd \
   -r in:=/points -r out/zstd:=/points/zstd
