@@ -13,7 +13,9 @@
       animation, defensive H1 hiding) scope correctly.
 #}
 
-{% set _og_image_default = "assets/img/og-card.png" %}
+{# Link previews and browsers cache the picture by its URL: a new picture gets
+   a new file name (scripts/generate_og_image.py). #}
+{% set _og_image_default = "assets/img/og-card-3-1.png" %}
 {% set _og_image = page.meta.get("og_image") if page and page.meta else None %}
 {% set _og_image_url = (config.site_url ~ (_og_image or _og_image_default)) | replace("//assets", "/assets") %}
 {% set _page_title = (page.meta.title if page and page.meta and page.meta.title else page.title if page and page.title else config.site_name) %}
