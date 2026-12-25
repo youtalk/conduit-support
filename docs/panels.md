@@ -48,8 +48,8 @@ In Conduit, **Settings → Help → Gestures** lists every gesture below.
 <figcaption><strong>Log</strong>A Nav2 robot's log, with one line open.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/panels-message.png" alt="The newest Odometry message full screen on an iPhone: 50.1 Hz, its type, one reliable publisher, the node that publishes it, and its fields as a tree" loading="lazy">
-<figcaption><strong>Message</strong>The newest odometry, field by field.</figcaption>
+<img class="conduit-shot" src="../assets/img/panels-message.png" alt="The newest Odometry message full screen on an iPhone: 50.0 Hz, 724 B and 36.2 KB/s, its type, one reliable publisher, the node that publishes it, and its fields as a tree" loading="lazy">
+<figcaption><strong>Message</strong>The newest odometry, field by field, and what the topic takes on the network.</figcaption>
 </figure>
 </div>
 
@@ -158,6 +158,13 @@ Dashboard's Buttons panel, or onto a new one.
 | A `std_srvs/SetBool` service | A switch | The value the robot last acknowledged |
 | A `std_msgs/Empty` topic | A push button | "Sent" |
 | A `std_msgs/Bool` topic | A switch | The value you last sent |
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-buttons.png" alt="A robot's camera over a Buttons panel on an iPhone: dock has just answered Docking started, enable_motors is a switch that is on, and horn sends to a topic" loading="lazy">
+<figcaption><strong>Buttons</strong>Two services and a topic, one of them just answered.</figcaption>
+</figure>
+</div>
 
 - A tap sends at once. **Buttons…** in the panel's menu renames, moves and removes buttons, and turns
   on **Hold to Send** for a button that must not be pressed by accident: it sends after you have held
