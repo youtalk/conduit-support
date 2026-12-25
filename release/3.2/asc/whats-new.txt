@@ -1,0 +1,23 @@
+Conduit 3.2 shows more of what your robot is doing: Nav2 on the map, its log, any message, and buttons that call its services.
+
+NAV2 ON THE MAP
+• A map shows Nav2's plan, local plan and footprint with nothing to set up. Its menu has the costmaps and the localizer's particles under Layers.
+• Set Initial Pose… tells the robot where it is: touch the map and drag toward its heading.
+• A Dashboard with Mobile robot and a map gets the Navigation goal by itself.
+
+NEW PANELS
+• Log: what your robot's nodes write to /rosout, by level and node, with a search.
+• Message: any topic's newest message, field by field, with its rate, its size and traffic, its QoS and the nodes that publish it.
+• Buttons: call your robot's services, such as "dock", or send to its topics. Turn on Hold to Send for a button that must not be pressed by accident.
+
+PLOTS
+• A plot keeps the last ten minutes. Pinch for more or less time, drag into the past, and touch and hold to read every series at one time.
+• Plot a rotation as roll, pitch and yaw in degrees.
+
+ADD TO DASHBOARD
+• List one kind of panel at a time, such as Pictures, Maps or Plots.
+• A search shows the topics it found first.
+
+ALSO
+• A button beside the window's own shows and hides the sidebar on a Mac.
+• On an iPad, a panel in a corner window goes back to its tile and to full screen as it should.

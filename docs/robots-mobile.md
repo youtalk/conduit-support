@@ -1,6 +1,6 @@
 ---
 title: Drive a mobile robot
-description: Drive a ROS 2 mobile robot from a Conduit Dashboard with the stick, a game controller or the keyboard, send it Nav2 goals on its map, and run conduit_teleop with a watchdog on the host.
+description: Drive a ROS 2 mobile robot from a Conduit Dashboard with the stick, a game controller or the keyboard, watch Nav2's plans and costmaps on its map, send it goals, set its initial pose, and run conduit_teleop with a watchdog on the host.
 ---
 
 # Drive a mobile robot
@@ -82,9 +82,9 @@ and Mobile robot controls on its Joy output.
   While the app is offline there is a **Go Online** button under "Offline".
 - The "Controller connected" chip is next to the stick while a game controller is connected.
 
-You drive over the grid, and over a picture or a map that fills the screen. While a plot or the
-diagnostics fills the screen the stick is gone and nothing drives ("Paused while a panel is
-open").
+You drive over the grid, and over a picture or a map that fills the screen. While any other panel
+fills the screen (a plot, the diagnostics, a log, a message) the stick is gone and nothing drives
+("Paused while a panel is open").
 
 ### Drive settings
 
@@ -137,6 +137,59 @@ A map panel draws an `OccupancyGrid`, the robot on it and a LaserScan over it.
 Pinch to zoom between 0.5× and 20×, drag to move, and double-tap to fit the whole map. Conduit
 keeps where each map panel was left on this device. In a tile, a tap shows the map full screen.
 
+### Nav2's layers
+
+From Conduit 3.2 a map shows what Nav2 publishes around it. **Layers** in the map's menu switches
+each one, and the choice is saved with the panel:
+
+| Layer | Drawn as | At first | Topic beside `/map` |
+| --- | --- | --- | --- |
+| **Plan** | A green line: the way to the goal | On | `/plan` |
+| **Local Plan** | A thicker orange line: what the controller follows now | On | `/local_plan`, `/controller_server/optimal_path` or `/optimal_trajectory` |
+| **Footprint** | A red outline of the robot | On | `/local_costmap/published_footprint` or `/global_costmap/published_footprint` |
+| **Global Costmap** | A picture over the map | Off | `/global_costmap/costmap` |
+| **Local Costmap** | A picture around the robot | Off | `/local_costmap/costmap` |
+| **Particles** | Short pink arrows: where AMCL holds the robot to be | Off | `/particle_cloud` |
+
+- There is nothing to set up: Conduit finds the topics by Nav2's names, in the namespace of the
+  map's topic. For a map on `/tb3/map` it looks for `/tb3/plan`. A row that says "None found" has
+  no such topic on the host.
+- A costmap has the colors of RViz's costmap view: a cost goes from blue to red, cyan is where the
+  robot would touch an obstacle, and purple is the obstacle. The map shows through.
+- A costmap and the particles are read only while they are switched on. A costmap follows Nav2's
+  `costmap_updates` too, so `always_send_full_costmap: false` works.
+- A corner window shows the plan and the footprint only.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-map-layers.png" alt="A map that fills an iPhone's screen while the robot drives to a goal: the plan in green, the local plan in orange, the footprint around the robot, the global costmap over the map and the local costmap around the robot" loading="lazy">
+<figcaption><strong>Layers</strong>The plan, the local plan, the footprint and both costmaps, on the way to a goal.</figcaption>
+</figure>
+</div>
+
+### Set the robot's initial pose
+
+A robot that localizes on a map, with AMCL for example, has to be told once where it is. From
+Conduit 3.2 you can do that on the map panel, as with RViz's **2D Pose Estimate**:
+
+1. In the map's menu, choose **Set Initial Pose…**. While the robot's place is not known, the map
+   says "Robot's pose is unknown" and has the same button beside it.
+2. Touch where the robot is and drag toward its heading. A dimmed arrow stays there until the robot
+   appears on the map.
+
+Conduit publishes one `geometry_msgs/PoseWithCovarianceStamped` on `/initialpose`, in the namespace
+of the map's topic. Nothing moves, so a Dashboard that only watches can do it too.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-initial-pose.png" alt="A map full screen on an iPhone with a blue arrow being dragged from where the robot is toward its heading, and the line: Touch where the robot is and drag toward its heading" loading="lazy">
+<figcaption><strong>Initial pose</strong>Touch where the robot is, and drag toward its heading.</figcaption>
+</figure>
+</div>
+
+The menu has the item while a node of the host listens to `/initialpose` beside the map's topic, as
+AMCL and slam_toolbox do, or while the host lists AMCL's `/amcl_pose`.
+
 ## Navigation goals
 
 A navigation goal sends the robot to a place you touch on its map, through Nav2's
@@ -145,7 +198,9 @@ Mobile robot controls.
 
 In Add to Dashboard, under the controls choice, each NavigateToPose action the host has is a
 **Navigation goal** row, such as "/navigate_to_pose · on the map of /map". Tap it: the goals go on
-the Dashboard's first map panel. Without a map panel the row says "Needs a map panel". In
+the Dashboard's first map panel. From Conduit 3.2 the tap adds the host's map too where the
+Dashboard has none, and a Dashboard with Mobile robot and a map gets the goal by itself while the
+host has one such action. In
 **Edit**, **Navigation goal** under **Controls** names the action; an empty field takes the flag
 off the map.
 
@@ -214,8 +269,9 @@ canceled ("Goal canceled — free time is up."); new goals are off.
 - **Letting go** of the stick, LB / L1 or Space sends Joy with the deadman released, and
   `teleop_twist_joy` sends one zero twist.
 - **Something over the Dashboard** (Add to Dashboard, Edit, a question, an alert, the paywall, a
-  chip's panel), or a plot or the diagnostics that fills the screen: Conduit sends released Joy,
-  and the banner says "Paused while a panel is open".
+  chip's panel), or a panel that fills the screen and is not a picture or a map (a plot, the
+  diagnostics, a log, a message): Conduit sends released Joy, and the banner says "Paused while a
+  panel is open".
 - **Leaving the app:** Conduit sends released Joy before it goes, and the banner says "Paused while
   Conduit is inactive".
 - **A lost robot link:** Conduit sends only released Joy, which may not reach the robot, and the
@@ -284,11 +340,15 @@ Odometry and Battery topics the bridge lists. If the map says "No TF map → bas
 | "Offline" while the app is online | The link to the robot is lost. Driving needs a fresh press once it is back |
 | "Connecting…" beside the stick | The controls wait for the robot link |
 | "Release and touch again to drive" | Let go of the stick, the keys and the controller, then press again |
-| "Paused while a panel is open" | Close what lies over the Dashboard, or leave the plot or diagnostics that fills the screen |
+| "Paused while a panel is open" | Close what lies over the Dashboard, or leave the plot, diagnostics, log, message or buttons that fill the screen |
 | "Cannot send Joy: …" | Conduit could not make the Joy output. Leave the Dashboard and open it again |
 | "Dashboard expects DDS · domain 123 · Jazzy" | The Dashboard was saved with another connection. **Edit** offers **Use the app settings for this Dashboard** |
 | You hold the stick but the robot does not move | `ros2 topic hz /joy` on the host (or the Joy output you set), and that `conduit_teleop` listens on that topic |
 | "No TF map → base_link" (with your frames) | The transform from the map's frame to the robot's is not published, or the panel found the wrong frame: set it in **Frames…** |
+| "Robot's pose is unknown" | The robot's localizer does not know yet where the robot is: [set its initial pose](#set-the-robots-initial-pose) |
+| **Set Initial Pose…** is not in the map's menu | No node of the host listens to `/initialpose` in the namespace of the map's topic: the localizer is not running, or it takes no initial pose |
+| "Plan: None found" (or another layer) in the map's menu | The host lists no topic of [that name](#nav2s-layers) and type in the namespace of the map's topic |
+| **Particles** is on and shows nothing | AMCL sends its particles when the robot has moved. Drive a little |
 | The flag is dimmed, or "This robot has no Nav2 NavigateToPose action" | No map has arrived yet, or the host does not list the goal's NavigateToPose action |
-| "Needs a map panel" on a Navigation goal row | Add a map panel first |
+| "Needs a map panel" on a Navigation goal row | The host lists no map: start the map's node, or add a map panel first |
 | "Pause Sensors While Driving?" | The Joy output is the Game Controller sensor's topic; see [Host setup](#host-setup) |

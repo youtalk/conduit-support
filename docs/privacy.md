@@ -33,8 +33,8 @@ Where it goes:
 
 When you open a Dashboard that shows topics of your ROS 2 computer or drives a robot, Conduit connects through the Zenoh router or DDS peers you configure, as it does for publishing, and:
 
-- **receives** the topics you add to the Dashboard, such as camera images, maps, laser scans, odometry, numeric fields for plots, battery state and diagnostics, and shows them on screen. Conduit does not record or store what it receives, and does not send it anywhere else;
-- **sends** your commands to the robot when the Dashboard has controls: controller input (`sensor_msgs/Joy`), arm motion commands (velocity, poses and gripper) and navigation goals.
+- **receives** the topics you add to the Dashboard, such as camera images, maps, laser scans, odometry, numeric fields for plots, battery state, diagnostics, log lines and messages, and shows them on screen. Conduit does not record or store what it receives, and does not send it anywhere else;
+- **sends** your commands to the robot when the Dashboard has controls: controller input (`sensor_msgs/Joy`), arm motion commands (velocity, poses and gripper) and navigation goals. On any Dashboard with a map it sends the robot's initial pose when you set it, and a Buttons panel calls the service or sends the message of a button when you press it (Conduit 3.2).
 
 Arm teleoperation follows the device's motion from ARKit (Device Pose), which uses the camera. Dashboards (their names, topics, panels and controls) are stored on the device. Robots saved in Conduit 3.0 are kept as Dashboards.
 
