@@ -1,0 +1,1 @@
+New in 3.2: Nav2's plans and costmaps on the map, your robot's log, any topic's newest message, and buttons that call its services. Free for 5 hours a week.

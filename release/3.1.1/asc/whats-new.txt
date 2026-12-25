@@ -1,0 +1,12 @@
+Conduit 3.1.1 gives each device its own frame names in ROS 2, and fixes Conduit on a Mac and moving panels in Dashboards.
+
+SENSOR FRAMES
+• Every sensor frame now starts with conduit_, so it no longer clashes with your robot's own frames: imu_link is now conduit_imu_link. If a launch file, an RViz configuration or a node names one of Conduit's frames, change the name there.
+• Settings > ROS 2 Node has a new Frame Prefix. When several devices run Conduit, give each its own node name, namespace and frame prefix.
+
+MAC
+• The top of the Start button is no longer cut off in full screen.
+• Settings no longer has Mounting on a Mac. Its frames always match its upright screen.
+
+DASHBOARDS
+• Opening a panel in full screen from its menu no longer draws a plot twice on the way, and a picture no longer turns black for a moment on its way back.
