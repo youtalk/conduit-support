@@ -198,7 +198,7 @@ See [Platform notes](platform-notes.md) for details per platform, and [Sensors a
 
 ### Which topics can a Dashboard show?
 
-Camera and depth pictures, maps with a laser scan, diagnostics, and plots of any numeric field. From Conduit 3.2 also the log (`/rosout`), Nav2's plans, costmaps and particles on the map, and the newest message of any topic whose type Conduit has. From Conduit 3.3 also point clouds, markers and the robot model in [a 3D panel](panel-3d.md). A robot's own message types are listed in gray: Conduit cannot read them yet. See [Dashboard panels](panels.md), with [the types Conduit can read](panels.md#which-message-types-conduit-can-read).
+Camera and depth pictures, maps with a laser scan, diagnostics, and plots of any numeric field. From Conduit 3.2 also the log (`/rosout`), Nav2's plans, costmaps and particles on the map, and the newest message of any topic. From Conduit 3.3 also point clouds, markers and the robot model in [a 3D panel](panel-3d.md). For a robot's own message types Conduit shows the rate, the size and the publishers: it cannot read their fields yet. Buttons call services such as `std_srvs/Trigger`. See [Dashboard panels](panels.md), with [the types Conduit can read](panels.md#which-message-types-conduit-can-read).
 
 ### How do I enable background mode?
 

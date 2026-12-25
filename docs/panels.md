@@ -1,12 +1,16 @@
 ---
 title: Dashboard panels
-description: What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, 3D, plots, diagnostics, the ROS 2 log and any topic's newest message, field by field.
+description: What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, 3D, plots, diagnostics, the ROS 2 log, any topic's newest message, field by field, and buttons that call services.
 ---
 
 # Dashboard panels
 
 A Dashboard is made of panels. Each one shows a topic of your robot, or of this device. To add
 one, tap a topic in **Add to Dashboard**: the word at the end of its row says what the tap adds.
+
+From Conduit 3.2 the chips under the search field list one kind at a time: **Pictures**, **Maps**,
+**3D** (Conduit 3.3), **Plots**, **Buttons**, **Diagnostics**, **Log** or **Messages**, each with how many
+rows it has. A tap on the picked chip goes back to **All**, which lists everything by name.
 
 | Row | Panel | Topics |
 | --- | --- | --- |
@@ -16,7 +20,8 @@ one, tap a topic in **Add to Dashboard**: the word at the end of its row says wh
 | **Diagnostics** | The [statuses](#diagnostics), worst first | `diagnostic_msgs/DiagnosticArray` |
 | **Log** | The [log](#logs) of the robot's nodes (Conduit 3.2) | `rcl_interfaces/Log`, such as `/rosout` |
 | **Plot** | A [graph](#plots) of numbers over time | Any other type Conduit can read that has a number in it |
-| **Message** | The [newest message](#messages), field by field (Conduit 3.2) | Every other type Conduit can read |
+| **Message** | The [newest message](#messages), field by field (Conduit 3.2) | Every other type |
+| **Button** | A [button](#buttons) that calls a service or sends to a topic (Conduit 3.2) | Services of `std_srvs/Trigger`, `std_srvs/Empty` and `std_srvs/SetBool`, and topics of `std_msgs/Empty` and `std_msgs/Bool` that a node listens to |
 
 How many panels fit depends on the display: up to 16 on an iPad or a Mac. A panel's menu sets its
 form:
@@ -25,7 +30,7 @@ form:
 - **Window**: a corner window, which floats over the grid and over a panel that fills the screen.
   Pictures, maps and 3D panels have it.
 - **Chips** or **Chip**: a small value in the row under the Dashboard's bar. A plot has one chip
-  per series; the diagnostics and a log have one.
+  per series, and a Buttons panel one per button; the diagnostics and a log have one.
 - **Full Screen**: the panel over the whole Dashboard. A tap on a tile does the same.
 
 While a picture, a map or a 3D panel fills the screen you can keep driving. Any other panel that
@@ -114,17 +119,18 @@ The panel keeps the newest 2,000 lines that pass its level and node.
 
 ## Messages
 
-A Message panel (Conduit 3.2) answers what you would ask `ros2 topic echo`, `ros2 topic hz` and
-`ros2 topic info`, for any topic whose type Conduit can read.
+A Message panel (Conduit 3.2) answers what you would ask `ros2 topic echo`, `ros2 topic hz`,
+`ros2 topic info` and `ros2 topic bw`, for any topic.
 
-- **A topic without a panel of its own**, such as `/tf`, is under **Other topics** with the word
-  "Message". Tap it.
+- **A topic without a panel of its own**, such as `/tf`, has the word "Message" at the end of its
+  row. Tap it.
 - **A topic that has one**, such as an odometry: touch and hold its row (right-click on a Mac) and
   choose **Add as Message**.
 
-The top of the panel shows how often the topic arrives ("30.0 Hz"), its type, how many publishers it
+The top of the panel shows how often the topic arrives ("30.0 Hz"), the size of its newest message
+("921.6 KB") and what the topic takes a second ("27.6 MB/s"), then its type, how many publishers it
 has with their QoS, and the nodes that publish it. A topic that was sent once shows how long ago
-that was.
+that was. A narrow tile leaves out the last values of the first line.
 
 Below it are the message's fields, in the order of the message definition:
 
@@ -136,6 +142,35 @@ Below it are the message's fields, in the order of the message definition:
 
 The panel refreshes four times a second, whatever the topic's rate.
 
+For a type that Conduit does not have, the top is the same and the fields are not there: "Conduit
+can't read this type yet."
+
+## Buttons
+
+A Buttons panel (Conduit 3.2) has up to eight buttons that call your robot's services or send to its
+topics. Pick **Buttons** in **Add to Dashboard** and tap a service: its button goes onto the
+Dashboard's Buttons panel, or onto a new one.
+
+| Calls or sends to | Looks like | Says |
+| --- | --- | --- |
+| A `std_srvs/Trigger` service | A push button | "✓" or "✕" with the answer's message |
+| A `std_srvs/Empty` service | A push button | "✓ Done" |
+| A `std_srvs/SetBool` service | A switch | The value the robot last acknowledged |
+| A `std_msgs/Empty` topic | A push button | "Sent" |
+| A `std_msgs/Bool` topic | A switch | The value you last sent |
+
+- A tap sends at once. **Buttons…** in the panel's menu renames, moves and removes buttons, and turns
+  on **Hold to Send** for a button that must not be pressed by accident: it sends after you have held
+  it for 0.6 seconds.
+- A switch that does not know its value yet asks for **On** or **Off**.
+- Conduit never presses a button by itself, neither when a Dashboard opens nor when the link comes
+  back.
+- "No response" means that no answer came within 5 seconds, "Not found" that the host does not list
+  the service or topic now. While Conduit is offline the buttons are dimmed.
+- As chips, the buttons are in reach while you drive. Full screen, the panel pauses the controls.
+
+A service with fields to fill, or of your robot's own type, cannot be a button yet.
+
 ## Diagnostics
 
 The statuses of a `DiagnosticArray`, the worst first. As a chip it reads "2 WARN" or "Diagnostics
@@ -143,8 +178,8 @@ OK".
 
 ## Which message types Conduit can read
 
-Conduit reads the types that come with the app. A Message panel takes all of them, and a plot
-every one that has a number in it:
+Conduit reads the types that come with the app. A Message panel shows the fields of all of them,
+and a plot takes every one that has a number in it:
 
 - all of `std_msgs`, `geometry_msgs`, `sensor_msgs`, `nav_msgs`, `diagnostic_msgs`, `tf2_msgs` and
   `rcl_interfaces`
@@ -154,5 +189,5 @@ every one that has a number in it:
 - `audio_common_msgs/AudioData` and `point_cloud_interfaces/CompressedPointCloud2`, which Conduit
   publishes itself
 
-A topic of another type, such as your robot's own messages, is listed in gray under **Other
-topics**: "Conduit can't read the types in grey yet."
+For a topic of another type, such as your robot's own messages, a Message panel shows the rate, the
+size, the publishers and their QoS, without the fields.

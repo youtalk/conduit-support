@@ -104,16 +104,18 @@ Maker Arm that follows the iPhone through MoveIt Servo.
    suggested on its compressed topic (`/camera/image_raw/compressed`) where the host publishes one.
    Nothing is added by itself: tap a row to add its panel. Every other topic that has a panel of
    its own, such as the diagnostics and the log (`/rosout`), is under **ROS 2 topics**, and this
-   device's own topics are under **This Device**. **Other topics** lists the rest: from Conduit 3.2
-   a tap there shows the topic's newest message, field by field. A map panel finds the robot's
+   device's own topics are under **This Device**. From Conduit 3.2 the chips under the search field
+   list one kind of panel at a time, a topic without a panel of its own shows its newest message,
+   and a service such as "dock" can be a [button](panels.md#buttons). A map panel finds the robot's
    LaserScan, frames and Nav2 plans by itself; its menu (**LaserScan: …**, **Frames…**,
    **Layers**) sets them by hand. [Dashboard panels](panels.md) tells what each panel shows and
    how to use it.
 
 4. For navigation goals, tap the **Navigation goal** row of the Nav2 action under the control
-   choice. Goals are placed on the Dashboard's first map panel; without one the row says "Needs a
-   map panel", so add the map first. A navigation goal works with either control set, and with
-   Watch only too.
+   choice. Goals are placed on the Dashboard's first map panel; from Conduit 3.2 the tap adds the
+   host's map too where the Dashboard has none, and a Dashboard with Mobile robot and a map gets the
+   goal by itself while the host has one Nav2 action. A navigation goal works with either control
+   set, and with Watch only too.
 
 5. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
@@ -257,14 +259,14 @@ See [Conduit Plus](plus.md) for the plans.
 | "Dashboard expects DDS · domain 123 · Jazzy" (or another connection) on a card, in the controls or in Edit | The Dashboard was saved with another connection. **Stop & edit settings** on the card, or **Use the app settings for this Dashboard** in Edit |
 | "Offline" on a panel or in the controls, or "Connecting…" in the arm's status, while Conduit is online | The link to the robot is down; Conduit reconnects by itself. Afterwards, driving needs a fresh touch and HOLD a fresh press |
 | "No data — check Distribution / QoS" | The host lists a publisher, but nothing arrived for 3 s: check Distribution first, then the topic's QoS |
-| "Conduit can't read the types in grey yet." under **Other topics** | Conduit does not have those topics' message types, such as your robot's own: see [which types it can read](panels.md#which-message-types-conduit-can-read) |
+| "Conduit can't read this type yet." in a Message panel | Conduit does not have the topic's message type, such as your robot's own: see [which types it can read](panels.md#which-message-types-conduit-can-read) |
 | "No log lines yet" in a log | Nothing at the panel's **Level** and **Node** has been logged since it opened: choose a lower **Level** or **Node: All** in its menu |
 | "Stale" over a picture | No frame for 0.5 s. The last picture stays until frames come back |
 | "No TF map → base_footprint" (or the map's own frames) on a map | The map → base transform is not published; the map still shows. **Frames…** in the panel's menu sets the frames |
 | "Unsupported encoding: X" | The camera publishes an encoding Conduit does not draw. It draws JPEG and PNG `CompressedImage`, `compressedDepth` in PNG, and `Image` in rgb8, bgr8, rgba8, bgra8, mono8, mono16, 16UC1 and 32FC1 |
 | A picture at 15 fps, or "Paused — device is hot" | The device is hot: pictures are drawn at 15 fps when it is seriously hot and not at all when it is critically hot. The controls are never slowed down |
 | "Paused while a panel is open" in the controls | Something lies over the Dashboard (Add to Dashboard, Edit, an alert), or a panel other than a picture, a map or a 3D panel fills the screen. Close it, then touch or press again |
-| "Needs a map panel" next to Navigation goal | Add a map panel first: goals are placed on the map |
+| "Needs a map panel" next to Navigation goal | Goals are placed on a map, and the host lists none: start the map's node, or add a map panel first |
 | "This robot has no Nav2 NavigateToPose action" | The host lists no `NavigateToPose` server under the Dashboard's action: Nav2 is not running, or **Navigation goal** in Edit names another action |
 | "Servo not found" in the arm's status | MoveIt Servo is not running, or the Servo names in Edit's **Controls** point at another node |
 | "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node yet. Start the arm's nodes: the controls are added once Servo runs |
