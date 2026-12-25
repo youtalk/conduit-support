@@ -74,16 +74,16 @@ and Mobile robot controls on its Joy output.
   Turning the phone lets go of every input, so press again to drive.
 - **iPad and Mac:** the stick is in the bottom leading corner, larger where the window is wide
   enough.
-- The **Drive settings** dial is in the Dashboard's bar, and in the row of a picture or a map that
-  fills the screen, next to the flag of a [navigation goal](#navigation-goals).
+- The **Drive settings** dial is in the Dashboard's bar, and in the row of a picture, a map or a 3D
+  panel that fills the screen, next to the flag of a [navigation goal](#navigation-goals).
 - Beside the stick (above it on an upright iPhone) Conduit says what stops it from driving
   ("Offline", "Paused while a panel is open", "Release and touch again to drive"), the goal's
   status, and on an iPad or a Mac with a keyboard connected "Space + arrows or WASD to drive".
   While the app is offline there is a **Go Online** button under "Offline".
 - The "Controller connected" chip is next to the stick while a game controller is connected.
 
-You drive over the grid, and over a picture or a map that fills the screen. While any other panel
-fills the screen (a plot, the diagnostics, a log, a message) the stick is gone and nothing drives
+You drive over the grid, and over a picture, a map or a 3D panel that fills the screen. While any
+other panel fills the screen (a plot, the diagnostics, a log, a message) the stick is gone and nothing drives
 ("Paused while a panel is open").
 
 ### Drive settings
@@ -269,9 +269,9 @@ canceled ("Goal canceled — free time is up."); new goals are off.
 - **Letting go** of the stick, LB / L1 or Space sends Joy with the deadman released, and
   `teleop_twist_joy` sends one zero twist.
 - **Something over the Dashboard** (Add to Dashboard, Edit, a question, an alert, the paywall, a
-  chip's panel), or a panel that fills the screen and is not a picture or a map (a plot, the
-  diagnostics, a log, a message): Conduit sends released Joy, and the banner says "Paused while a
-  panel is open".
+  chip's panel), or a panel that fills the screen and is not a picture, a map or a 3D panel (a
+  plot, the diagnostics, a log, a message): Conduit sends released Joy, and the banner says
+  "Paused while a panel is open".
 - **Leaving the app:** Conduit sends released Joy before it goes, and the banner says "Paused while
   Conduit is inactive".
 - **A lost robot link:** Conduit sends only released Joy, which may not reach the robot, and the

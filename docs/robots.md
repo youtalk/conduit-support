@@ -6,7 +6,7 @@ description: Watch a ROS 2 robot's camera, map, plots, log and diagnostics in a 
 # Robots
 
 Conduit subscribes as well as publishes. A robot is a **Dashboard** with controls: its
-[panels](panels.md) show the robot's topics as pictures, maps, plots, logs, messages and
+[panels](panels.md) show the robot's topics as pictures, maps, 3D views, plots, logs, messages and
 diagnostics, and its controls drive the robot from the same screen. A Dashboard that drives has one
 of two control sets:
 
@@ -223,11 +223,11 @@ See [Conduit Plus](plus.md) for the plans.
 - **Mobile robot**: letting go of the stick, the game controller or the keys sends Joy with the
   enable button released; Conduit sends Joy at 50 Hz while the controls run. Driving also stops,
   and needs a fresh touch afterwards ("Release and touch again to drive"), when something lies over
-  the Dashboard (Add to Dashboard, Edit, an alert) or a panel other than a picture or a map fills
-  the screen ("Paused while a panel is open"), when Conduit leaves the foreground ("Paused while
-  Conduit is inactive"), when the link is lost ("Offline"), when the device turns, and when you
-  leave the Dashboard. A picture or a map that fills the screen does not pause the controls: you
-  drive over it.
+  the Dashboard (Add to Dashboard, Edit, an alert) or a panel other than a picture, a map or a
+  3D panel fills the screen ("Paused while a panel is open"), when Conduit leaves the foreground
+  ("Paused while Conduit is inactive"), when the link is lost ("Offline"), when the device turns,
+  and when you leave the Dashboard. A picture, a map or a 3D panel that fills the screen does not pause the
+  controls: you drive over it.
 - Run `conduit_teleop` on the robot: its watchdog forwards velocity commands while the newest
   `/joy` is younger than 0.5 s. When Joy goes stale, for example because the phone dropped off
   Wi-Fi, it publishes zero velocity at 10 Hz for 1 s and then stays silent until Joy resumes (it
@@ -238,7 +238,7 @@ See [Conduit Plus](plus.md) for the plans.
   cancel needs the link: a goal that is running when the link drops goes on on the host, and the
   status says "Goal status unknown — the link was lost".
 - **Robot arm**: releasing HOLD sends zero twists at once. Something over the Dashboard, a panel
-  other than a picture or a map that fills the screen, Conduit leaving the foreground, a lost link
+  other than a picture, a map or a 3D panel that fills the screen, Conduit leaving the foreground, a lost link
   and leaving the Dashboard let go of HOLD too, and HOLD then needs a fresh press. If the link is lost, Servo
   stops on its command timeout (0.5 s with the overlay). Conduit stamps every twist, the zero ones
   included, on the robot's clock, which it reads from the controls' **Joint states** topic, so the
@@ -265,7 +265,7 @@ See [Conduit Plus](plus.md) for the plans.
 | "No TF map → base_footprint" (or the map's own frames) on a map | The map → base transform is not published; the map still shows. **Frames…** in the panel's menu sets the frames |
 | "Unsupported encoding: X" | The camera publishes an encoding Conduit does not draw. It draws JPEG and PNG `CompressedImage`, `compressedDepth` in PNG, and `Image` in rgb8, bgr8, rgba8, bgra8, mono8, mono16, 16UC1 and 32FC1 |
 | A picture at 15 fps, or "Paused — device is hot" | The device is hot: pictures are drawn at 15 fps when it is seriously hot and not at all when it is critically hot. The controls are never slowed down |
-| "Paused while a panel is open" in the controls | Something lies over the Dashboard (Add to Dashboard, Edit, an alert), or a panel other than a picture or a map fills the screen. Close it, then touch or press again |
+| "Paused while a panel is open" in the controls | Something lies over the Dashboard (Add to Dashboard, Edit, an alert), or a panel other than a picture, a map or a 3D panel fills the screen. Close it, then touch or press again |
 | "Needs a map panel" next to Navigation goal | Goals are placed on a map, and the host lists none: start the map's node, or add a map panel first |
 | "This robot has no Nav2 NavigateToPose action" | The host lists no `NavigateToPose` server under the Dashboard's action: Nav2 is not running, or **Navigation goal** in Edit names another action |
 | "Servo not found" in the arm's status | MoveIt Servo is not running, or the Servo names in Edit's **Controls** point at another node |
