@@ -134,6 +134,8 @@ The demo robots and the car use the same two containers, so stop one before you 
   start. Run the script again.
 - **The script says another router is running.** The demo robots are on ROS 2 Lyrical, the car is
   on Jazzy. Stop both containers with the command the script shows, then run it again.
+- **The roads appear, but no car.** Autoware did not take its place at the start. Stop the car with the
+  command above and run the script again.
 - **The car does not leave.** Look at the chips: the route must be SET and the mode AUTONOMOUS. If
   a road user stands in front of it, the car waits.
 - For everything else see [Try the demo robots](robots-demo.md#troubleshooting).
