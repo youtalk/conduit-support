@@ -12,6 +12,8 @@ sends its controls on, the services it calls, and its sensors' frames.
 - a name the demo uses too: one `CONFLICT <name>` line each on stdout, exit 3;
 - none: exit 0.
 
+The Autoware demo (conduit_demo_autoware) runs the same check with its own names.
+
   check_conflicts [--settle 3] [--tf-seconds 2]
   check_conflicts --list   # print the graph's names instead: how names.py is refreshed
 """
@@ -95,7 +97,9 @@ def print_graph(topics, services, actions, frames):
         print(f'frame {name}')
 
 
-def main(argv=None):
+def main(argv=None, conflicts_of=find_conflicts, demo='Conduit Robots demo'):
+    """The check for a demo: `conflicts_of(topics, services, actions, frames)` names what a
+    graph has in common with it."""
     args = parse_args(sys.argv[1:] if argv is None else argv)
     import rclpy
     from rclpy.executors import ExternalShutdownException
@@ -118,12 +122,12 @@ def main(argv=None):
     if args.list:
         print_graph(topics, services, actions, frames)
         return 0
-    conflicts = find_conflicts(topics, services, actions, frames)
+    conflicts = conflicts_of(topics, services, actions, frames)
     for name in conflicts:
         print(f'CONFLICT {name}', flush=True)
     if conflicts:
         print(f'check_conflicts: this graph already uses {len(conflicts)} name(s) of the '
-              'Conduit Robots demo', file=sys.stderr)
+              f'{demo}', file=sys.stderr)
         return EXIT_CONFLICT
     print(f'check_conflicts: no conflicts ({len(topics)} topics, {len(services)} services, '
           f'{len(actions)} actions, {len(frames)} frames)', file=sys.stderr)
