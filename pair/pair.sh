@@ -1275,6 +1275,12 @@ zenoh_router_listening() {
   bounded 2 tcp_open 127.0.0.1 "${1:-7447}"
 }
 
+# PAIR_ZENOH_SLOW_CLIENT: a setting of every router this script starts. A slow client
+# gets 60 s, not rmw_zenohd's 5, to take a message that must not be dropped. With 5 s the
+# router closes the link to a phone on a slow line while a large latched map is on its
+# way, each time the phone connects again and asks for the map.
+PAIR_ZENOH_SLOW_CLIENT='transport/link/tx/queue/congestion_control/block/wait_before_close=60000000'
+
 # zenoh_router_executable: the rmw_zenohd binary of the sourced ROS 2.
 zenoh_router_executable() {
   local prefix exe
@@ -1288,8 +1294,11 @@ zenoh_router_executable() {
 # keeps running after the script ends (the iPhone keeps using it). The binary
 # runs directly, not under `ros2 run`, so the PID shown is the router's own.
 # 0 once it listens on PORT.
+#
+# What the user's ZENOH_CONFIG_OVERRIDE sets comes after PAIR_ZENOH_SLOW_CLIENT and wins.
 start_zenoh_router() {
   local port="$1" exe log pid i
+  local -x ZENOH_CONFIG_OVERRIDE="$PAIR_ZENOH_SLOW_CLIENT${ZENOH_CONFIG_OVERRIDE:+;$ZENOH_CONFIG_OVERRIDE}"
   if ! exe="$(zenoh_router_executable)"; then
     say "rmw_zenohd was not found in the sourced ROS 2 (package rmw_zenoh_cpp)."
     return 1
@@ -2001,7 +2010,8 @@ router_start() {
     checkin="$(free_port "$first_checkin" $((first_checkin + 10)) "$router")" ||
       die 1 "Ports $first_checkin-$((first_checkin + 10)) are all in use on this PC. Free one and run this script again."
     say "Starting the Zenoh router (container $PAIR_ROUTER_CONTAINER)..."
-    container_run "$PAIR_ROUTER_CONTAINER" --restart unless-stopped -p "$router:7447" -p "$checkin:7449" "$image" ||
+    container_run "$PAIR_ROUTER_CONTAINER" --restart unless-stopped -p "$router:7447" -p "$checkin:7449" \
+      -e "ZENOH_CONFIG_OVERRIDE=$PAIR_ZENOH_SLOW_CLIENT" "$image" ||
       die 1 "The router container did not start: $PAIR_RUN_ERROR"
     started=1
   fi
