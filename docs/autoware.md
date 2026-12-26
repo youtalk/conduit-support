@@ -39,7 +39,7 @@ not from Autoware's perception.
    and download the file.
 2. Open the file from Safari's downloads, or in the Files app. Conduit shows the page
    **Add Dashboard**, with what the Dashboard shows and what each of its buttons sends.
-3. Tap **Add**. The Dashboard is a card in **Dashboards** from now on.
+3. Tap **Add**, then open the new card **Autoware Core** in **Dashboards**.
 
 | Panel | What it shows |
 |---|---|
@@ -49,22 +49,44 @@ not from Autoware's perception.
 
 ## Drive
 
-1. Tap the flag. The 3D panel goes to **Top**, the view from above.
-2. Touch a lane ahead of the car and drag in the direction the lane runs. Two fingers move the
-   picture. The route appears, and its chip says SET.
+1. Tap the flag. The 3D panel goes to **Top**, the view from above. Pinch to see more of the
+   road, and move the picture with two fingers.
+2. Touch a lane ahead of the car and drag in the direction the lane runs. The route appears, and
+   its chip **state** says SET.
 3. Hold **Autonomous** for a moment. The car drives to the goal. It stops for road users on its
    way, and the chip says ARRIVED at the end.
 
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-autoware-goal.png" alt="The Autoware Core Dashboard on an iPhone while a goal is set: the lanes from above with the car, a road user and a blue arrow on the lane, and the four buttons below" loading="lazy">
+<figcaption><strong>Set the goal</strong>Touch the lane and drag toward the heading.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-autoware-drive.png" alt="The same Dashboard while the car drives: the chips say AUTONOMOUS and SET, and the car follows its trajectory in 3D" loading="lazy">
+<figcaption><strong>On the way</strong>The chips show the mode, the route and the speed.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-autoware-3d.png" alt="The 3D panel full screen: the car before a crossing, its trajectory through the turn, an oncoming car and a pedestrian as boxes with their expected ways" loading="lazy">
+<figcaption><strong>Full screen</strong>Tap the 3D panel. The buttons stay at the top.</figcaption>
+</figure>
+</div>
+
 Good to know:
 
-- Autoware takes a goal only on a lane, and roughly in its direction (within 45 degrees). The demo
-  moves it to the middle of the lane. When no route appears, set the goal again.
-- A few seconds after the car arrives, its mode is STOP again. Set the next goal and hold
-  **Autonomous** again.
+- The demo moves a goal to the middle of its lane and turns it along the lane. Autoware refuses a
+  goal beside the lanes, and one where a corner of the car would leave its lane. Conduit does not
+  hear of that: it says that the goal was sent, and its arrow stays. When the chip says UNSET, set
+  the goal again a little further along.
+- After the car arrives its mode is STOP again. Set the next goal and hold **Autonomous** again.
 - Autoware takes a new goal when the car stands. While it drives, tap **Stop** first.
-- **Stop** stops the simulated car at once.
-- To put the car somewhere else, pick **Set Initial Pose…** in the 3D panel's menu, touch a lane
-  and drag toward the heading.
+- **Stop** stops the simulated car at once. So does **Local**, the mode for a driver at the car,
+  because the demo has none.
+- You do not need **Clear Route** before a new goal. It clears the state of the route only:
+  Autoware's planner keeps the last trajectory, and the car drives along it when you hold
+  **Autonomous**. So set a new goal first. While the car drives, Autoware refuses to clear the
+  route.
+- To put the car somewhere else, pick **Set Initial Pose…** in the 3D panel's menu, touch the
+  middle of a lane and drag toward the heading. This one is not moved to the middle for you.
 - To see it from behind again, pick **3D** in the panel's menu.
 
 ## With your own Autoware
@@ -82,8 +104,9 @@ The Dashboard uses the names and the types of Autoware Core 1.9:
 | **Clear Route** | `/api/routing/clear_route` |
 | Mode, route, speed | `/api/operation_mode/state`, `/api/routing/state`, `/localization/kinematic_state` |
 
-Another version or setup of Autoware may use other names. A panel then says that its topic is not
-there, and a button says "Not found". Add what you need in **Add to Dashboard**: a service that
+Another version or setup of Autoware may use other names. The 3D panel then waits for its
+markers, a chip shows "—", the flag says that nothing listens to the goal's topic, and a button
+says "Not found". Add what you need in **Add to Dashboard**: a service that
 takes values, such as a mode, asks for them once, and the button sends them from then on.
 
 - **On Humble, and over DDS on Jazzy and Kilted**, run the [mesh helper](robot-shape.md) on the computer
