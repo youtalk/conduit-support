@@ -2,7 +2,9 @@
 does what a person does with Conduit. Prints a line a check; exit 1 at the first that
 fails.
 
-  python3 smoke_checks.py [<seconds to wait for the start>]
+  python3 smoke_checks.py [<seconds to wait for the start> [<check>...]]
+
+The checks are start, road_users, drive, stop and place, in this order; without names, all.
 """
 
 import math
@@ -99,8 +101,12 @@ class Checks:
         return math.dist((at.x, at.y), (x, y))
 
     def start(self):
-        for name in ('car', 'mode', 'cloud', 'lanes', 'description', 'meshes', 'types'):
-            self.until(f'no message of {name}', lambda: name in self.last, self.startup_s)
+        names = ('car', 'mode', 'cloud', 'lanes', 'description', 'meshes', 'types')
+        try:
+            self.until('', lambda: all(name in self.last for name in names), self.startup_s)
+        except Failed:
+            missing = ', '.join(name for name in names if name not in self.last)
+            raise Failed(f'no message of {missing} (waited {self.startup_s:.0f} s)')
         if self.distance(*START) > 1.0:
             raise Failed(f'the car starts {self.distance(*START):.1f} m from its place')
         if self.last['mode'].mode != OperationModeState.STOP:
@@ -178,8 +184,9 @@ class Checks:
 def main():
     rclpy.init()
     checks = Checks(float(sys.argv[1]) if len(sys.argv) > 1 else 120.0)
+    names = sys.argv[2:] or ('start', 'road_users', 'drive', 'stop', 'place')
     try:
-        for check in (checks.start, checks.road_users, checks.drive, checks.stop, checks.place):
+        for check in (getattr(checks, name) for name in names):
             began = time.monotonic()
             try:
                 found = check()
