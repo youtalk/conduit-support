@@ -42,6 +42,11 @@ jobs:
         run: |
           pip install numpy
           python -m pytest test -v
+      - name: Test conduit_demo_autoware (pure Python, no ROS)
+        working-directory: ros/conduit_demo_autoware
+        run: |
+          pip install pyyaml
+          PYTHONPATH=.:../conduit_demo python -m pytest test -v
       - name: Copy the pairing script and the mesh helper into docs/ so MkDocs publishes them
         run: cp pair/pair.sh docs/pair.sh && cp meshes/meshes.py docs/meshes.py
       - run: mkdocs build --strict

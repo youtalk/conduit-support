@@ -1,0 +1,32 @@
+# The road users of the Autoware demo. `lanes` are the ids of lanelets of the sample map
+# (lanelet2_map.osm) that follow each other and lead back to the first; `size` is length,
+# width and height in metres, `speed` metres per second, `start` metres along the way, and
+# `label` a constant of autoware_perception_msgs/msg/ObjectClassification.
+# The map drives on the left. Every vehicle goes round a block of its own with left turns
+# only, so no two ways share a lane or cross, but for the crosswalks: there the vehicles
+# give way, because the pedestrian comes first in this list.
+road_users:
+  - name: pedestrian          # round the crosswalks of the crossing in the middle
+    label: PEDESTRIAN
+    size: [0.6, 0.6, 1.7]
+    speed: 1.2
+    start: 0.0
+    lanes: [163, 164, 165, 166]
+  - name: bicycle             # the block south-west of that crossing
+    label: BICYCLE
+    size: [1.8, 0.6, 1.7]
+    speed: 3.0
+    start: 120.0
+    lanes: [113, 57, 116, 9183, 9494, 9463, 9107, 18, 100, 12, 9286, 9285, 24]
+  - name: car                 # the block south-east of it
+    label: CAR
+    size: [4.4, 1.8, 1.5]
+    speed: 5.0
+    start: 30.0
+    lanes: [125, 51, 112, 20, 114, 26, 132, 36]
+  - name: truck               # the block in the east
+    label: TRUCK
+    size: [7.5, 2.3, 3.0]
+    speed: 4.0
+    start: 60.0
+    lanes: [134, 64, 136, 79, 126, 9807, 129, 32, 131, 30]
