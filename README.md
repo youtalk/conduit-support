@@ -77,6 +77,12 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 
 Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, point clouds and the robot model in 3D, plots of any numeric field, logs, messages, diagnostics and buttons. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md) and [Dashboard panels](docs/panels.md).
 
+New in Conduit 3.4:
+
+- [Any message type](docs/panels.md#which-message-types-conduit-can-read) of your robot, also its own: Conduit asks the robot how the type is defined, then plots it, draws its paths and objects in 3D, and calls its services.
+- [Goals](docs/robots-mobile.md#navigation-goals) and the initial pose set in 3D, and goals for robots without Nav2.
+- [A file of a Dashboard](docs/robots.md#give-a-dashboard-to-somebody) to give to somebody else.
+
 New in Conduit 3.3:
 
 - [A 3D panel](docs/panel-3d.md): point clouds (raw, zstd, zlib or Draco) and markers, with the map as the floor, the laser scan and Nav2's plans found for you.

@@ -16,12 +16,12 @@ rows it has. A tap on the picked chip goes back to **All**, which lists everythi
 | --- | --- | --- |
 | **Picture** | A [picture](#pictures) | `sensor_msgs/Image`, `sensor_msgs/CompressedImage` |
 | **Map**, **Scan** | A [map](#maps) with the robot on it | `nav_msgs/OccupancyGrid`, `sensor_msgs/LaserScan` |
-| **3D** | A [3D view](#3d) of clouds and markers (Conduit 3.3) | `sensor_msgs/PointCloud2`, `point_cloud_interfaces/CompressedPointCloud2`, `visualization_msgs/Marker`, `visualization_msgs/MarkerArray` |
+| **3D** | A [3D view](#3d) of clouds and markers (Conduit 3.3), and of paths, objects and outlines (Conduit 3.4) | `sensor_msgs/PointCloud2`, `point_cloud_interfaces/CompressedPointCloud2`, `visualization_msgs/Marker`, `visualization_msgs/MarkerArray`, and types with [poses, boxes or polygons](panel-3d.md#paths-objects-and-outlines) |
 | **Diagnostics** | The [statuses](#diagnostics), worst first | `diagnostic_msgs/DiagnosticArray` |
 | **Log** | The [log](#logs) of the robot's nodes (Conduit 3.2) | `rcl_interfaces/Log`, such as `/rosout` |
 | **Plot** | A [graph](#plots) of numbers over time | Any other type Conduit can read that has a number in it |
 | **Message** | The [newest message](#messages), field by field (Conduit 3.2) | Every other type |
-| **Button** | A [button](#buttons) that calls a service or sends to a topic (Conduit 3.2) | Services of `std_srvs/Trigger`, `std_srvs/Empty` and `std_srvs/SetBool`, and topics of `std_msgs/Empty` and `std_msgs/Bool` that a node listens to |
+| **Button** | A [button](#buttons) that calls a service or sends to a topic (Conduit 3.2) | Services of `std_srvs/Trigger`, `std_srvs/Empty` and `std_srvs/SetBool`, from Conduit 3.4 [any other service](#services-with-a-request), and topics of `std_msgs/Empty` and `std_msgs/Bool` that a node listens to |
 
 How many panels fit depends on the display: up to 16 on an iPad or a Mac. A panel's menu sets its
 form:
@@ -71,7 +71,8 @@ particles. You can also tell the robot where it is. See
 ## 3D
 
 From Conduit 3.3 a 3D panel draws the robot's point clouds and markers, and around them the robot
-model, the map as the floor, the laser scan and Nav2's plans. Drag to turn the view, drag with two
+model, the map as the floor, the laser scan and Nav2's plans. From Conduit 3.4 it also draws paths,
+objects and outlines of any message type. Drag to turn the view, drag with two
 fingers to move it, pinch to come closer, and double-tap to go back. See
 [The 3D panel](panel-3d.md).
 
@@ -96,6 +97,19 @@ on a tile as well as full screen:
 - **Roll, pitch and yaw**: under a quaternion field, such as an odometry's `orientation`, the list
   of fields has three more entries. They plot the rotation as angles, in degrees.
 - The time a plot shows is kept on this device once you have pinched it.
+
+### Names instead of numbers
+
+Many messages hold a number that stands for a word: the mode is 2, and the message definition says
+`AUTONOMOUS = 2`. From Conduit 3.4 **Add Series…** has two rows for such a field, "mode 2" and "mode
+name AUTONOMOUS":
+
+- The **number** is a line, as every number.
+- The **name** is a band over the lines, with each name for as long as it was true. The legend and
+  the chip show the name alone. Touch and hold reads both, "2 AUTONOMOUS".
+
+You pick the name yourself because a message does not say which of its constants belong to which
+field. Conduit offers the ones that fit. A value without a name shows its number.
 
 ## Logs
 
@@ -142,8 +156,11 @@ Below it are the message's fields, in the order of the message definition:
 
 The panel refreshes four times a second, whatever the topic's rate.
 
-For a type that Conduit does not have, the top is the same and the fields are not there: "Conduit
-can't read this type yet."
+From Conduit 3.4 a number with a name in the message definition has it beside it ("mode 2 AUTONOMOUS").
+
+For a type that Conduit does not have, it [asks the robot](#which-message-types-conduit-can-read). Where
+the robot does not say, and before Conduit 3.4, the top is the same and the fields are not there:
+"Conduit can't read this type yet."
 
 ## Buttons
 
@@ -176,7 +193,20 @@ Dashboard's Buttons panel, or onto a new one.
   the service or topic now. While Conduit is offline the buttons are dimmed.
 - As chips, the buttons are in reach while you drive. Full screen, the panel pauses the controls.
 
-A service with fields to fill, or of your robot's own type, cannot be a button yet.
+### Services with a request
+
+From Conduit 3.4 a button calls any service, also one of your robot's own type. Tap the service in
+**Add to Dashboard**: where it has fields to fill in, a form asks for them first.
+
+- Each field has a row: a switch, a number or a text. A field with names in the service's definition
+  has a menu with them (**STOP**, **AUTONOMOUS**, …), and **Other…** for a number without a name.
+- The button sends these values each time. **Buttons…** in the panel's menu changes them. For two
+  modes, make two buttons.
+- The button shows the service's answer: "✓" or "✕" with the message, or "✓ Done".
+- When the robot's software changes and the service no longer has the fields or names you filled in,
+  the button sends nothing and says "This service has changed". Open **Buttons…** to check it.
+
+A field that is a list cannot be filled in: it is sent empty, or as zeros where its length is fixed.
 
 ## Diagnostics
 
@@ -196,5 +226,15 @@ and a plot takes every one that has a number in it:
 - `audio_common_msgs/AudioData` and `point_cloud_interfaces/CompressedPointCloud2`, which Conduit
   publishes itself
 
-For a topic of another type, such as your robot's own messages, a Message panel shows the rate, the
-size, the publishers and their QoS, without the fields.
+From Conduit 3.4 it reads other types too, such as your robot's own messages: Conduit asks a node of the
+robot how the type is defined. They then work in Message, Plot and 3D panels and as buttons.
+
+| Your robot runs | What it takes |
+| --- | --- |
+| Jazzy or later, over Zenoh | Nothing |
+| Jazzy or later, over DDS | Nothing for topics. For services on Jazzy and Kilted, run the [mesh helper](https://conduit.direct/robot-shape/) on the robot |
+| Humble | Run the [mesh helper](https://conduit.direct/robot-shape/) on the robot: nodes of Humble do not describe their types |
+
+**Show This Type…** in a Message panel has the command to copy. Types with a `wstring` or a `long
+double` in them cannot be read. In Conduit 3.3 and earlier, a Message panel shows the rate, the size,
+the publishers and their QoS of another type, without the fields.

@@ -153,6 +153,18 @@ The pencil on a card, or **Edit** in the Dashboard's options menu (**…**), ope
 Edit adds nothing: panels and controls are added in Add to Dashboard. Tap **Save** to keep the
 changes.
 
+### Give a Dashboard to somebody
+
+From Conduit 3.4 **Share…** in the Dashboard's options menu (**…**) and in a card's context menu makes
+a file of it (`.conduitdashboard`) and opens the share sheet. The file holds the panels, the buttons
+with their values and the controls. It holds no address of your robot and no connection settings.
+
+Whoever opens the file in Conduit sees the page **Add Dashboard**, with what the Dashboard shows and what
+each of its buttons sends. **Add** saves it as a new Dashboard. Opening a file connects to nothing and
+presses nothing.
+
+### Delete a Dashboard
+
 To delete a Dashboard, swipe its card to the left: a short swipe shows **Delete**, a long one
 deletes it without asking. **Delete** in a card's context menu or the Dashboard's options menu
 asks first.
