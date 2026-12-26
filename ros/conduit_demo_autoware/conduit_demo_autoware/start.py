@@ -6,10 +6,13 @@ This node publishes the pose of its `x`, `y`, `z` and `yaw` parameters on /initi
 a person does with RViz or Conduit, once a second until /localization/kinematic_state
 arrives. (Autoware puts a pose on the ground of the point cloud map, but takes `z` as it
 is while it still loads the map.) Then it asks for the mode STOP and exits, so it never
-moves the car afterwards.
+moves the car afterwards. While the car has no place it says every 20 seconds what is missing.
 """
 
 from conduit_demo.initial_pose import yaw_to_quaternion
+
+# Seconds between two warnings that the car has no place. A start takes 4 to 10 seconds.
+WARN_EVERY = 20
 
 
 def main():
@@ -29,6 +32,7 @@ def main():
             self._z = float(self.declare_parameter('z', 0.0).value)
             self._yaw = float(self.declare_parameter('yaw', 0.0).value)
             self.placed = False
+            self._ticks = 0
             self._pub = self.create_publisher(PoseWithCovarianceStamped, '/initialpose', 1)
             self.create_subscription(
                 Odometry, '/localization/kinematic_state', self._on_odometry, 1)
@@ -51,6 +55,13 @@ def main():
             msg.pose.pose.orientation.z, msg.pose.pose.orientation.w = yaw_to_quaternion(
                 self._yaw)
             self._pub.publish(msg)
+            self._ticks += 1
+            if self._ticks % WARN_EVERY == 0:
+                self.get_logger().warning(
+                    f'the car has no place on the road after {self._ticks} s '
+                    f'(readers of /initialpose: {self._pub.get_subscription_count()}, '
+                    f'of /initialpose3d: {self.count_subscribers("/initialpose3d")}). '
+                    'If this stays, stop the demo and start it again')
 
     rclpy.init()
     node = Start()
