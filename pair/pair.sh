@@ -23,6 +23,8 @@ readonly PAIR_DEMO_VERSION=0.3.1
 # set, names the image for every distribution instead.
 readonly PAIR_ROUTER_VERSION=0.1.0
 readonly PAIR_DEFAULT_ROUTER_DISTRO=lyrical
+# --demo autoware: ghcr.io/youtalk/conduit-demo:autoware-<version>, on ROS 2 Jazzy.
+readonly PAIR_DEMO_AUTOWARE_VERSION=0.1.0
 
 # Exit codes: 0 connected, 1 environment not supported / user declined,
 # 2 not connected, 130 interrupted.
@@ -1606,6 +1608,10 @@ causes() {
 # graph (host network), unless that graph already uses one of their names.
 # The mobile robot drives laps by itself (patrol:=true) on the router's graph
 # only: on a PC's own graph nothing sends velocities that nobody asked for.
+#
+# --demo autoware runs a car with Autoware Core instead of the robots, in the
+# same container name. It always takes the container path, also on a PC with
+# ROS 2: its names are those of any Autoware, so it keeps to a graph of its own.
 
 readonly PAIR_ROUTER_CONTAINER=conduit-router
 readonly PAIR_ROUTER_STOP="docker stop $PAIR_ROUTER_CONTAINER"
@@ -1637,9 +1643,15 @@ router_distro() {
   esac
 }
 
+# demo_is_autoware: 0 for --demo autoware, 1 for the demo robots. PAIR_DEMO names
+# what a demo runs, in the plural, for the messages.
+demo_is_autoware() { [[ "${PAIR_DEMO:-demo robots}" == "Autoware nodes" ]]; }
+
 # demo_image DISTRO: the demo image for DISTRO (CONDUIT_DEMO_IMAGE overrides it).
 demo_image() {
-  printf '%s\n' "${CONDUIT_DEMO_IMAGE:-ghcr.io/youtalk/conduit-demo:$1-$PAIR_DEMO_VERSION}"
+  local tag="$1-$PAIR_DEMO_VERSION"
+  if demo_is_autoware; then tag="autoware-$PAIR_DEMO_AUTOWARE_VERSION"; fi
+  printf '%s\n' "${CONDUIT_DEMO_IMAGE:-ghcr.io/youtalk/conduit-demo:$tag}"
 }
 
 # demo_distro DISTRO: the demo image's distribution for a PC's DISTRO; nothing
@@ -1898,15 +1910,21 @@ container_causes() {
   esac
 }
 
-# demo_next_steps [joined]: adding the demo robots in Conduit, and how to stop
-# them. `joined`: the demo runs on this PC's graph, whose names it checked only
+# demo_next_steps [joined]: adding what the demo runs in Conduit, and how to stop
+# it. `joined`: the demo runs on this PC's graph, whose names it checked only
 # when it started.
 demo_next_steps() {
   say ""
-  say "Next, add the two demo robots in Conduit, each as a Dashboard with controls:"
-  say "  1. In Dashboards, tap New Dashboard. Under Controls, pick Mobile robot, then tap the Suggested panels."
-  say "  2. Tap New Dashboard again. Pick Robot arm (tap Go Online first if Conduit is offline), then tap the Suggested cameras."
-  say "  3. Open either Dashboard to drive its robot. Step by step: https://conduit.direct/robots-demo/"
+  if demo_is_autoware; then
+    say "Next, open the car's Dashboard in Conduit:"
+    say "  1. On the iPhone, open https://conduit.direct/autoware/ and tap the Dashboard there. In Conduit, tap Add, then open it."
+    say "  2. Tap the flag, set a goal on a lane, then hold Autonomous: the car drives there. It takes a new goal when it stands."
+  else
+    say "Next, add the two demo robots in Conduit, each as a Dashboard with controls:"
+    say "  1. In Dashboards, tap New Dashboard. Under Controls, pick Mobile robot, then tap the Suggested panels."
+    say "  2. Tap New Dashboard again. Pick Robot arm (tap Go Online first if Conduit is offline), then tap the Suggested cameras."
+    say "  3. Open either Dashboard to drive its robot. Step by step: https://conduit.direct/robots-demo/"
+  fi
   if [[ "${PAIR_CONTAINER_PATH:-0}" == 1 ]]; then
     say "The demo keeps running after this script ends. To stop it, and the router after it:"
     say "  $PAIR_DEMO_STOP && $PAIR_ROUTER_STOP"
@@ -1971,6 +1989,7 @@ show_pairing() {
 # start one (asking first). Sets PAIR_ROUTER_PORT and PAIR_ROUTER_CHECKIN.
 router_start() {
   local distro="$1" first_checkin="$2" image state running="" cimage="" net="" router="" checkin="" started=0
+  local stop="$PAIR_ROUTER_STOP"
   image="$(router_image "$distro")"
   state="$(container_state "$PAIR_ROUTER_CONTAINER")"
   if [[ -n "$state" ]]; then
@@ -1982,7 +2001,9 @@ router_start() {
     if [[ -n "$router" && -n "$checkin" ]]; then
       say "The Zenoh router is already running (container $PAIR_ROUTER_CONTAINER); pairing with it."
     elif [[ "$running" == true ]]; then
-      die 1 "Another $PAIR_ROUTER_CONTAINER container is running ($cimage). Stop it ($PAIR_ROUTER_STOP) and run this script again."
+      # A demo on that router ends with its network: stop both.
+      if [[ "$(container_state "$PAIR_DEMO_CONTAINER")" == true* ]]; then stop="$PAIR_DEMO_STOP && $stop"; fi
+      die 1 "Another $PAIR_ROUTER_CONTAINER container is running ($cimage). Stop it ($stop) and run this script again."
     else
       container_remove "$PAIR_ROUTER_CONTAINER"
     fi
@@ -2051,8 +2072,8 @@ demo_check_old() {
 }
 
 # container_path LINK_STYLE NO_QR CHECKIN_PORT DISTRO DEMO: pair with the
-# router container (no ROS 2 on this PC, or --container), with the demo robots
-# on its graph when DEMO is 1. Exits.
+# router container (no ROS 2 on this PC, --container or --demo autoware), with
+# the demo on its graph when DEMO is 1. Exits.
 container_path() {
   local link_style="$1" no_qr="$2" first_checkin="$3" demo="$5" token link
   PAIR_CONTAINER_PATH=1
@@ -2100,16 +2121,22 @@ container_path() {
 }
 
 # demo_wait_join: wait for the joined demo's name check. A conflict (exit 3),
-# a failure to join (exit 1) or no result within PAIR_DEMO_START_SECONDS (90)
+# a failure to join (exit 1), a map that cannot be downloaded (exit 4, Autoware)
+# or no result within PAIR_DEMO_START_SECONDS (90; 300 with that download)
 # removes the container and says why; sets PAIR_DEMO_ADDED=1 once the check
 # passes.
 demo_wait_join() {
-  local limit="${PAIR_DEMO_START_SECONDS:-90}" deadline first=1 log state line
+  local limit=90 deadline first=1 log state line
+  if demo_is_autoware; then
+    limit=300
+    say "Getting the sample map from the Autoware documentation (16 MB)..."
+  fi
+  limit="${PAIR_DEMO_START_SECONDS:-$limit}"
   deadline=$((SECONDS + limit))
   while ((SECONDS < deadline)); do
     log="$(container_logs "$PAIR_DEMO_CONTAINER")"
     if [[ "$log" == *"check_conflicts: no conflicts"* ]]; then
-      say "The demo robots are starting on $PAIR_GRAPH."
+      say "The $PAIR_DEMO are starting on $PAIR_GRAPH."
       PAIR_DEMO_ADDED=1
       return 0
     fi
@@ -2119,15 +2146,19 @@ demo_wait_join() {
         # The log read above may predate the exit: read the whole of it now.
         log="$(container_logs "$PAIR_DEMO_CONTAINER")"
         if [[ "${state##* }" == 3 ]]; then
-          say "The ROS 2 graph ($PAIR_GRAPH) already uses these names of the demo robots:"
+          say "The ROS 2 graph ($PAIR_GRAPH) already uses these names of the $PAIR_DEMO:"
           while IFS= read -r line; do
             if [[ "$line" == "CONFLICT "* ]]; then say "  ${line#CONFLICT }"; fi
           done <<< "$log"
-          say "The demo robots were not added, so they cannot disturb what runs here."
+          say "The $PAIR_DEMO were not added, so they cannot disturb what runs here."
         else
-          say "The demo robots could not join $PAIR_GRAPH. The end of their log:"
+          if [[ "${state##* }" == 4 ]]; then
+            say "The sample map could not be downloaded. The end of the demo's log:"
+          else
+            say "The $PAIR_DEMO could not join $PAIR_GRAPH. The end of their log:"
+          fi
           tail -n 5 <<< "$log" | sed 's/^/  /'
-          say "The demo robots were not added."
+          say "The $PAIR_DEMO were not added."
         fi
         container_remove "$PAIR_DEMO_CONTAINER"
         return 0
@@ -2142,16 +2173,16 @@ demo_wait_join() {
   tail -n 5 <<< "$log" | sed 's/^/  /'
   # demo_join started this container: it goes.
   container_force_remove "$PAIR_DEMO_CONTAINER"
-  say "The demo robots were not added (their container was removed)."
+  say "The $PAIR_DEMO were not added (their container was removed)."
 }
 
-# demo_join NETWORK: --demo. Starts the demo robots on a graph: on a PC with
-# ROS 2 (NETWORK host) this PC's graph, with its RMW and domain, and on Zenoh a
-# client of its router; on the container path (NETWORK
-# container:conduit-router) the router container's graph. Never stops the
-# pairing: a problem skips the demo and says why.
+# demo_join NETWORK: --demo. Starts the demo robots, or the car of --demo
+# autoware, on a graph: on a PC with ROS 2 (NETWORK host) this PC's graph, with
+# its RMW and domain, and on Zenoh a client of its router; on the container path
+# (NETWORK container:conduit-router) the router container's graph. Never stops
+# the pairing: a problem skips the demo and says why.
 demo_join() {
-  local network="$1" distro image state running="" cimage="" net="" rmw args entry rest id
+  local network="$1" distro image size state running="" cimage="" net="" rmw args entry rest id
   PAIR_DEMO_ADDED=0
   if [[ "$network" == host ]]; then
     PAIR_GRAPH="this PC's graph"
@@ -2172,7 +2203,7 @@ demo_join() {
   check_docker
   if [[ "$PAIR_DOCKER" != ok ]]; then
     say "$(docker_problem)."
-    say "The demo robots were not added; run this script again to add them."
+    say "The $PAIR_DEMO were not added; run this script again to add them."
     return 0
   fi
   state="$(container_state "$PAIR_DEMO_CONTAINER")"
@@ -2183,20 +2214,22 @@ demo_join() {
     if [[ "$running" == true && "$cimage" == "$image" && "$net" == "$network" &&
       "$(container_env "$PAIR_DEMO_CONTAINER" RMW_IMPLEMENTATION)" == "$rmw" &&
       "$(container_env "$PAIR_DEMO_CONTAINER" ROS_DOMAIN_ID)" == "$PAIR_DOMAIN" ]]; then
-      say "The demo robots are already running on $PAIR_GRAPH (container $PAIR_DEMO_CONTAINER)."
+      say "The $PAIR_DEMO are already running on $PAIR_GRAPH (container $PAIR_DEMO_CONTAINER)."
       PAIR_DEMO_ADDED=1
       PAIR_DEMO_IN_USE=1
       return 0
     elif [[ "$running" == true ]]; then
       say "A $PAIR_DEMO_CONTAINER container is running, but not on $PAIR_GRAPH with $image."
-      say "Stop it ($PAIR_DEMO_STOP) and run this script again to add the demo robots."
-      say "The demo robots were not added."
+      say "Stop it ($PAIR_DEMO_STOP) and run this script again to add the $PAIR_DEMO."
+      say "The $PAIR_DEMO were not added."
       return 0
     fi
     container_remove "$PAIR_DEMO_CONTAINER"
   fi
-  if ! image_pull "$image" "5-7 GB"; then
-    say "Could not download the demo image $image. The demo robots were not added."
+  size="5-7 GB"
+  if demo_is_autoware; then size="1.2 GB"; fi
+  if ! image_pull "$image" "$size"; then
+    say "Could not download the demo image $image. The $PAIR_DEMO were not added."
     return 0
   fi
   args=(--network "$network" -e "RMW_IMPLEMENTATION=$rmw" -e "ROS_DOMAIN_ID=$PAIR_DOMAIN")
@@ -2222,11 +2255,11 @@ demo_join() {
   # The mobile robot's patrol (docker/demo/README.md): on the router's graph it
   # keeps the camera picture moving while nobody drives. This PC's own graph may
   # carry a real robot, so there the demo robot stands until someone drives it.
-  [[ "$network" == host ]] || args+=("patrol:=true")
-  say "Starting the demo robots on $PAIR_GRAPH (container $PAIR_DEMO_CONTAINER)..."
+  [[ "$network" == host ]] || demo_is_autoware || args+=("patrol:=true")
+  say "Starting the $PAIR_DEMO on $PAIR_GRAPH (container $PAIR_DEMO_CONTAINER)..."
   if ! container_run "$PAIR_DEMO_CONTAINER" "${args[@]}"; then
     say "The demo container did not start: $PAIR_RUN_ERROR"
-    say "The demo robots were not added."
+    say "The $PAIR_DEMO were not added."
     return 0
   fi
   PAIR_DEMO_IN_USE=1
@@ -2300,6 +2333,9 @@ Options:
   --no-qr               Print the link only, without the QR code.
   --demo                Also start the Robots demo in Docker: a simulated
                         mobile robot and robot arm to drive from Conduit.
+  --demo autoware       Start a simulated car with Autoware Core instead: give
+                        it a goal and it drives there. Uses the Zenoh router
+                        in Docker, on ROS 2 Jazzy.
   -h, --help            Show this help.
 
 Exit status: 0 connected, 1 not supported or declined, 2 not connected,
@@ -2355,6 +2391,7 @@ main() {
   local link_style=https no_qr=0 checkin_port="$PAIR_DEFAULT_CHECKIN_PORT" demo=0 container=0 distro=""
   local transport=dds port="" token link first last specs=()
   PAIR_FORCE_VIA=""
+  PAIR_DEMO="demo robots"
   while (($#)); do
     case "$1" in
       --lan) PAIR_FORCE_VIA=lan ;;
@@ -2382,7 +2419,18 @@ main() {
         esac
         shift
         ;;
-      --demo) demo=1 ;;
+      --demo)
+        demo=1
+        case "${2:-}" in
+          "" | -*) ;;
+          autoware)
+            PAIR_DEMO="Autoware nodes"
+            container=1
+            shift
+            ;;
+          *) die 1 "--demo takes autoware, or nothing for the demo robots." ;;
+        esac
+        ;;
       -h | --help)
         usage
         exit 0
@@ -2394,6 +2442,11 @@ main() {
     esac
     shift
   done
+  if demo_is_autoware; then
+    [[ "${distro:-jazzy}" == jazzy ]] ||
+      die 1 "The Autoware demo runs on ROS 2 Jazzy. Leave --distro out, or use --distro jazzy."
+    distro=jazzy
+  fi
   trap 'exit 130' INT
   trap pair_exit EXIT
 
