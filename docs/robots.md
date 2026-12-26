@@ -159,9 +159,17 @@ From Conduit 3.4 **Share…** in the Dashboard's options menu (**…**) and in a
 a file of it (`.conduitdashboard`) and opens the share sheet. The file holds the panels, the buttons
 with their values and the controls. It holds no address of your robot and no connection settings.
 
-Whoever opens the file in Conduit sees the page **Add Dashboard**, with what the Dashboard shows and what
-each of its buttons sends. **Add** saves it as a new Dashboard. Opening a file connects to nothing and
-presses nothing.
+Whoever opens the file in Conduit sees the page **Add Dashboard**: what the Dashboard shows, what its
+controls send and what each of its buttons sends. **Add** saves it as a new Dashboard. Opening a file
+connects to nothing and presses nothing. Read **Its controls send** before you add a Dashboard you did
+not make: controls send while the Dashboard is open, as zeros while nothing is touched.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-share-dashboard.png" alt="The page Add Dashboard on an iPhone: a Dashboard named TurtleBot3 with four panels and four buttons, the topics it shows, Joy on /joy under Its controls send, and its buttons" loading="lazy">
+<figcaption><strong>Add Dashboard</strong>What a file shows and sends, before it is added.</figcaption>
+</figure>
+</div>
 
 ### Delete a Dashboard
 

@@ -62,6 +62,13 @@ From Conduit 3.4 a [navigation goal](robots-mobile.md#navigation-goals) and the
 [initial pose](robots-mobile.md#set-the-robots-initial-pose) can be set in a 3D panel too. The panel goes
 to **Top** for it: one finger places the pose, and two fingers move the picture.
 
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-3d-goal.png" alt="A 3D panel full screen on an iPhone in the view from above: the map, a route graph in green, the robot, and a blue arrow where the goal is being set" loading="lazy">
+<figcaption><strong>A goal in 3D</strong>Seen from above while the goal is set, with the stick in reach.</figcaption>
+</figure>
+</div>
+
 ## What the panel finds by itself
 
 **Layers** in the panel's menu lists the panel's own topics, then what Conduit found beside them, with
@@ -144,6 +151,13 @@ marker moves with its frame.
 - **Namespaces…** in the panel's menu (Conduit 3.4) has a switch for each namespace of the panel's
   marker topics, so you can hide what is in the way, such as the ids of a lane map. A namespace that
   appears later is on.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-3d-namespaces.png" alt="The page Namespaces over a 3D panel on an iPhone: the ids of a route graph's edges are switched off, its edges, nodes and node ids are on" loading="lazy">
+<figcaption><strong>Namespaces</strong>The ids of a route graph's edges are hidden.</figcaption>
+</figure>
+</div>
 
 ## Paths, objects and outlines
 

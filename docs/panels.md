@@ -111,6 +111,13 @@ name AUTONOMOUS":
 You pick the name yourself because a message does not say which of its constants belong to which
 field. Conduit offers the ones that fit. A value without a name shows its number.
 
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-plot-names.png" alt="A plot of a robot's battery full screen on an iPhone: the percentage as a line, and over it a band with the names DISCHARGING and CHARGING" loading="lazy">
+<figcaption><strong>Names</strong>The battery's percentage as a line, and its status as a band of names.</figcaption>
+</figure>
+</div>
+
 ## Logs
 
 A Log panel (Conduit 3.2) shows what the robot's nodes log, as RViz's or rqt's log view does. Tap
@@ -199,14 +206,25 @@ From Conduit 3.4 a button calls any service, also one of your robot's own type. 
 **Add to Dashboard**: where it has fields to fill in, a form asks for them first.
 
 - Each field has a row: a switch, a number or a text. A field with names in the service's definition
-  has a menu with them (**STOP**, **AUTONOMOUS**, …), and **Other…** for a number without a name.
+  has a menu with them (**1 STOP**, **2 AUTONOMOUS**, …), and **Other…** for a number without a name.
 - The button sends these values each time. **Buttons…** in the panel's menu changes them. For two
   modes, make two buttons.
-- The button shows the service's answer: "✓" or "✕" with the message, or "✓ Done".
+- The button shows the service's answer for a few seconds: "✓" or "✕" with the message, or "✓ Done".
 - When the robot's software changes and the service no longer has the fields or names you filled in,
   the button sends nothing and says "This service has changed". Open **Buttons…** to check it.
 
 A field that is a list cannot be filled in: it is sent empty, or as zeros where its length is fixed.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-button-request.png" alt="The form of a new button on an iPhone with the menu of the field command open: 0 STARTUP, 1 PAUSE, 2 RESUME and four more, and Other…" loading="lazy">
+<figcaption><strong>A request</strong>The names a field can have come from the service's definition.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-button-answers.png" alt="A map over four buttons on an iPhone: Save Map is green with a check mark and Saved map_1.yaml, Clear Route is red with a cross and No route is set" loading="lazy">
+<figcaption><strong>Answers</strong>One service did it, the other says why not.</figcaption>
+</figure>
+</div>
 
 ## Diagnostics
 
