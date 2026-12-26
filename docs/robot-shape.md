@@ -1,6 +1,6 @@
 ---
 title: The robot's shape
-description: One command on the robot gives Conduit the robot's mesh files, so a 3D panel draws the robot as it really looks.
+description: One command on the robot gives Conduit the robot's mesh files, so a 3D panel draws the robot as it really looks, and on Humble the definitions of the robot's message types.
 ---
 
 # Show the robot's shape
@@ -49,7 +49,8 @@ Reading /turtlebot3/robot_description (turtlebot3_waffle)
   package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/tire.dae          18.1 kB
   package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/lds.dae           30.0 kB
   package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/r200.dae         209.1 kB
-Serving 4 files (269.7 kB) on /conduit/meshes. Ctrl-C stops.
+Serving 4 files (269.7 kB) on /conduit/meshes.
+Serving 32 types (21.7 kB) on /conduit/types. Ctrl-C stops.
 ```
 
 Open the robot's Dashboard in Conduit. While the files arrive, the **Robot Model** row counts
@@ -69,6 +70,26 @@ curl -fsSL https://conduit.direct/meshes.py | less
 
 `curl -fsSL https://conduit.direct/meshes.py | python3 - --help` prints its help.
 
+## Tell Conduit what a robot's types are
+
+!!! note "Needs Conduit 3.4 or later"
+    Earlier versions read only the types they were built with, and do not use this list.
+
+Conduit 3.4 also reads topics and services of types it was not built with. From ROS 2 Jazzy on it
+needs no help for that: every node of the robot describes its types when Conduit asks. On **Humble** the
+nodes cannot do that, and a **Message** panel says "This robot does not describe its types." The
+same command is the answer. The helper reads the definitions, the `.msg` and `.srv` files, of the
+types on the ROS 2 graph from the packages installed on this computer and publishes them.
+
+While the helper runs, such topics show their fields in a **Message** panel, their numbers in a
+**Plot** and their poses, boxes and outlines in a **3D** panel, and services of such types can
+have a button. Conduit does not keep the definitions, so let the helper run while you use them.
+
+Conduit asks the robot's nodes first and takes the helper's word only where they say nothing. So
+the helper does no harm on Jazzy and later, and there it fills one gap: over DDS on Jazzy and
+Kilted, a service whose type Conduit was not built with is in the list of buttons only while the
+helper runs.
+
 ## What the helper reads and publishes
 
 - It reads every topic named `robot_description` (`std_msgs/msg/String`) on the ROS 2 graph, in
@@ -81,14 +102,18 @@ curl -fsSL https://conduit.direct/meshes.py | less
 - An address of more than 1,024 bytes is not served. The list holds 1,024 addresses at most, the
   first in the order of their text, and the helper says how many it left out. It follows up to 256
   descriptions, and reads a file once, however many addresses lead to it.
-- It publishes two things, both latched, so a Conduit that connects later still gets them:
+- It reads the types of the topics and the services on the graph, and looks up the definition of
+  each, and of every type inside it, in the packages of this ROS 2 environment. The list holds
+  2,048 types at most.
+- It publishes three things, all latched, so a Conduit that connects later still gets them:
 
     | Topic | Type | What |
     | --- | --- | --- |
     | `/conduit/meshes/index` | `std_msgs/msg/String` | A list in JSON: for each address its file's SHA-256, its size and its topic, and the addresses it could not serve with the reason |
     | `/conduit/meshes/f/…` | `visualization_msgs/msg/MeshFile` | One topic a file, with the file's bytes |
+    | `/conduit/types` | `std_msgs/msg/String` | The definitions in JSON: for each type the text of its `.msg` or `.srv` file |
 
-- It publishes only files that a description names, and the material file (`.mtl`) that an OBJ
+- Besides the definitions it publishes only files that a description names, and the material file (`.mtl`) that an OBJ
   file names beside itself. Of those it publishes only files that end in `.stl`, `.obj`, `.dae` or
   `.mtl`, and it holds a link that leads to any other file to the same rule.
 - It takes no requests and writes nothing to the robot's disk: it tells ROS 2 to start no log file
@@ -100,8 +125,8 @@ curl -fsSL https://conduit.direct/meshes.py | less
     The helper sends any `.stl`, `.obj`, `.dae` or `.mtl` file that a description names, and that
     the user who runs it can read, to every device on the ROS 2 network. A description is a topic
     too, and any device on that network can publish one. So every device there can get any file of
-    these four kinds from this computer's disk, not only the robot's meshes. Files of other kinds
-    are never sent. Run the helper only on a network you trust with that.
+    these four kinds from this computer's disk, not only the robot's meshes, and the definition of
+    any message or service type installed on it. Files of other kinds are never sent. Run the helper only on a network you trust with that.
 
 Conduit fetches the files it does not have, two at a time, and checks each against the SHA-256
 of the index before it keeps it. It reads STL, OBJ and DAE files. It draws the colours of a file's
@@ -150,6 +175,7 @@ are missing ("2 files missing"). A link whose file is missing stays a shape or a
 | "not served: it could not be published" | ROS 2 did not take the file's message. The line "Something went wrong and was skipped (…)" that the helper prints first names the error of ROS 2. The other files are served. Start the helper again to try this file once more |
 | "Cannot read /robot_description: it has a document type (<!DOCTYPE …>), which the helper does not read." | The description has a `<!DOCTYPE …>` declaration. The helper refuses every one, because that is where XML can be made to grow without end. Publish the description without it |
 | "No robot_description on this ROS 2 graph yet. Waiting for one." | `robot_state_publisher` is not running, or the helper's `ROS_DOMAIN_ID` or `RMW_IMPLEMENTATION` is not the robot's |
+| "No definition here of my_msgs/msg/Mode: source the workspace that holds it, then start this again." | A node uses a type whose package this shell has not sourced, or the package of a type inside it. Conduit cannot read topics of this type |
 | "ROS 2 is not set up in this shell: Python cannot import rclpy." | Source ROS 2 and the robot's workspace in this shell, then run the command again |
 
 If the helper serves the files and the robot still shows as **shapes only** or **frames only**,

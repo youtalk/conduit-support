@@ -2,7 +2,8 @@
 # Smoke test of meshes.py against the sourced ROS 2 and RMW_IMPLEMENTATION, with
 # fake_robot.py in place of the robot and fake_conduit.py in place of the app.
 # meshes.py is read from standard input, as the one-line command runs it.
-# Exits 0 when the index and every file read back match the files on the disk.
+# Exits 0 when the index, every file and every type's definition read back match the files on
+# the disk.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -53,7 +54,8 @@ for line in \
   "not found: no package no_such_package in this ROS 2 environment" \
   "too large: 64.0 MB (a file can have 64 MB at most)" \
   "not served: it links to a file that is no mesh" \
-  "Serving 5 files (3.0 MB) on /conduit/meshes, 6 files not served. Ctrl-C stops."; do
+  "Serving 5 files (3.0 MB) on /conduit/meshes, 6 files not served." \
+  "B) on /conduit/types. Ctrl-C stops."; do
   if ! grep -qF -- "$line" "$work/helper.log"; then
     echo "meshes.py did not print: $line" >&2
     status=1

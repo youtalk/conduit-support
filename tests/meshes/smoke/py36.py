@@ -2,7 +2,8 @@
 with RHEL 8's Python 3.6, the python3 of ROS 2 Humble on RHEL 8, which has no pytest.
 
 It reads the smoke test's two descriptions, serves their files into a catalog and
-compares the index with the files on the disk.
+compares the index with the files on the disk. Then it makes the list of a type and a
+service with the type inside it.
 
 Usage: python3 py36.py PATH/TO/meshes.py
 """
@@ -17,6 +18,26 @@ from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scene  # noqa: E402
+
+
+def check_types(meshes, share):
+    definitions = {
+        "smoke_robot/msg/Part": "float64[<=3] size  # \u0394\nuint8 BOX=1\n",
+        "smoke_robot/srv/Pick": "Part part\n---\nsmoke_robot/Part[] left\n",
+    }
+    for name, text in definitions.items():
+        kind, short = name.split("/")[1:]
+        os.makedirs(os.path.join(share, kind))
+        with io.open(os.path.join(share, kind, short + "." + kind), "w", encoding="utf-8") as definition:
+            definition.write(text)
+    served = meshes.Definitions(lambda package: share if package == scene.PACKAGE else None)
+    served.update(["smoke_robot/srv/Pick", "smoke_robot/msg/Lost"])
+    if json.loads(served.text()) != {"version": 1, "types": definitions}:
+        sys.exit("types: %s" % served.text())
+    if served.missing != ["smoke_robot/msg/Lost"] or served.size > len(served.text().encode("utf-8")):
+        sys.exit("types: %r, %d bytes" % (served.missing, served.size))
+    if not meshes.types_line(served).startswith("Serving 2 types ("):
+        sys.exit("types: %s" % meshes.types_line(served))
 
 
 def main():
@@ -56,6 +77,7 @@ def main():
             sys.exit("last line: %r" % lines[-1])
         if json.loads(catalog.index_text()) != index:
             sys.exit("the index text is not the index")
+        check_types(meshes, scene.share(work))
     finally:
         shutil.rmtree(work)
 

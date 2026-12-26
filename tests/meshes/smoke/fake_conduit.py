@@ -3,7 +3,8 @@
 Reads the latched index, then every file of it from its own latched topic, and checks
 each against the file on the disk: the size, the SHA-256, the topic's name and the
 file name. Then it lets the robot change its description (it creates WORK/phase2) and
-checks the index and the files again, and that the dropped file's topic is gone.
+checks the index and the files again, and that the dropped file's topic is gone. Last it
+reads the list of the types' definitions and checks each against the file it comes from.
 Runs on the Python 3.6 of RHEL 8 (ROS 2 Humble) too.
 
 Usage: fake_conduit.py WORK SECONDS
@@ -15,6 +16,7 @@ import sys
 import time
 
 import rclpy
+from ament_index_python.packages import get_package_share_directory
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
 from visualization_msgs.msg import MeshFile
@@ -31,10 +33,15 @@ class Reader(object):
         self.qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                               reliability=ReliabilityPolicy.RELIABLE)
         self.index = None
+        self.types = {}
         node.create_subscription(String, scene.INDEX_TOPIC, self.on_index, self.qos)
+        node.create_subscription(String, scene.TYPES_TOPIC, self.on_types, self.qos)
 
     def on_index(self, message):
         self.index = json.loads(message.data)
+
+    def on_types(self, message):
+        self.types = json.loads(message.data)["types"]
 
     def spin_until(self, done, what):
         while not done():
@@ -93,6 +100,20 @@ class Reader(object):
               % (phase, len(index["files"]), total, len(index["missing"])), flush=True)
         return index
 
+    def check_types(self):
+        """The robot publishes String, the helper MeshFile, and each node has a service or two."""
+        wanted = ["std_msgs/msg/String", "visualization_msgs/msg/MeshFile", "rcl_interfaces/srv/GetParameters",
+                  "rcl_interfaces/msg/ParameterValue"]
+        self.spin_until(lambda: all(name in self.types for name in wanted),
+                        "the types (last list: %r)" % sorted(self.types))
+        for name, text in self.types.items():
+            package, kind, short = name.split("/")
+            path = os.path.join(get_package_share_directory(package), kind, short + "." + kind)
+            with open(path, "rb") as definition:
+                if definition.read().decode("utf-8", "replace") != text:
+                    sys.exit("%s is not what %s says" % (name, path))
+        print("fake_conduit: %d types ok" % len(self.types), flush=True)
+
 
 def main():
     work, seconds = sys.argv[1], float(sys.argv[2])
@@ -119,6 +140,7 @@ def main():
     services = node.get_service_names_and_types_by_node("conduit_meshes", "/")
     if services:
         sys.exit("the helper's node offers services: %r" % services)
+    reader.check_types()
     print("fake_conduit: ok", flush=True)
     node.destroy_node()
     rclpy.shutdown()
