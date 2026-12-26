@@ -32,7 +32,7 @@ start.
 
 `docker stop` ends it (the image's stop signal is SIGINT).
 
-On amd64 the image is 1.2 GB to download and 3.5 GB unpacked. On a GitHub runner with four
+The image is 1.2 GB to download and about 4 GB unpacked. On a GitHub runner with four
 processors the demo takes about a quarter of one and 1 GB of memory while the car stands.
 
 ## What the car takes
@@ -50,7 +50,9 @@ Autonomous:
 - A goal within 45 degrees of its lane's direction moves to the middle of the lane
   (`enable_correct_goal_pose`, off in Autoware's own parameters): a finger does not aim to
   half a metre, and the planner refuses a goal from which a corner of the car leaves the lane.
-- Autoware takes a new goal when the car stands: it refuses to clear a route in use.
+- Autoware takes a new goal when the car stands: it refuses to clear a route in use. After the
+  mode Stop a new goal replaces the route, without clearing it first.
+- A few seconds after the car arrives its mode is Stop again.
 - The mode Stop stops the simulated car at once, because the gate shifts to Park.
 
 ## The road users
