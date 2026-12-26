@@ -79,8 +79,9 @@ docker build -f docker/demo-autoware/Dockerfile -t conduit-demo-autoware:dev .
 bash ros/conduit_demo_autoware/scripts/smoke_autoware.sh conduit-demo-autoware:dev 7480
 ```
 
-`smoke_autoware.sh` drives the car from a second container, as a phone would: goal,
-Autonomous, Stop, clear the route, initial pose. The unit tests run without ROS:
+`smoke_autoware.sh` starts the demo five times (`SMOKE_STARTS`) and looks each time that the
+car stands on the road. Then it drives the car from a second container, as a phone would:
+goal, Autonomous, Stop, clear the route, initial pose. The unit tests run without ROS:
 `PYTHONPATH=.:../conduit_demo python3 -m pytest test` in `ros/conduit_demo_autoware`.
 
 ## Release
