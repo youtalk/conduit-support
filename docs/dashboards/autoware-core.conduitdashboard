@@ -1,0 +1,157 @@
+{
+  "dashboard" : {
+    "panels" : [
+      {
+        "kind" : "scene",
+        "scene" : {
+          "goalTopic" : "/planning/mission_planning/goal",
+          "namespaces" : {
+            "/map/vector_map_marker" : {
+              "center_line_arrows" : false,
+              "crosswalk_lanelet_id" : false,
+              "lane_start_bound" : false,
+              "lanelet direction" : false,
+              "lanelet_id" : false,
+              "shoulder_center_line_arrows" : false,
+              "shoulder_lane_start_bound" : false,
+              "traffic_light_id" : false,
+              "traffic_light_reg_elem_id" : false
+            },
+            "/planning/mission_planning/route_marker" : {
+              "goal_lanelets" : false,
+              "lane_start_bound" : false,
+              "left_lane_bound" : false,
+              "right_lane_bound" : false
+            }
+          },
+          "topics" : [
+            {
+              "name" : "/map/vector_map_marker",
+              "origin" : "host",
+              "typeName" : "visualization_msgs/msg/MarkerArray"
+            },
+            {
+              "name" : "/planning/mission_planning/route_marker",
+              "origin" : "host",
+              "typeName" : "visualization_msgs/msg/MarkerArray"
+            },
+            {
+              "name" : "/planning/trajectory",
+              "origin" : "host",
+              "typeName" : "autoware_planning_msgs/msg/Trajectory"
+            },
+            {
+              "name" : "/perception/object_recognition/objects",
+              "origin" : "host",
+              "typeName" : "autoware_perception_msgs/msg/PredictedObjects"
+            }
+          ]
+        }
+      },
+      {
+        "buttons" : {
+          "buttons" : [
+            {
+              "holds" : true,
+              "name" : "Autonomous",
+              "request" : {
+                "fields" : [
+                  {
+                    "constant" : "AUTONOMOUS",
+                    "name" : "mode",
+                    "value" : 2
+                  }
+                ]
+              },
+              "target" : {
+                "kind" : "service",
+                "name" : "/system/operation_mode/change_operation_mode",
+                "typeName" : "autoware_system_msgs/srv/ChangeOperationMode"
+              }
+            },
+            {
+              "name" : "Stop",
+              "request" : {
+                "fields" : [
+                  {
+                    "constant" : "STOP",
+                    "name" : "mode",
+                    "value" : 1
+                  }
+                ]
+              },
+              "target" : {
+                "kind" : "service",
+                "name" : "/system/operation_mode/change_operation_mode",
+                "typeName" : "autoware_system_msgs/srv/ChangeOperationMode"
+              }
+            },
+            {
+              "name" : "Local",
+              "request" : {
+                "fields" : [
+                  {
+                    "constant" : "LOCAL",
+                    "name" : "mode",
+                    "value" : 3
+                  }
+                ]
+              },
+              "target" : {
+                "kind" : "service",
+                "name" : "/system/operation_mode/change_operation_mode",
+                "typeName" : "autoware_system_msgs/srv/ChangeOperationMode"
+              }
+            },
+            {
+              "name" : "Clear Route",
+              "target" : {
+                "kind" : "service",
+                "name" : "/api/routing/clear_route",
+                "typeName" : "autoware_adapi_v1_msgs/srv/ClearRoute"
+              }
+            }
+          ]
+        },
+        "kind" : "buttons"
+      },
+      {
+        "chips" : true,
+        "kind" : "plot",
+        "plot" : {
+          "series" : [
+            {
+              "field" : "mode",
+              "showsName" : true,
+              "topic" : {
+                "name" : "/api/operation_mode/state",
+                "origin" : "host",
+                "typeName" : "autoware_adapi_v1_msgs/msg/OperationModeState"
+              }
+            },
+            {
+              "field" : "state",
+              "showsName" : true,
+              "topic" : {
+                "name" : "/api/routing/state",
+                "origin" : "host",
+                "typeName" : "autoware_adapi_v1_msgs/msg/RouteState"
+              }
+            },
+            {
+              "field" : "twist.twist.linear.x",
+              "topic" : {
+                "name" : "/localization/kinematic_state",
+                "origin" : "host",
+                "typeName" : "nav_msgs/msg/Odometry"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "format" : "conduit-dashboard",
+  "name" : "Autoware Core",
+  "version" : 1
+}
