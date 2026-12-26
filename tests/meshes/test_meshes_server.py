@@ -5,6 +5,8 @@ import json
 import pytest
 
 QOS = object()
+# What the helper publishes besides one topic a file.
+LISTS = ["/conduit/meshes/index", "/conduit/types"]
 
 
 class Text:
@@ -31,6 +33,7 @@ class Publisher:
 class Node:
     def __init__(self):
         self.graph = []
+        self.services = []
         self.publishers = {}
         self.created = []
         self.destroyed = []
@@ -38,6 +41,9 @@ class Node:
 
     def get_topic_names_and_types(self):
         return list(self.graph)
+
+    def get_service_names_and_types(self):
+        return list(self.services)
 
     def create_publisher(self, message_type, topic, qos):
         assert topic not in self.publishers
@@ -72,12 +78,21 @@ def urdf(name, *addresses):
     return '<robot name="{}">{}</robot>'.format(name, links)
 
 
+def no_types(meshes):
+    """These tests are about files: the graph's types are test_meshes_types.py's."""
+    definitions = meshes.Definitions(lambda package: None)
+    definitions.update = lambda names: None
+    return definitions
+
+
 @pytest.fixture
 def setup(meshes, package):
     node = Node()
     lines = []
     clock = [0.0]
-    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), lines.append, now=lambda: clock[0])
+    server = meshes.Server(
+        node, Text, MeshFile, QOS, meshes.Catalog(package), no_types(meshes), lines.append,
+        now=lambda: clock[0])
     return node, server, lines, clock
 
 
@@ -124,7 +139,7 @@ def test_a_description_starts_a_latched_topic_a_file_and_the_index(setup):
         assert publisher.messages[0].filename == name
         # An array of bytes: rclpy takes it as it is.
         assert publisher.messages[0].data == array.array("B", data)
-    assert [kind for kind, topic in node.created if topic != "/conduit/meshes/index"] == [MeshFile, MeshFile]
+    assert [kind for kind, topic in node.created if topic not in LISTS] == [MeshFile, MeshFile]
     assert lines == [
         "Reading /robot_description (demo)",
         "  package://demo_robot/meshes/base.stl   25 B",
@@ -148,8 +163,7 @@ def test_an_address_is_listed_served_and_printed_without_the_white_space_at_its_
     index = node.index()
     assert [entry["uri"] for entry in index["files"]] == [BASE, WHEEL]
     assert [entry["uri"] for entry in index["missing"]] == ["package://demo_robot/meshes/none.stl"]
-    assert sorted(node.publishers) == sorted(
-        ["/conduit/meshes/index"] + [entry["topic"] for entry in index["files"]])
+    assert sorted(node.publishers) == sorted(LISTS + [entry["topic"] for entry in index["files"]])
     assert lines == [
         "Reading /arm/robot_description (two)",
         "  package://demo_robot/meshes/base.stl   25 B",
@@ -171,7 +185,7 @@ def test_it_prints_what_the_design_shows(meshes, tmp_path):
     node = Node()
     lines = []
     catalog = meshes.Catalog(lambda package: str(tmp_path / "share") if package == "nav2_minimal_tb3_sim" else None)
-    server = meshes.Server(node, Text, MeshFile, QOS, catalog, lines.append)
+    server = meshes.Server(node, Text, MeshFile, QOS, catalog, no_types(meshes), lines.append)
     node.graph = [("/turtlebot3/robot_description", ["std_msgs/msg/String"])]
     server.tick()
     prefix = "package://nav2_minimal_tb3_sim/models/turtlebot3_model/meshes/"
@@ -240,7 +254,7 @@ def test_a_description_that_changes_is_followed(setup):
     server.tick()
     assert node.destroyed == [base_topic]
     assert [entry["uri"] for entry in node.index()["files"]] == [WHEEL]
-    assert sorted(node.publishers) == sorted(["/conduit/meshes/index", node.index()["files"][0]["topic"]])
+    assert sorted(node.publishers) == sorted(LISTS + [node.index()["files"][0]["topic"]])
     assert lines == [
         "Reading /robot_description (demo)",
         "  package://demo_robot/meshes/wheel.dae  10 B",
@@ -280,7 +294,7 @@ def test_two_descriptions_that_name_one_file_share_it(setup):
     node.say("/arm/robot_description", urdf("arm", WHEEL))
     server.tick()
     assert [entry["uri"] for entry in node.index()["files"]] == [BASE, WHEEL]
-    assert len(node.publishers) == 3
+    assert len(node.publishers) == 4
     # The file stays while one description still names it.
     node.say("/robot_description", urdf("mobile", BASE))
     server.tick()
@@ -366,7 +380,7 @@ def test_an_address_that_is_missing_by_itself_and_is_an_objs_material_address(se
     files = node.index()["files"]
     assert [entry["uri"] for entry in files] == [SLY_MTL, SLY_OBJ]
     assert node.index()["missing"] == []
-    assert sorted(node.publishers) == sorted(["/conduit/meshes/index"] + [entry["topic"] for entry in files])
+    assert sorted(node.publishers) == sorted(LISTS + [entry["topic"] for entry in files])
 
 
 def broken():
@@ -417,7 +431,8 @@ def test_a_description_that_breaks_the_reader_does_not_stop_the_helper(setup, me
 def test_an_error_while_ros_stops_is_the_end_and_is_not_said(meshes, package):
     node = Node()
     lines = []
-    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), lines.append, running=lambda: False)
+    server = meshes.Server(
+        node, Text, MeshFile, QOS, meshes.Catalog(package), no_types(meshes), lines.append, running=lambda: False)
     node.get_topic_names_and_types = broken
     server.tick()
     assert lines == []
@@ -430,7 +445,7 @@ def test_a_terminal_that_is_gone_stops_no_serving(meshes, package):
         raise BrokenPipeError()
 
     node = Node()
-    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), gone)
+    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package), no_types(meshes), gone)
     node.graph = [("/robot_description", ["std_msgs/msg/String"])]
     server.tick()
     node.say("/robot_description", urdf("demo", BASE, "model://a/b.dae"))
@@ -438,12 +453,12 @@ def test_a_terminal_that_is_gone_stops_no_serving(meshes, package):
     index = node.index()
     assert [entry["uri"] for entry in index["files"]] == [BASE]
     assert [entry["uri"] for entry in index["missing"]] == ["model://a/b.dae"]
-    assert sorted(node.publishers) == sorted(["/conduit/meshes/index", index["files"][0]["topic"]])
+    assert sorted(node.publishers) == sorted(LISTS + [index["files"][0]["topic"]])
     # A description that cannot be read still takes its files with it, though that cannot be said.
     node.say("/robot_description", "<robot")
     server.tick()
     assert node.index() == {"version": 1, "files": [], "missing": []}
-    assert sorted(node.publishers) == ["/conduit/meshes/index"]
+    assert sorted(node.publishers) == LISTS
 
 
 # ----- a file that cannot be published -----
@@ -477,7 +492,7 @@ def refuse(node, filename):
 def published(node):
     """The index, after a look that every file of it has its topic with one message and no topic is left over."""
     index = node.index()
-    assert sorted(node.publishers) == sorted({"/conduit/meshes/index"} | {entry["topic"] for entry in index["files"]})
+    assert sorted(node.publishers) == sorted(set(LISTS) | {entry["topic"] for entry in index["files"]})
     for entry in index["files"]:
         assert len(node.publishers[entry["topic"]].messages) == 1
     return index
@@ -511,7 +526,7 @@ def test_a_file_that_cannot_be_published_costs_only_itself(setup):
     assert [entry["uri"] for entry in index["files"]] == [ARM_MTL, ARM, BASE, WHEEL]
     assert lines[-1] == "Serving 4 files (85 B) on /conduit/meshes, 1 file not served. Ctrl-C stops."
     assert not [line for line in lines if "went wrong" in line or "could not" in line]
-    assert len(node.created) == 1 + 3 + 2  # the index, three files, and the wheel's topic twice
+    assert len(node.created) == 2 + 3 + 2  # the two lists, three files, and the wheel's topic twice
 
 
 def test_a_material_file_that_cannot_be_published_leaves_its_obj_served(setup):
@@ -644,7 +659,7 @@ def test_addresses_that_are_too_long_or_too_many_are_counted_and_not_kept(setup,
 def test_one_address_that_is_too_long_and_one_that_finds_no_room(meshes, package):
     node = Node()
     lines = []
-    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package, room=1), lines.append)
+    server = meshes.Server(node, Text, MeshFile, QOS, meshes.Catalog(package, room=1), no_types(meshes), lines.append)
     node.graph = [("/robot_description", ["std_msgs/msg/String"])]
     server.tick()
     node.say("/robot_description", urdf("two", "/" + "x" * 2000 + ".stl", WHEEL, BASE))

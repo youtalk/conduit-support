@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Conduit mesh helper: shows a robot's real shape in Conduit.
+"""Conduit's helper on the robot: shows its real shape, and tells Conduit what its types are.
 
     curl -fsSL https://conduit.direct/meshes.py | python3 -
 
@@ -12,11 +12,18 @@ name on this computer's disk and publishes them, latched, for Conduit to fetch:
     /conduit/meshes/index      std_msgs/msg/String: a JSON list of the files
     /conduit/meshes/f/h<hash>  visualization_msgs/msg/MeshFile: one topic a file
 
-It takes no requests and writes nothing. It publishes only files that a
-description names (and the material files of its OBJ files), and of those only
-.stl, .obj, .dae and .mtl files. A description is a topic that any device on
+It also reads the definitions (.msg, .srv) of the types on the graph out of the
+packages installed here, for a Conduit that was not built with them. From Jazzy
+on a robot's nodes describe their types themselves; on Humble nothing else does:
+
+    /conduit/types             std_msgs/msg/String: a JSON list of the definitions
+
+It takes no requests and writes nothing. Besides the definitions it publishes
+only files that a description names (and the material files of its OBJ files),
+and of those only .stl, .obj, .dae and .mtl files. A description is a topic that any device on
 the ROS 2 network can publish, so every device there can get any file of these
 four kinds that the helper's user can read: run it on a network you trust.
+Of a type's package it publishes the type's .msg or .srv file and nothing else.
 
 Needs Python 3.6 or later and ROS 2 Humble or later (rclpy, ament_index_python,
 std_msgs, visualization_msgs), nothing else. Everything of ROS is imported in
@@ -65,6 +72,12 @@ WIRE_VERSION = 1
 # (67,108,864 bytes); the margin is for the message around the file.
 MAX_FILE_BYTES = 64000000
 MESH_SUFFIXES = (".stl", ".obj", ".dae", ".mtl")
+TYPES_TOPIC = "/conduit/types"
+# The longest definition that is read, in bytes, and how much the list of them holds: a robot with
+# some hundred types has 100 kB of them, and Conduit reads a list of up to 4 MiB.
+MAX_DEFINITION_BYTES = 256000
+MAX_TYPES = 2048
+MAX_TYPES_BYTES = 4000000
 # The white space that is no part of an address when it stands at one of its two ends: the
 # characters that Conduit removes there (Foundation's whitespacesAndNewlines). The two must cut
 # alike, or an address would be one text in the index and another in the app. str.strip() with no
@@ -109,11 +122,13 @@ Shows a robot's real shape in Conduit. Run it on the robot, in a shell that has
 the robot's ROS 2 environment (Humble or later). It reads every
 robot_description on the ROS 2 graph, finds the mesh files they name on this
 computer's disk and publishes them, latched, on /conduit/meshes for Conduit to
-fetch. It runs until it is stopped, takes no requests and writes nothing.
+fetch. It also publishes the definitions of the message and service types on
+the graph on /conduit/types, so that Conduit can read types it was not built
+with. It runs until it is stopped, takes no requests and writes nothing.
 
-It publishes only files that a description names, and of those only .stl,
-.obj, .dae and .mtl files of at most 64 MB. Every device on the ROS 2 network
-can read what it publishes, and can publish a description: so every device
+Besides the definitions it publishes only files that a description names, and
+of those only .stl, .obj, .dae and .mtl files of at most 64 MB. Every device on
+the ROS 2 network can read what it publishes, and can publish a description: so every device
 there can get any file of these four kinds that you can read on this computer.
 Run it only on a network you trust with that.
 
@@ -705,8 +720,11 @@ def description_lines(catalog, topic, name, addresses, long=0, more=0, lost=()):
     return lines
 
 
-def serving_line(index):
-    """The line that sums up what is served, after every change."""
+STOPS = " Ctrl-C stops."
+
+
+def serving_line(index, end=STOPS):
+    """The line that sums up the files that are served, after every change."""
     files = index["files"]
     missing = len(index["missing"])
     if files:
@@ -718,7 +736,145 @@ def serving_line(index):
         text += ", {} not served".format(files_text(missing))
     elif not files:
         text += ": the descriptions name none"
-    return text + ". Ctrl-C stops."
+    return text + "." + end
+
+
+# ----- Types -----
+
+_TYPE_NAME = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)/(msg|srv)/([A-Za-z][A-Za-z0-9_]*)\Z")
+_PRIMITIVES = frozenset((
+    "bool", "byte", "char", "float32", "float64", "int8", "uint8", "int16", "uint16", "int32", "uint32",
+    "int64", "uint64", "string", "wstring",
+))
+
+
+def definition_path(name, share_of):
+    """The file that defines a type, `package/msg/Name`: (path, package) or None.
+
+    A type's name is input from the network. Its three parts are names and
+    nothing else, so the path stays inside the folder of the package's msg or
+    srv files.
+    """
+    match = _TYPE_NAME.match(name)
+    share = share_of(match.group(1)) if match else None
+    if share is None:
+        return None
+    package, kind, short = match.groups()
+    return os.path.join(share, kind, short + "." + kind), package
+
+
+def nested_types(text, package):
+    """The message types that a definition's fields are of, as `package/msg/Name`, each once.
+
+    A line of a definition starts with the type, also a constant's. The rules
+    of the language are Conduit's to apply: a line that is no field names a type
+    that no package has.
+    """
+    names = []
+    for line in text.splitlines():
+        words = line.split("#", 1)[0].split()
+        if not words or words[0] == "---":
+            continue
+        short = re.split(r"[\[<]", words[0], maxsplit=1)[0]
+        if short in _PRIMITIVES:
+            continue
+        name = "/msg/".join(short.split("/")) if "/" in short else "{}/msg/{}".format(package, short)
+        if name not in names:
+            names.append(name)
+    return names
+
+
+class Definitions:
+    """The definitions of the types on the graph, each with those of every type inside it.
+
+    A type is served when its own definition and all of those inside it are
+    installed here; Conduit can read it only then. What was served stays, also
+    when the last node that used it is gone.
+    """
+
+    def __init__(self, share_of, room=MAX_TYPES, limit=MAX_TYPES_BYTES):
+        self._share_of = share_of
+        self._room = room
+        self._limit = limit
+        self._texts = {}
+        self._known = set()  # every name that was looked up, found or not
+        self._size = len(self.text().encode("utf-8"))
+        self.missing = []  # the names on the graph that are not served, in the order they came
+        self.left_out = 0  # how many more there was no room for
+
+    def update(self, names):
+        """Looks up the names that are new."""
+        for name in sorted(set(names) - self._known):
+            if len(self._known) >= 4 * self._room:
+                break  # the names are input from the network: no more than so many are kept
+            self._known.add(name)
+            if name.split("/")[1:2] not in (["msg"], ["srv"]):
+                continue  # the type of an action's topic or service, whose definition is the action's
+            found = self._closure(name)
+            if found is None:
+                self.missing.append(name)
+                continue
+            size = sum(self._entry_size(*item) for item in found.items())
+            if len(self._texts) + len(found) > self._room or self._size + size > self._limit:
+                self.left_out += 1
+                continue
+            self._texts.update(found)
+            self._size += size
+
+    def _closure(self, name):
+        """The definitions of a type and of every type inside it that are not served yet, or None."""
+        found = {}
+        names = [name]
+        while names:
+            name = names.pop()
+            if name in found or name in self._texts:
+                continue
+            where = definition_path(name, self._share_of)
+            data = None
+            if where is not None and len(found) < self._room:
+                data = load(where[0], MAX_DEFINITION_BYTES, (".msg", ".srv"))[0]
+            if data is None:
+                return None
+            found[name] = data.decode("utf-8", "replace")
+            names.extend(nested_types(found[name], where[1]))
+        return found
+
+    @staticmethod
+    def _entry_size(name, text):
+        """What an entry adds to the list, with the comma after it."""
+        return len(json.dumps({name: text}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) - 1
+
+    def __len__(self):
+        return len(self._texts)
+
+    @property
+    def size(self):
+        """The list's size in bytes: the last entry has no comma after it."""
+        return self._size - (1 if self._texts else 0)
+
+    def text(self):
+        """The list as Conduit reads it."""
+        return json.dumps(
+            {"version": WIRE_VERSION, "types": self._texts}, ensure_ascii=False, separators=(",", ":"),
+            sort_keys=True)
+
+
+def types_line(definitions):
+    """The line that sums up the types that are served."""
+    count = len(definitions)
+    left_out = ", {:,} left out: the list is full".format(definitions.left_out) if definitions.left_out else ""
+    return "Serving {} ({}) on {}{}.{}".format(
+        "1 type" if count == 1 else "{:,} types".format(count), size_text(definitions.size), TYPES_TOPIC, left_out,
+        STOPS)
+
+
+def missing_types_line(names):
+    """Which types on the graph are not installed here."""
+    shown = ", ".join(safe(name[:80]) for name in names[:5])
+    if len(names) > 5:
+        shown += " and {:,} more".format(len(names) - 5)
+    return "No definition here of {}: source the workspace that holds {}, then start this again.".format(
+        shown, "it" if len(names) == 1 else "them")
 
 
 # ----- The node -----
@@ -730,7 +886,8 @@ class Server:
     tested with stand-ins and imports nothing of ROS.
     """
 
-    def __init__(self, node, string_type, mesh_file_type, qos, catalog, out, now=time.monotonic, running=None):
+    def __init__(self, node, string_type, mesh_file_type, qos, catalog, definitions, out, now=time.monotonic,
+                 running=None):
         self._node = node
         self._running = running or (lambda: True)
         self._trouble = None
@@ -749,13 +906,21 @@ class Server:
         self._changed = []
         self._files = {}
         self._index_text = None
+        self._definitions = definitions
+        self._types = None  # the publisher of the definitions
+        # How many definitions the last list had, how many the last words were of, and of how many
+        # that are missing it was said.
+        self._types_sent = None
+        self._types_said = 0
+        self._missing_said = 0
         self._index = node.create_publisher(string_type, INDEX_TOPIC, qos)
         # An index with no file tells Conduit that the helper runs.
         self._publish_index()
 
     def tick(self):
-        """Called every TICK_SECONDS: finds new descriptions and serves what changed."""
+        """Called every TICK_SECONDS: finds new descriptions and types, and serves what changed."""
         self._safely(self._tick)
+        self._safely(self._serve_types)
 
     def read(self, topic, text):
         """A description arrived. One that says what the last one said changes nothing."""
@@ -846,9 +1011,40 @@ class Server:
             if self._descriptions[topic] is not None:
                 for line in description_lines(self._catalog, topic, *self._descriptions[topic], lost=lost):
                     self._say(line)
-        self._say(serving_line(self._catalog.index()))
+        if len(self._definitions):
+            self._types_said = len(self._definitions)
+            self._say(serving_line(self._catalog.index(), end=""))
+            self._say(types_line(self._definitions))
+        else:
+            self._say(serving_line(self._catalog.index()))
         if self._catalog.packages_not_found():
             self._say("A package that is not found: source the workspace that holds it, then start this again.")
+
+    def _serve_types(self):
+        """Publishes the definitions when there are more. The words wait for a look at the graph that
+        finds no more: the nodes of a robot appear one after another."""
+        graph = self._node.get_topic_names_and_types() + self._node.get_service_names_and_types()
+        # A name with an underscore first is hidden in ROS 2: Conduit does not list it either.
+        self._definitions.update(
+            kind for name, types in graph if not any(part.startswith("_") for part in name.split("/"))
+            for kind in types)
+        count = len(self._definitions)
+        if self._types is None:
+            self._types = self._node.create_publisher(self._string_type, TYPES_TOPIC, self._qos)
+        if count != self._types_sent:
+            # A list without a type tells Conduit that the helper runs.
+            message = self._string_type()
+            message.data = self._definitions.text()
+            self._types.publish(message)
+            self._types_sent = count
+            return
+        if count != self._types_said:
+            self._types_said = count
+            self._say(types_line(self._definitions))
+        missing = self._definitions.missing[self._missing_said:]
+        if missing:
+            self._missing_said += len(missing)
+            self._say(missing_types_line(missing))
 
     def _start(self, topic, filename, data):
         publisher = self._node.create_publisher(self._mesh_file_type, topic, self._qos)
@@ -931,7 +1127,8 @@ def serve(argv):
     )
     # Latched: a Conduit that connects later still gets the index and the files.
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE)
-    server = Server(node, String, MeshFile, qos, Catalog(ament_share), say, running=rclpy.ok)
+    server = Server(
+        node, String, MeshFile, qos, Catalog(ament_share), Definitions(ament_share), say, running=rclpy.ok)
     # A steady clock, so that simulation time does not stop the search.
     node.create_timer(TICK_SECONDS, server.tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
     try:
