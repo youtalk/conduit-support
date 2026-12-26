@@ -188,7 +188,8 @@ of the map's topic. Nothing moves, so a Dashboard that only watches can do it to
 </div>
 
 The menu has the item while a node of the host listens to `/initialpose` beside the map's topic, as
-AMCL and slam_toolbox do, or while the host lists AMCL's `/amcl_pose`.
+AMCL and slam_toolbox do, or while the host lists AMCL's `/amcl_pose`. From Conduit 3.4 a
+[3D panel](panel-3d.md) has it too.
 
 ## Navigation goals
 
@@ -238,6 +239,21 @@ ask Nav2 to stop ("Canceling goal…", then "Goal canceled"). A new goal cancels
 first, and leaving the Dashboard cancels it too. If Nav2 does not confirm, the banner says "Cancel
 not confirmed — check the robot"; if the link is lost, "Goal status unknown — the link was lost".
 Cancelling needs the link: a goal Nav2 has accepted runs on the robot.
+
+### Goals in 3D, and robots without Nav2
+
+From Conduit 3.4:
+
+- **A 3D panel takes goals** as a map does. It goes to **Top**, the view from above, while you place
+  one. A Dashboard with a map and a 3D panel uses the map, or the panel that fills the screen.
+- **A robot without Nav2** can take goals on a topic: Conduit publishes one
+  `geometry_msgs/PoseStamped`. Each topic a node listens to with this type is a **Navigation goal** row.
+  A topic named `goal_pose` or `goal` is used by itself when it is the only one. A topic does not
+  report progress, so the Dashboard says "Goal sent to …" and has no **Cancel goal**: have another way
+  to stop the robot, such as a [button](panels.md#buttons).
+- **Send Goals To** in the panel's menu chooses between several Nav2 servers or several topics.
+
+### Free time
 
 Without Conduit Plus, a goal on its way when the weekly free time runs out may finish, for at most
 5 more minutes ("Free time is up. The robot is finishing its goal (up to 5 min).") and is then

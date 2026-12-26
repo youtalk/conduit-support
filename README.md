@@ -89,6 +89,8 @@ New in Conduit 3.2:
 - Your robot's log (`/rosout`) as a panel, with a level, a node and a search.
 - Any topic's newest message, field by field, with its rate, its size and traffic, its QoS and the nodes that publish it.
 - [Buttons](docs/panels.md#buttons) that call your robot's services, such as "dock", or send to its topics, with **Hold to Send** for the ones that must not be pressed by accident.
+- [Any message type](docs/panels.md#which-message-types-conduit-can-read) of your robot, also its own: Conduit asks the robot how the type is defined, then plots it, draws its paths and objects in 3D, and calls its services.
+- [A file of a Dashboard](docs/robots.md#give-a-dashboard-to-somebody) to give to somebody else.
 - Plots that keep ten minutes: pinch for more or less time, drag into the past, and touch and hold to read every series.
 
 On the big screen of an iPad or a Mac, up to 16 panels fit side by side, one panel can fill the screen with others in corner windows over it, and your Dashboards are in the sidebar. A Mac also has the menu bar and ⌘ keyboard shortcuts. Moving a robot arm needs an iPhone or iPad.
