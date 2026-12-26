@@ -18,13 +18,13 @@ readonly PAIR_SUPPORTED_DISTROS="humble jazzy kilted lyrical rolling"
 # ghcr.io/youtalk/conduit-demo:<distro>-<version>. CONDUIT_DEMO_IMAGE, when set,
 # names the image for every distribution instead.
 readonly PAIR_DEMO_VERSION=0.3.1
-# --demo autoware: ghcr.io/youtalk/conduit-demo:autoware-<version>, on ROS 2 Jazzy.
-readonly PAIR_DEMO_AUTOWARE_VERSION=0.1.0
 # The container path: the version of the router images,
 # ghcr.io/youtalk/conduit-router:<distro>-<version>. CONDUIT_ROUTER_IMAGE, when
 # set, names the image for every distribution instead.
 readonly PAIR_ROUTER_VERSION=0.1.0
 readonly PAIR_DEFAULT_ROUTER_DISTRO=lyrical
+# --demo autoware: ghcr.io/youtalk/conduit-demo:autoware-<version>, on ROS 2 Jazzy.
+readonly PAIR_DEMO_AUTOWARE_VERSION=0.1.0
 
 # Exit codes: 0 connected, 1 environment not supported / user declined,
 # 2 not connected, 130 interrupted.
