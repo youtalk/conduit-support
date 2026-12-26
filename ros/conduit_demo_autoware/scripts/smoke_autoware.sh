@@ -46,7 +46,7 @@ done
 began=$(date +%s)
 docker run --rm -i --name "$CLIENT" --network host \
   -e ZENOH_CONFIG_OVERRIDE="mode=\"client\";connect/endpoints=[\"tcp/127.0.0.1:${PORT}\"]" \
-  "$IMAGE" python3 - "$STARTUP_S" < "$HERE/smoke_checks.py" || fail "a check, see above"
+  "$IMAGE" python3 - "$STARTUP_S" < "$HERE/smoke_checks.py" || fail "a check, see above (exit $?)"
 echo "checks: $(($(date +%s) - began)) s"
 echo "load while the car stands: $(docker stats --no-stream --format '{{.MemUsage}}, {{.CPUPerc}} of one processor' "$DEMO")"
 

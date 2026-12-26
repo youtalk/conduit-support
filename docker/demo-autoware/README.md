@@ -32,6 +32,9 @@ start.
 
 `docker stop` ends it (the image's stop signal is SIGINT).
 
+On amd64 the image is 1.2 GB to download and 3.5 GB unpacked. On a GitHub runner with four
+processors the demo takes about a quarter of one and 1 GB of memory while the car stands.
+
 ## What the car takes
 
 The car stands at its start in the mode Stop, and drives when it has a route and the mode

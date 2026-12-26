@@ -178,15 +178,20 @@ class Checks:
 def main():
     rclpy.init()
     checks = Checks(float(sys.argv[1]) if len(sys.argv) > 1 else 120.0)
-    for check in (checks.start, checks.road_users, checks.drive, checks.stop, checks.place):
-        began = time.monotonic()
-        try:
-            found = check()
-        except Failed as failure:
-            print(f'{check.__name__}: {failure}', flush=True)
-            return 1
-        print(f'{check.__name__}: {found} ({time.monotonic() - began:.0f} s)', flush=True)
-    return 0
+    try:
+        for check in (checks.start, checks.road_users, checks.drive, checks.stop, checks.place):
+            began = time.monotonic()
+            try:
+                found = check()
+            except Failed as failure:
+                print(f'{check.__name__}: {failure}', flush=True)
+                return 1
+            print(f'{check.__name__}: {found} ({time.monotonic() - began:.0f} s)', flush=True)
+        return 0
+    finally:
+        # A Zenoh session that is still open as the interpreter ends can crash it.
+        checks.node.destroy_node()
+        rclpy.shutdown()
 
 
 if __name__ == '__main__':
