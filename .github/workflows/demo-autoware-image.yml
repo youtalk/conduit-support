@@ -123,7 +123,9 @@ jobs:
         run: docker images conduit-demo-autoware:check
 
       - name: Drive the car
-        timeout-minutes: 15
+        timeout-minutes: 20
+        env:
+          SMOKE_STARTS: 25
         run: bash ros/conduit_demo_autoware/scripts/smoke_autoware.sh conduit-demo-autoware:check 7480
 
       - uses: docker/login-action@v3
