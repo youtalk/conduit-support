@@ -13,6 +13,8 @@ GOOD_CHECKIN='CHECKIN phone_ip=192.168.1.50 node=conduit_node namespace=conduit 
 LYRICAL_IMAGE='ghcr.io/youtalk/conduit-demo:lyrical-0.3.1'
 JAZZY_IMAGE='ghcr.io/youtalk/conduit-demo:jazzy-0.3.1'
 ROUTER_IMAGE='ghcr.io/youtalk/conduit-router:lyrical-0.1.0'
+AUTOWARE_IMAGE='ghcr.io/youtalk/conduit-demo:autoware-0.1.0'
+JAZZY_ROUTER_IMAGE='ghcr.io/youtalk/conduit-router:jazzy-0.1.0'
 ZENOH_CLIENT='ZENOH_CONFIG_OVERRIDE=mode="client";connect/endpoints=["tcp/127.0.0.1:7447"]'
 
 setup() {
@@ -424,4 +426,106 @@ STUB
   [ "$status" -eq 0 ]
   grep -q " $LYRICAL_IMAGE join\$" "$DOCKER_STUB/calls"
   has "&distro=rolling&"
+}
+
+# --demo autoware: a car with Autoware Core, always on the router's graph.
+
+@test "--demo autoware starts the Jazzy router, then the car on its graph" {
+  no_ros
+  run main --demo autoware --no-qr
+  [ "$status" -eq 0 ]
+  called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 $JAZZY_ROUTER_IMAGE"
+  called "pull $AUTOWARE_IMAGE"
+  # No patrol: that is the mobile robot's.
+  called "run -d --name conduit-demo --network container:conduit-router -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=0 -e $ZENOH_CLIENT $AUTOWARE_IMAGE join"
+  has "&distro=jazzy&domain=0&"
+  has "Getting the sample map from the Autoware documentation"
+  has "The Autoware nodes are starting on the router's graph."
+  has "https://conduit.direct/autoware/"
+  has "docker stop -t 30 conduit-demo && docker stop conduit-router"
+  lacks "demo robots"
+  lacks "robots-demo"
+}
+
+@test "--demo autoware leaves the graph of a PC with ROS 2 alone" {
+  run main --demo autoware --no-qr
+  [ "$status" -eq 0 ]
+  called "run -d --name conduit-demo --network container:conduit-router -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=0 -e $ZENOH_CLIENT $AUTOWARE_IMAGE join"
+  not_called '--network host'
+}
+
+@test "--demo autoware takes the options that follow it, in any order" {
+  no_ros
+  run main --distro jazzy --no-qr --demo autoware --checkin-port 7500
+  [ "$status" -eq 0 ]
+  has "%3A7500&token="
+}
+
+@test "--demo autoware runs on Jazzy only" {
+  no_ros
+  run main --demo autoware --distro lyrical --no-qr
+  [ "$status" -eq 1 ]
+  has "The Autoware demo runs on ROS 2 Jazzy."
+  not_called '^run '
+}
+
+@test "--demo with another word is refused" {
+  no_ros
+  run main --demo turtle --no-qr
+  [ "$status" -eq 1 ]
+  has "--demo takes autoware, or nothing for the demo robots."
+  not_called '^run '
+}
+
+@test "a map that cannot be downloaded skips the car and pairing continues" {
+  no_ros
+  echo 4 > "$DOCKER_STUB/join_exit"
+  echo "sample_map: no answer from the server" > "$DOCKER_STUB/join_log"
+  run main --demo autoware --no-qr
+  [ "$status" -eq 0 ]
+  has "The sample map could not be downloaded."
+  has "sample_map: no answer from the server"
+  has "The Autoware nodes were not added."
+  has "Connected to iPhone."
+  lacks "open the car's Dashboard"
+}
+
+@test "a graph with an Autoware of its own skips the car and lists the names" {
+  no_ros
+  echo 3 > "$DOCKER_STUB/join_exit"
+  echo "CONFLICT the topic /planning/trajectory" > "$DOCKER_STUB/join_log"
+  run main --demo autoware --no-qr
+  [ "$status" -eq 0 ]
+  has "already uses these names of the Autoware nodes:"
+  has "  the topic /planning/trajectory"
+  has "The Autoware nodes were not added, so they cannot disturb what runs here."
+}
+
+@test "a car that runs already is reused" {
+  no_ros
+  echo "$JAZZY_ROUTER_IMAGE" > "$DOCKER_STUB/images"
+  echo "true $JAZZY_ROUTER_IMAGE bridge" > "$(router_dir)/container"
+  echo "running 0" > "$(router_dir)/status"
+  printf '%s\n' '7447 0.0.0.0:7447' '7449 0.0.0.0:7449' > "$(router_dir)/ports"
+  echo "Started Zenoh router with id 0123456789abcdef" > "$(router_dir)/logs"
+  echo "true $AUTOWARE_IMAGE container:id-conduit-router" > "$DOCKER_STUB/container"
+  echo "running 0" > "$DOCKER_STUB/status"
+  printf '%s\n' RMW_IMPLEMENTATION=rmw_zenoh_cpp ROS_DOMAIN_ID=0 > "$DOCKER_STUB/env"
+  run main --demo autoware --no-qr
+  [ "$status" -eq 0 ]
+  not_called '^run '
+  has "The Autoware nodes are already running on the router's graph"
+  has "open the car's Dashboard"
+}
+
+@test "going from the demo robots to the car asks to stop both containers" {
+  no_ros
+  echo "true $ROUTER_IMAGE bridge" > "$(router_dir)/container"
+  echo "running 0" > "$(router_dir)/status"
+  echo "true $LYRICAL_IMAGE container:id-conduit-router" > "$DOCKER_STUB/container"
+  echo "running 0" > "$DOCKER_STUB/status"
+  run main --demo autoware --no-qr
+  [ "$status" -eq 1 ]
+  has "Stop it (docker stop -t 30 conduit-demo && docker stop conduit-router) and run this script again."
+  not_called '^run \|^rm '
 }
