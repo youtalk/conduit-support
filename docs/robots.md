@@ -34,7 +34,7 @@ with the topics and controls you saved.
 </div>
 
 No robot? [Try the demo robots](robots-demo.md): one command starts a simulated mobile robot and a
-simulated robot arm.
+simulated robot arm. Or [drive a car with Autoware](autoware.md).
 
 ## Demo videos
 

@@ -65,6 +65,7 @@ nav:
       - Robot arms: robots-arm.md
       - The robot's shape: robot-shape.md
       - Try the demo: robots-demo.md
+      - Drive a car with Autoware: autoware.md
   - Conduit Plus: plus.md
   - Help:
       - FAQ: faq.md
