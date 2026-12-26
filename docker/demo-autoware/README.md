@@ -47,13 +47,17 @@ Autonomous:
 | Mode: `mode` is 1 for Stop, 2 for Autonomous, 3 for Local | `/system/operation_mode/change_operation_mode` | `autoware_system_msgs/srv/ChangeOperationMode` |
 | Clear the route | `/api/routing/clear_route` | `autoware_adapi_v1_msgs/srv/ClearRoute` |
 
-- A goal within 45 degrees of its lane's direction moves to the middle of the lane
+- A goal moves to the middle of its lane and turns along it, whatever its own direction
   (`enable_correct_goal_pose`, off in Autoware's own parameters): a finger does not aim to
-  half a metre, and the planner refuses a goal from which a corner of the car leaves the lane.
+  half a metre. The planner refuses a goal off the lanes and one from which a corner of the car
+  leaves the lane. After a refused goal the route's state is UNSET.
 - Autoware takes a new goal when the car stands: it refuses to clear a route in use. After the
   mode Stop a new goal replaces the route, without clearing it first.
-- A few seconds after the car arrives its mode is Stop again.
-- The mode Stop stops the simulated car at once, because the gate shifts to Park.
+- After the car arrives its mode is Stop again.
+- The mode Stop stops the simulated car at once, because the gate shifts to Park. So does the
+  mode Local, in which nobody drives the car here.
+- Clearing the route changes its state only. The planner keeps its last trajectory, and in
+  the mode Autonomous the car drives along it until there is a new goal.
 
 ## The road users
 
