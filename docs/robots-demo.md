@@ -130,6 +130,9 @@ See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards 
   The demo makes it only while a Dashboard shows it.
 - Three small cubes (red, green and blue) and a tray are on a table within reach: try to pick one
   up and put it in the tray.
+- The cubes and the tray are markers as well (`/object_markers`), where the simulator has them.
+  With Conduit 3.3, open the menu of the arm's 3D panel, tap **Add Topic…** and pick the topic:
+  you see the arm and what it can pick up in one view, from any side, without a camera.
 
 Both robots report to `/diagnostics`, so a diagnostics panel on it lists both.
 
