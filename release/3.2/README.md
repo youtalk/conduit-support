@@ -1,6 +1,6 @@
 # Conduit 3.2: App Store Connect texts
 
-Drafts for Conduit 3.2.0 (locale en-US), not approved yet. Each file is one field, word for word:
+The texts of Conduit 3.2.0 (locale en-US), approved on 2026-12-26. Each file is one field, word for word:
 
 | File | Field | Platform |
 | --- | --- | --- |
