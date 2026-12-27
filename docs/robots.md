@@ -141,20 +141,21 @@ a Dashboard that has controls, the section is one row ("Controls: Mobile robot" 
 ### Send a vehicle
 
 From Conduit 3.4 **Controls · optional** has the button **Vehicle** while the host publishes the mode
-of a car that runs Autoware (`autoware_adapi_v1_msgs/msg/OperationModeState`). One tap on it adds what
-sends the car:
+of a car that runs Autoware (`autoware_adapi_v1_msgs/msg/OperationModeState`). It opens a list of what
+sends the car. Tap a row to add it:
 
-- A **navigation goal**, and the 3D panel it is placed on, with the lanes and the car. Tap the flag,
-  touch a lane and drag toward the heading. The car plans its route.
-- The buttons **Autonomous** and **Stop**. Autonomous starts the car, so it is
+- **Navigation goal** adds the goal and the 3D panel it is placed on, with the lanes and the car. Tap
+  the flag, touch a lane and drag toward the heading. The car plans its route.
+- **Autonomous, Stop** adds two buttons. Autonomous starts the car, so it is
   [Hold to Send](panels.md#buttons). Stop answers to a tap. Conduit adds the two together or, where
   the host does not offer both, neither.
+- **Clear Route** adds a button that clears the route of a car that stands.
 
 **Suggested** then lists the lanes, route and objects in 3D, and **Mode**, **Route** and **Speed** as
-chips. **Clear Route** is a row of its own.
+chips.
 
-A tap on **Vehicle** again takes the goal and the two buttons out, and the panels stay. The car keeps
-the mode it is in ([Safety](#safety)).
+**Remove** on a row takes that control out, and the panels stay. The car keeps the mode it is in
+([Safety](#safety)).
 
 ### Edit, rename and delete
 
