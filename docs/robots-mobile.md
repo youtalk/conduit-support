@@ -212,6 +212,9 @@ To send a goal:
 2. Touch the goal on the map and drag toward the way the robot should face. A tap without a drag
    points the goal away from the robot.
 
+From Conduit 3.3 two fingers zoom and move the map while the flag is up, and never send a goal: only a
+finger that is alone on the map until you lift it does.
+
 The flag is there while the goal's map is a tile or fills the screen, not while it is a corner
 window. It is dimmed until a map has arrived and Conduit sees the action on the host; without the
 action the banner says "This robot has no Nav2 NavigateToPose action". Tap the flag again to stop
