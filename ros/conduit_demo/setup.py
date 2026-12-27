@@ -27,6 +27,7 @@ setup(
     entry_points={
         'console_scripts': [
             'map_camera = conduit_demo.map_camera:main',
+            'camera_jpeg = conduit_demo.camera_jpeg:main',
             'battery = conduit_demo.battery:main',
             'initial_pose = conduit_demo.initial_pose:main',
             'patrol = conduit_demo.patrol:main',

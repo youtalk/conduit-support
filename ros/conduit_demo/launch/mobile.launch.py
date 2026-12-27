@@ -13,7 +13,7 @@ changed for the Conduit Robots demo:
 - initial_pose places the robot at tb3_sandbox's spawn point: the loopback simulator
   publishes no odometry, scan or transforms until it has an initial pose.
 - map_camera (/camera/image_raw, and JPEG on /camera/image_raw/compressed through
-  image_transport republish), battery (/battery_state) and teleop_twist_joy
+  camera_jpeg), battery (/battery_state) and teleop_twist_joy
   (/joy -> /cmd_vel, with Conduit's Joy layout) are added. The model's camera_link
   is the map camera's frame.
 - patrol:=true adds patrol: the robot drives laps around the pillars by itself while
@@ -148,14 +148,11 @@ def generate_launch_description():
     )
 
     map_camera_compressed = Node(
-        package='image_transport',
-        executable='republish',
+        package='conduit_demo',
+        executable='camera_jpeg',
         name='camera_compressed',
         output='screen',
-        parameters=[{'in_transport': 'raw', 'out_transport': 'compressed',
-                     'use_sim_time': False}],
-        remappings=[('in', '/camera/image_raw'),
-                    ('out/compressed', '/camera/image_raw/compressed')],
+        parameters=[{'image': '/camera/image_raw', 'use_sim_time': False}],
     )
 
     battery = Node(

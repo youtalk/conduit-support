@@ -35,7 +35,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-${ROS_DISTRO}-xacro \
     ros-${ROS_DISTRO}-ros-gz-sim \
     ros-${ROS_DISTRO}-ros-gz-bridge \
-    ros-${ROS_DISTRO}-compressed-image-transport \
     ros-${ROS_DISTRO}-gz-ros2-control \
     ros-${ROS_DISTRO}-controller-manager \
     ros-${ROS_DISTRO}-joint-state-broadcaster \
@@ -51,6 +50,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-${ROS_DISTRO}-moveit-resources-panda-description \
     ros-${ROS_DISTRO}-launch-param-builder \
     python3-numpy \
+    python3-opencv \
     libegl-mesa0 \
     libgl1-mesa-dri \
     && rm -rf /var/lib/apt/lists/*

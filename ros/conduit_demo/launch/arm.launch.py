@@ -12,7 +12,7 @@ mock-hardware Servo harness), so a Conduit arm profile fills itself in:
   hand controller's ParallelGripperCommand server;
 - ros_gz_bridge (config/gz_bridge.yaml): /clock, /wrist_camera/image_raw,
   /wrist_camera/camera_info, /head_camera/image_raw and /head_camera/camera_info;
-- image_transport republish for each camera: JPEG on /wrist_camera/image_raw/compressed
+- camera_jpeg for each camera: JPEG on /wrist_camera/image_raw/compressed
   and /head_camera/image_raw/compressed (sensor_msgs/CompressedImage);
 - robot_state_publisher (/robot_description, /tf, /tf_static with world -> panda_link0);
 - MoveIt Servo (servo_node) with moveit_servo's panda_simulated_config.yaml and
@@ -152,13 +152,11 @@ def launch_setup(context):
     def compressed(camera):
         # JPEG beside the raw image, with the raw image's stamps (Gazebo's clock).
         return Node(
-            package='image_transport',
-            executable='republish',
+            package='conduit_demo',
+            executable='camera_jpeg',
             name=f'{camera}_compressed',
             output='screen',
-            parameters=[{'in_transport': 'raw', 'out_transport': 'compressed'}, gazebo_clock],
-            remappings=[('in', f'/{camera}/image_raw'),
-                        ('out/compressed', f'/{camera}/image_raw/compressed')],
+            parameters=[{'image': f'/{camera}/image_raw'}, gazebo_clock],
         )
 
     def spawner(controller, *extra):
