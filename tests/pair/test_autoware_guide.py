@@ -27,13 +27,24 @@ def test_the_file_is_a_dashboard_an_app_of_3_4_reads():
     assert [panel["kind"] for panel in data["dashboard"]["panels"]] == ["scene", "buttons", "plot"]
 
 
-def test_the_guide_lists_what_the_dashboard_uses():
+# What Conduit's "Vehicle" looks for besides: the public services of the mode, and an earlier name.
+VEHICLE_ONLY = {
+    "/api/operation_mode/change_to_autonomous",
+    "/api/operation_mode/change_to_stop",
+    "/planning/scenario_planning/trajectory",
+}
+
+
+def test_the_guide_lists_what_vehicle_and_the_dashboard_use():
     guide = (ROOT / "docs/autoware.md").read_text()
     section = guide.split("## With your own Autoware")[1].split("\n## ")[0]
     listed = set(re.findall(r"`(/[^`]+)`", section))
-    assert listed == set(names(json.loads(FILE.read_text())))
+    assert listed == set(names(json.loads(FILE.read_text()))) | VEHICLE_ONLY
 
 
-def test_the_script_and_the_guide_give_the_same_command():
+def test_the_script_and_the_guide_give_the_same_steps():
     assert "pair.sh | bash -s -- --demo autoware" in (ROOT / "docs/autoware.md").read_text()
-    assert "https://conduit.direct/autoware/" in (ROOT / "pair/pair.sh").read_text()
+    script = (ROOT / "pair/pair.sh").read_text()
+    assert "https://conduit.direct/autoware/" in script
+    assert "Under Controls, tap Vehicle" in script
+    assert "Under **Controls · optional**, tap **Vehicle**." in (ROOT / "docs/autoware.md").read_text()

@@ -1,14 +1,14 @@
 ---
 title: Drive a car with Autoware
-description: One command gives you a simulated car with Autoware Core. Open the ready Dashboard on your iPhone, set a goal, and the car drives there.
+description: One command gives you a simulated car with Autoware Core. Connect your iPhone, tap Vehicle, set a goal, and the car drives there.
 ---
 
 # Drive a car with Autoware
 
 [Autoware](https://autoware.org/) is an open-source software stack for self-driving vehicles on
-ROS 2. Conduit has nothing made for it alone: the 3D panel, buttons, chips and goals of any
-[robot Dashboard](robots.md) show and drive a car as well. This page starts a simulated car on
-your computer and gives you a Dashboard for it that is ready to use.
+ROS 2. Conduit shows and drives such a car with what every [robot Dashboard](robots.md) is made
+of: a 3D panel, buttons, chips and a goal. One tap on **Vehicle** puts them together. This page
+starts a simulated car on your computer and drives it.
 
 ## What you need
 
@@ -33,7 +33,23 @@ planning simulator in the place of the car. A pedestrian, a bicycle, a car and a
 roads with it. There is no LiDAR in the simulator, so they come from a small program of the demo,
 not from Autoware's perception.
 
-## Open the Dashboard
+## Make the Dashboard
+
+1. In Conduit, open **Dashboards** and tap **New Dashboard**. **Add to Dashboard** opens.
+2. Under **Controls · optional**, tap **Vehicle**. The button is there while the host publishes
+   the mode its car drives in, so give a car that has just started a moment. Your Dashboard now
+   has a 3D panel with the lanes, the route, the planned trajectory and the road users, a
+   navigation goal, and the buttons **Autonomous** and **Stop**.
+3. Under **Suggested**, tap **Mode**, **Route** and **Speed**. Each becomes a chip at the top.
+4. On an iPhone, tap **Done**.
+
+**Clear Route** is a row of its own under the controls, for when you want it. A second tap on
+**Vehicle** takes the goal and the two buttons out, and the panels stay.
+
+### Or add it from a file
+
+The same Dashboard is also a file, with **Local** and **Clear Route** as buttons and the three
+chips in place:
 
 1. On the iPhone, tap [Autoware Core](dashboards/autoware-core.conduitdashboard){: download="Autoware Core.conduitdashboard" }
    and download the file.
@@ -41,24 +57,18 @@ not from Autoware's perception.
    **Add Dashboard**, with what the Dashboard shows and what each of its buttons sends.
 3. Tap **Add**, then open the new card **Autoware Core** in **Dashboards**.
 
-| Panel | What it shows |
-|---|---|
-| 3D | The lanes of the map, the route, the planned trajectory, the road users and the car |
-| Buttons | **Autonomous**, **Stop**, **Local** and **Clear Route** |
-| Chips | The mode, the state of the route and the speed |
-
 ## Drive
 
 1. Tap the flag. The 3D panel goes to **Top**, the view from above. Pinch to see more of the
    road, and move the picture with two fingers.
 2. Touch a lane ahead of the car and drag in the direction the lane runs. The route appears, and
-   its chip **state** says SET.
+   the chip **state** says SET.
 3. Hold **Autonomous** for a moment. The car drives to the goal. It stops for road users on its
    way, and the chip says ARRIVED at the end.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-goal.png" alt="The Autoware Core Dashboard on an iPhone while a goal is set: the lanes from above with the car, a road user and a blue arrow on the lane, and the four buttons below" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-autoware-goal.png" alt="The Dashboard from the file on an iPhone while a goal is set: the lanes from above with the car, a road user and a blue arrow on the lane, and the four buttons below" loading="lazy">
 <figcaption><strong>Set the goal</strong>Touch the lane and drag toward the heading.</figcaption>
 </figure>
 <figure>
@@ -79,8 +89,8 @@ Good to know:
   the goal again a little further along.
 - After the car arrives its mode is STOP again. Set the next goal and hold **Autonomous** again.
 - Autoware takes a new goal when the car stands. While it drives, tap **Stop** first.
-- **Stop** stops the simulated car at once. So does **Local**, the mode for a driver at the car,
-  because the demo has none.
+- **Stop** stops the simulated car at once. So does **Local** of the Dashboard from the file, the
+  mode for a driver at the car, because the demo has none.
 - You do not need **Clear Route** before a new goal. It clears the state of the route only:
   Autoware's planner keeps the last trajectory, and the car drives along it when you hold
   **Autonomous**. So set a new goal first. While the car drives, Autoware refuses to clear the
@@ -91,26 +101,32 @@ Good to know:
 
 ## With your own Autoware
 
-The Dashboard uses the names and the types of Autoware Core 1.9:
+**Vehicle** is in the list while a node publishes a topic of the type
+`autoware_adapi_v1_msgs/msg/OperationModeState`. It looks for these names, and what the host lacks
+is left out:
 
 | Part | Name |
 |---|---|
-| Map | `/map/vector_map_marker` |
+| Lanes | `/map/vector_map_marker` |
 | Route | `/planning/mission_planning/route_marker` |
-| Trajectory | `/planning/trajectory` |
+| Trajectory | `/planning/trajectory`, or `/planning/scenario_planning/trajectory` of earlier releases |
 | Road users | `/perception/object_recognition/objects` |
 | Goal | `/planning/mission_planning/goal` |
-| **Autonomous**, **Stop**, **Local** | `/system/operation_mode/change_operation_mode` |
+| **Autonomous**, **Stop** | `/api/operation_mode/change_to_autonomous` and `/api/operation_mode/change_to_stop` where the host has both, else `/system/operation_mode/change_operation_mode`. Conduit offers no **Autonomous** without a **Stop**. |
 | **Clear Route** | `/api/routing/clear_route` |
 | Mode, route, speed | `/api/operation_mode/state`, `/api/routing/state`, `/localization/kinematic_state` |
 
-Another version or setup of Autoware may use other names. The 3D panel then waits for its
-markers, a chip shows "—", the flag says that nothing listens to the goal's topic, and a button
-says "Not found". Add what you need in **Add to Dashboard**: a service that
-takes values, such as a mode, asks for them once, and the button sends them from then on.
+Anything else is a tap in **Add to Dashboard**: any topic a panel can show, and any service as a
+button. A service that takes values, such as a mode, asks for them once, and the button sends them
+from then on.
 
-- **On Humble, and over DDS on Jazzy and Kilted**, run the [mesh helper](robot-shape.md) on the computer
-  with Autoware. It also tells Conduit the types that those setups do not describe.
+The Dashboard from the file has the names of Autoware Core 1.9. With other names its 3D panel
+waits for its markers, a chip shows "—", the flag says that nothing listens to the goal's topic,
+and a button says "Not found".
+
+- **On Humble, and over DDS on Jazzy and Kilted**, those setups do not describe their types.
+  Conduit knows the ones Vehicle needs. For the others, and for the car's shape, run the
+  [mesh helper](robot-shape.md) on the computer with Autoware.
 - **A large point cloud map over Wi-Fi** may need a longer wait in your Zenoh router, see
   [Troubleshooting](troubleshooting.md).
 
@@ -136,6 +152,8 @@ The demo robots and the car use the same two containers, so stop one before you 
   on Jazzy. Stop both containers with the command the script shows, then run it again.
 - **The roads appear, but no car.** Autoware did not take its place at the start. Stop the car with the
   command above and run the script again.
+- **There is no Vehicle under Controls.** Conduit shows it once it hears the car. Check that the
+  app is online, and wait until the script says that the car is ready.
 - **The car does not leave.** Look at the chips: the route must be SET and the mode AUTONOMOUS. If
   a road user stands in front of it, the car waits.
 - For everything else see [Try the demo robots](robots-demo.md#troubleshooting).
