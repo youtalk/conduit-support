@@ -25,6 +25,8 @@ def test_the_file_is_a_dashboard_an_app_of_3_4_reads():
     data = json.loads(FILE.read_text())
     assert (data["format"], data["version"], data["name"]) == ("conduit-dashboard", 1, "Autoware Core")
     assert [panel["kind"] for panel in data["dashboard"]["panels"]] == ["scene", "buttons", "plot"]
+    # Its goal and its buttons are a car's, so Conduit lists them under Vehicle.
+    assert data["dashboard"]["controls"] == {"vehicle": {}}
 
 
 # What Conduit's "Vehicle" looks for besides: the public services of the mode, and an earlier name.

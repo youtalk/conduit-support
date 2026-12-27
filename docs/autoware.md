@@ -1,13 +1,13 @@
 ---
 title: Drive a car with Autoware
-description: One command gives you a simulated car with Autoware Core. Connect your iPhone, tap Vehicle, set a goal, and the car drives there.
+description: One command gives you a simulated car with Autoware Core. Connect your iPhone, add the car's controls, set a goal, and the car drives there.
 ---
 
 # Drive a car with Autoware
 
 [Autoware](https://autoware.org/) is an open-source software stack for self-driving vehicles on
 ROS 2. Conduit shows and drives such a car with what every [robot Dashboard](robots.md) is made
-of: a 3D panel, buttons, chips and a goal. One tap on **Vehicle** puts them together. This page
+of: a 3D panel, buttons, chips and a goal. The list of **Vehicle** has them in one place. This page
 starts a simulated car on your computer and drives it.
 
 ## What you need
@@ -36,20 +36,22 @@ not from Autoware's perception.
 ## Make the Dashboard
 
 1. In Conduit, open **Dashboards** and tap **New Dashboard**. **Add to Dashboard** opens.
-2. Under **Controls · optional**, tap **Vehicle**. The button is there while the host publishes
-   the mode its car drives in, so give a car that has just started a moment. Your Dashboard now
-   has a 3D panel with the lanes, the route, the planned trajectory and the road users, a
-   navigation goal, and the buttons **Autonomous** and **Stop**.
-3. Under **Suggested**, tap **Mode**, **Route** and **Speed**. Each becomes a chip at the top.
-4. On an iPhone, tap **Done**.
+2. Under **Controls · optional**, tap **Vehicle**. Its list opens. The button is there while the
+   host publishes the mode its car drives in, so give a car that has just started a moment.
+3. Tap **Navigation goal**. It adds the goal, and the 3D panel you place it in with the lanes, the
+   route, the planned trajectory and the road users.
+4. Tap **Autonomous, Stop**. The two buttons are added together.
+5. Under **Suggested**, tap **Mode**, **Route** and **Speed**. Each becomes a chip at the top.
+6. On an iPhone, tap **Done**.
 
-**Clear Route** is a row of its own under the controls, for when you want it. A second tap on
-**Vehicle** takes the goal and the two buttons out, and the panels stay.
+**Clear Route** is a row of the same list, for when you want it. **Remove** on a row takes that
+control out again, and the 3D panel stays. The button **Vehicle** itself only opens and closes the
+list, and says what your Dashboard has of it.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-vehicle.png" alt="Add to Dashboard on an iPhone with Vehicle picked under Controls: the rows Navigation goal, Autonomous, Stop and Clear Route, and under Suggested the lanes in 3D with a check mark and Mode, Route and Speed as chips to add" loading="lazy">
-<figcaption><strong>Vehicle</strong>What the tap added has a check mark, the rest is a plus away.</figcaption>
+<img class="conduit-shot" src="../assets/img/robots-autoware-vehicle.png" alt="Add to Dashboard on an iPhone with the list of Vehicle open under Controls: Navigation goal and Autonomous, Stop are added, Clear Route has a plus, and under Suggested the lanes in 3D have a check mark and Mode, Route and Speed a plus" loading="lazy">
+<figcaption><strong>Vehicle</strong>What the Dashboard has shows a check mark, the rest is a plus away.</figcaption>
 </figure>
 </div>
 
