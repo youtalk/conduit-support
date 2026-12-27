@@ -72,6 +72,13 @@ simulator's two hundred transform messages a second cost it about as much as the
 by `tests/demo/smoke/run.sh`, which sends as many, in `ros:<distro>-ros-base` containers on an
 x86 server.
 
+The arm has its objects as markers too: `object_markers` publishes the three cubes and the
+tray on `/object_markers` (`visualization_msgs/msg/MarkerArray`, boxes in `world`), so a 3D view
+shows what to pick up and where to put it, without a camera. The shapes and the colours are those
+of `worlds/demo_table.sdf`, and the poses are Gazebo's own, read with gz-transport: `ros_gz_bridge`
+would drop the models' names. The topic is latched. The markers go out at 20 Hz while a cube
+moves and once a second at rest, for about 6 % of one processor of an x86 server.
+
 The entrypoint starts the mesh helper (`meshes/meshes.py`, `/opt/conduit/meshes.py` in the
 image) beside the robots in every mode, so Conduit shows their real shape: it serves the mesh
 files that `/turtlebot3/robot_description` and `/robot_description` name, under
