@@ -38,7 +38,9 @@ In **Add to Dashboard**, tap a topic whose row says **3D**:
 
 When the Dashboard already has a 3D panel, the row asks: **New 3D Panel**, or **Add to 3D** to draw
 the topic together with what is there. **Add Topic…** in the panel's menu does the same from the
-panel. On a Dashboard with controls, **Suggested** lists the robot's point cloud too.
+panel. On a Dashboard with controls, **Suggested** lists the robot's point cloud and its robot model
+too. A robot's description (`robot_description`) in the list opens a 3D panel of that robot alone, so
+the arm of a host with two robots has a panel of its own.
 
 The panel is a tile, a corner window or full screen. You can drive the robot while it fills the
 screen, as you can with a picture or a map.
@@ -196,6 +198,7 @@ it count as usual (see [Conduit Plus](plus.md)).
 | "No TF map → velodyne" (with your frames) | TF has no way from the frame the panel draws in to the cloud's. Publish the missing transform, or set **Fixed frame** in **Frames…** |
 | "Waiting for points", then "No data — check Distribution / QoS" | The host lists the topic, but nothing arrives. A raw cloud may be too large for the network: try a [compressed one](#compressed-clouds) |
 | "Conduit can't read this compression" | The cloud is in a format Conduit does not have, or the message is damaged. Use zstd, zlib or Draco |
+| "/detections · Waiting for markers" in the caption | No marker has come yet. The panel shows the robot, the map and the scan meanwhile |
 | "This cloud has no x, y and z" | The message has no fields of these names |
 | "waffle · shapes only" or "panda · frames only" under **Robot Model** | The robot's mesh files are not on this device: [send them](#the-robot-model) |
 | "2 files missing" under **Robot Model** | The helper did not find these files on the robot. It prints the reason |

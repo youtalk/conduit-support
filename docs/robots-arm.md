@@ -97,12 +97,12 @@ Conduit reads the arm from the host.
   they move the arm in: "HOLD, Align, gripper · panda_link0" ("HOLD, Align" without a gripper
   action). Where the host has several Servo nodes, the row has a menu of them (**Servo node**):
   pick the one for this arm, and Conduit reads the arm again for it.
-- A Dashboard that still has its automatic name takes the robot's name from its URDF
-  (`<robot name="panda">`), or "Robot Arm".
+- A Dashboard that still has its automatic name is named "Robot Arm".
 - **Suggested** lists the arm's cameras where the host has them: "Wrist camera" (the host's one
   image topic, or `/wrist_camera/image_raw` among several) and "Head camera" (only
   `/head_camera/image_raw`), on the compressed topic where there is one. A tap adds the picture,
-  and its **Window** form puts it in a corner window.
+  and its **Window** form puts it in a corner window. "Robot model" (Conduit 3.3) adds a
+  [3D panel](panel-3d.md#the-robot-model) of the arm from its `robot_description`.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
@@ -131,7 +131,7 @@ and an empty Gripper action or Gripper joint is none. **Remove** at the end of t
 the arm controls out: the Dashboard keeps its panels and only watches. Edit adds nothing; another
 Servo node from the host's list is picked in Add to Dashboard.
 
-Picking **Mobile robot**, **Watch only** or another Servo node asks first when the arm's names
+Picking **Mobile robot** or another Servo node, or tapping **Robot arm** again, asks first when the arm's names
 were read on another day or typed in Edit: "Replace the robot arm controls?" or "Remove the robot
 arm controls?" ("The names set for this arm (its topics, its frame and its gripper) are not
 kept.").
@@ -437,7 +437,7 @@ Device Pose.
 | "Paused while a panel is open" | Something lies over the Dashboard ([What pauses the controls](#what-pauses-the-controls)). Close it and press HOLD again. |
 | "Device Pose: …" in red | Device Pose could not start, so HOLD, the gripper and Poses are unavailable. |
 | The arm moves the wrong way | You faced the robot when you tapped Align, or **Base frame** is not the frame Servo moves in. |
-| The Robot arm row shows `base_link` | The host published no SRDF or URDF when you picked Robot arm. Type **Base frame** in Edit, or start the nodes, pick **Watch only** and then **Robot arm** again. |
+| The Robot arm row shows `base_link` | The host published no SRDF or URDF when you picked Robot arm. Type **Base frame** in Edit, or start the nodes, tap **Robot arm** to take it out and tap it again. |
 | No **Poses** menu | No SRDF on `/robot_description_semantic`, a `move_group` in a namespace, or no states for the arm group ([Named poses](#named-poses)). |
 
 ## Servo overlay
