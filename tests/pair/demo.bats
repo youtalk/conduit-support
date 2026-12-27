@@ -442,6 +442,7 @@ STUB
   has "Getting the sample map from the Autoware documentation"
   has "The Autoware nodes are starting on the router's graph."
   has "Under Controls, tap Vehicle"
+  has 'In its list, tap "Navigation goal", "Autonomous, Stop" and the Suggested chips.'
   has "https://conduit.direct/autoware/"
   has "docker stop -t 30 conduit-demo && docker stop conduit-router"
   lacks "demo robots"
