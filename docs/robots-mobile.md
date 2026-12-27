@@ -53,13 +53,15 @@ Start as in [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Then, in
 </div>
 
 The next time Add to Dashboard opens, the section is one row, "Controls: Mobile robot" over "Joy
-on /joy"; tap it for the choice and the Navigation goal rows.
+on /joy"; tap it for the choice and the rows of the stick and the navigation goal.
 
 To send Joy to another topic, open **Edit** and change **Joy output** under **Controls**. An empty
 field is saved as `/joy`. **Remove** at the end of the **Controls** heading in Edit, or
 **Watch only** in Add to Dashboard, takes the controls out; the Dashboard keeps its panels and
 only watches. Watch only asks first while the Joy output is not `/joy` ("Remove the mobile robot
-controls?").
+controls?"). From Conduit 3.3 Watch only takes the navigation goal out as well, and **Remove** on
+the **Stick, controller, keys** row takes out the stick alone: the goal stays, and the plus on the
+row brings the stick back.
 
 A mobile robot saved in Conduit 3.0 opens as the Dashboard it became: its camera, its map (with
 its frames, LaserScan and Nav2 action), its speed and battery as chips, its diagnostics as a chip,
@@ -194,10 +196,10 @@ AMCL and slam_toolbox do, or while the host lists AMCL's `/amcl_pose`. From Cond
 ## Navigation goals
 
 A navigation goal sends the robot to a place you touch on its map, through Nav2's
-`nav2_msgs/action/NavigateToPose` action. It needs a map panel, and it works with or without
-Mobile robot controls.
+`nav2_msgs/action/NavigateToPose` action. It needs a map panel, and it works without the
+stick too.
 
-In Add to Dashboard, under the controls choice, each NavigateToPose action the host has is a
+In Add to Dashboard, under **Mobile robot**, each NavigateToPose action the host has is a
 **Navigation goal** row, such as "/navigate_to_pose · on the map of /map". Tap it: the goals go on
 the Dashboard's first map panel. From Conduit 3.2 the tap adds the host's map too where the
 Dashboard has none, and a Dashboard with Mobile robot and a map gets the goal by itself while the
