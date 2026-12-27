@@ -46,6 +46,13 @@ not from Autoware's perception.
 **Clear Route** is a row of its own under the controls, for when you want it. A second tap on
 **Vehicle** takes the goal and the two buttons out, and the panels stay.
 
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-autoware-vehicle.png" alt="Add to Dashboard on an iPhone with Vehicle picked under Controls: the rows Navigation goal, Autonomous, Stop and Clear Route, and under Suggested the lanes in 3D with a check mark and Mode, Route and Speed as chips to add" loading="lazy">
+<figcaption><strong>Vehicle</strong>What the tap added has a check mark, the rest is a plus away.</figcaption>
+</figure>
+</div>
+
 ### Or add it from a file
 
 The same Dashboard is also a file, with **Local** and **Clear Route** as buttons and the three
@@ -68,15 +75,15 @@ chips in place:
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-goal.png" alt="The Dashboard from the file on an iPhone while a goal is set: the lanes from above with the car, a road user and a blue arrow on the lane, and the four buttons below" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-autoware-goal.png" alt="The Dashboard on an iPhone after a goal was set: the streets from above with the route in a lighter shade, the car on it and a green mark at the goal, the chips STOP and SET, and the buttons Autonomous and Stop below" loading="lazy">
 <figcaption><strong>Set the goal</strong>Touch the lane and drag toward the heading.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-drive.png" alt="The same Dashboard while the car drives: the chips say AUTONOMOUS and SET, and the car follows its trajectory in 3D" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-autoware-drive.png" alt="The same Dashboard while the car drives: the chips say AUTONOMOUS and SET, and the car follows its trajectory toward a turn in 3D" loading="lazy">
 <figcaption><strong>On the way</strong>The chips show the mode, the route and the speed.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-3d.png" alt="The 3D panel full screen: the car before a crossing, its trajectory through the turn, an oncoming car and a pedestrian as boxes with their expected ways" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-autoware-3d.png" alt="The 3D panel full screen: the car at a crossing, its trajectory through the turn, the traffic lights of the map, and a pedestrian as a box with the way it is expected to take" loading="lazy">
 <figcaption><strong>Full screen</strong>Tap the 3D panel. The buttons stay at the top.</figcaption>
 </figure>
 </div>
