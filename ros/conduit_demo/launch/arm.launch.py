@@ -150,13 +150,15 @@ def launch_setup(context):
     )
 
     def compressed(camera):
-        # JPEG beside the raw image, with the raw image's stamps (Gazebo's clock).
+        # JPEG beside the raw image, with the raw image's stamps (Gazebo's clock). The node
+        # copies them and reads no clock itself: on use_sim_time it would handle every /clock
+        # message, about a thousand a second.
         return Node(
             package='conduit_demo',
             executable='camera_jpeg',
             name=f'{camera}_compressed',
             output='screen',
-            parameters=[{'image': f'/{camera}/image_raw'}, gazebo_clock],
+            parameters=[{'image': f'/{camera}/image_raw'}, wall_clock],
         )
 
     def spawner(controller, *extra):
