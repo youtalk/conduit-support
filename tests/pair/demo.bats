@@ -441,6 +441,7 @@ STUB
   has "&distro=jazzy&domain=0&"
   has "Getting the sample map from the Autoware documentation"
   has "The Autoware nodes are starting on the router's graph."
+  has "Under Controls, tap Vehicle"
   has "https://conduit.direct/autoware/"
   has "docker stop -t 30 conduit-demo && docker stop conduit-router"
   lacks "demo robots"
@@ -515,7 +516,7 @@ STUB
   [ "$status" -eq 0 ]
   not_called '^run '
   has "The Autoware nodes are already running on the router's graph"
-  has "open the car's Dashboard"
+  has "make a Dashboard for the car"
 }
 
 @test "going from the demo robots to the car asks to stop both containers" {
