@@ -50,7 +50,7 @@ list, and says what your Dashboard has of it.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-vehicle.png" alt="Add to Dashboard on an iPhone with the list of Vehicle open under Controls: Navigation goal and Autonomous, Stop are added, Clear Route has a plus, and under Suggested the lanes in 3D have a check mark and Mode, Route and Speed a plus" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-autoware-vehicle.png" alt="Add to Dashboard on an iPhone with the list of Vehicle open under Controls: Navigation goal and Autonomous, Stop are added, Clear Route has a plus, and under Suggested the lanes in 3D have a check mark and Mode and Route a plus" loading="lazy">
 <figcaption><strong>Vehicle</strong>What the Dashboard has shows a check mark, the rest is a plus away.</figcaption>
 </figure>
 </div>
