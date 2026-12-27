@@ -77,31 +77,33 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 1. Open **Dashboards** and tap **New Dashboard**. Conduit saves an empty Dashboard and opens it
    with **Add to Dashboard**.
 
-2. Under **Controls · optional**, pick **Mobile robot** or **Robot arm**.
+2. Under **Controls · optional**, tap **Mobile robot** or **Robot arm**. The button opens the
+   robot's list and adds nothing by itself: tap a row to add it, and **Remove** on the row to take it
+   out.
 
-    - **Mobile robot** adds its controls at once, online or offline. They send Joy on `/joy`
-      (the row says "Joy on /joy"); change the topic later in **Edit** (**Joy output**).
-    - **Robot arm** reads the arm from the robot when you pick it, so it needs Conduit online.
-      Offline, the list says so and offers **Go Online**. Until the host runs a MoveIt Servo node,
-      it says "Waiting for a MoveIt Servo node on the ROS 2 host…" and adds nothing; then it says
-      "Reading the arm from the robot…". Conduit takes the joint states, the Servo node's twist
+    - **Mobile robot**: **Stick, controller, keys** is there online and offline. It sends Joy on
+      `/joy` (the row says "Joy on /joy"); change the topic later in **Edit** (**Joy output**).
+    - **Robot arm**: **HOLD, Align, gripper** ("Servo on /servo_node") is there once the host runs a
+      MoveIt Servo node; until then the list says "Waiting for a MoveIt Servo node on the ROS 2
+      host…". Offline it offers **Go Online**. After the tap the list says "Reading the arm from the
+      robot…": Conduit takes the joint states, the Servo node's twist
       topic, command type service and status topic, and the gripper action from the host's topics
       (the one topic of each type, or among several the one with the usual name, such as
       `/joint_states` and `/servo_node/delta_twist_cmds`), and the base frame, the gripper joint and
       the gripper's open and closed positions from the robot's SRDF and URDF. A name Conduit does
       not find gets its usual name, and without a gripper action there is no gripper arc; **Edit**
-      changes them later. The row then says what the controls are, for example "/servo_node · HOLD,
-      Align, gripper · panda_link0". Where the host runs several Servo nodes, the row has a menu to
-      pick one. Pick Robot arm once the arm's nodes run.
+      changes them later. The row then names the frame the arm moves in too, for example "Servo on
+      /servo_node · panda_link0". Where the host runs several Servo nodes, each has a row.
 
     A Dashboard whose name is still the automatic one ("Dashboard", "Dashboard 2", …) takes the
     name of its controls, "Mobile Robot" or "Robot Arm". A name you gave it is kept.
 
-3. Add panels. While the Dashboard has controls, **Suggested** below them lists the panels a robot
-   usually has, each on the topic the host offers for it: a mobile robot's **Camera**, **Map**,
-   **Speed** (from the odometry) and **Battery**, an arm's **Wrist camera**, **Head camera** and
-   **Robot model**. A camera is suggested on its compressed topic (`/camera/image_raw/compressed`)
-   where the host publishes one.
+3. Add panels. **Suggested** in the same list has the panels the robot usually has, each on the topic
+   the host offers for it: a mobile robot's **Map**, **Camera**, **Speed** (from the odometry),
+   **Battery** and **Point cloud**, an arm's **Robot model**, **Wrist camera**, **Head camera** and
+   **Point cloud**. The first panel of a Dashboard gets the most room, so begin with the one you look
+   at most: the list has it at the top. A camera is suggested on its compressed topic
+   (`/camera/image_raw/compressed`) where the host publishes one.
    Nothing is added by itself: tap a row to add its panel. Every other topic that has a panel of
    its own, such as the diagnostics and the log (`/rosout`), is under **ROS 2 topics**, and this
    device's own topics are under **This Device**. From Conduit 3.2 the chips under the search field
@@ -113,25 +115,27 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 
 4. For navigation goals, tap the **Navigation goal** row of the Nav2 action under **Mobile robot**.
    Goals are placed on the Dashboard's first map panel; from Conduit 3.2 the tap adds the host's map
-   too where the Dashboard has none, and a Dashboard with Mobile robot and a map gets the goal by
-   itself while the host has one Nav2 action. From Conduit 3.3 only Mobile robot lists these rows:
-   picking Robot arm, or tapping Mobile robot again, takes the goal out of the Dashboard. To place
-   goals without a stick, tap **Remove** on the **Stick, controller, keys** row.
+   too where the Dashboard has none, and a Dashboard with the stick and a map gets the goal by
+   itself while the host has one Nav2 action. From Conduit 3.3 only Mobile robot lists these rows,
+   and a goal needs no stick: leave **Stick, controller, keys** out, or tap **Remove** on it.
 
 5. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with Controls · optional set to Mobile robot, the Navigation goal row and the suggested camera, map, odometry and battery panels" loading="lazy">
-<figcaption><strong>Add to Dashboard</strong>Mobile robot sends Joy on /joy; Suggested lists the panels a mobile robot usually has.</figcaption>
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">
+<figcaption><strong>Add to Dashboard</strong>Mobile robot lists the stick, the navigation goal and the panels a mobile robot usually has.</figcaption>
 </figure>
 </div>
 
-Picking the other robot replaces the controls the Dashboard has, and a tap on the picked one takes
-them out: the Dashboard keeps its panels and only watches. When the controls have names set for this robot (read from it earlier, or typed in Edit),
-Conduit asks first, for example "Replace the robot arm controls?". When Add to Dashboard opens on
-a Dashboard that has controls, the section is one row ("Controls: Mobile robot" over "Joy on
-/joy"); tap it for the whole choice.
+Each button says what the Dashboard has from its list, such as "Stick, goal, 2 panels", also while
+the list is closed. A Dashboard moves one robot: a control of the other one says "Replaces the robot
+arm controls" (or "mobile robot") and takes their place, and the panels stay. Without controls a
+Dashboard only watches. When the controls have names set for this robot (read from it earlier, or
+typed in Edit), Conduit asks before it takes them out, for example "Replace the robot arm
+controls?".
+
+Before Conduit 3.3 the button itself adds the controls, and a tap on the picked one takes them out.
 
 ### Edit, rename and delete
 
@@ -270,7 +274,7 @@ See [Conduit Plus](plus.md) for the plans.
 | "Needs a map panel" next to Navigation goal | Goals are placed on a map, and the host lists none: start the map's node, or add a map panel first |
 | "This robot has no Nav2 NavigateToPose action" | The host lists no `NavigateToPose` server under the Dashboard's action: Nav2 is not running, or **Navigation goal** in Edit names another action |
 | "Servo not found" in the arm's status | MoveIt Servo is not running, or the Servo names in Edit's **Controls** point at another node |
-| "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node yet. Start the arm's nodes: the controls are added once Servo runs |
+| "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node yet. Start the arm's nodes: the list offers the controls once Servo runs |
 | "Reading the robot clock from Joint states", or "Robot and device clocks are more than a day apart (simulation time?). HOLD is off." | HOLD waits for the robot clock: see [time sync](robots-arm.md#host-setup) |
 | "Robot arm controls need an iPhone or iPad" | This is a Mac: the arm's Dashboard shows its status and does not move it |
 | "Camera paused: use Conduit full screen" on an iPad | iPadOS pauses motion tracking while Conduit shares the screen with other apps. Use Conduit full screen |
