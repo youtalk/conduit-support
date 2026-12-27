@@ -19,7 +19,7 @@ of two control sets:
   are on the same screen. On a Mac, Robot arm controls only show the arm's status: moving the arm
   needs an iPhone or iPad. See [Teleoperate a robot arm](robots-arm.md).
 
-A Dashboard without controls (**Watch only**) shows its panels and drives nothing. Robots saved
+A Dashboard without controls shows its panels and drives nothing. Robots saved
 in Conduit 3.0 are kept: each is a card in **Dashboards** and opens as the Dashboard it became,
 with the topics and controls you saved.
 
@@ -95,13 +95,13 @@ Maker Arm that follows the iPhone through MoveIt Servo.
       pick one. Pick Robot arm once the arm's nodes run.
 
     A Dashboard whose name is still the automatic one ("Dashboard", "Dashboard 2", …) takes the
-    name of its controls: "Mobile Robot", or the arm's own name from its URDF ("panda"), or
-    "Robot Arm". A name you gave it is kept.
+    name of its controls, "Mobile Robot" or "Robot Arm". A name you gave it is kept.
 
-3. Add panels. While the Dashboard has controls, **Suggested** lists the panels a robot usually
-   has, each on the topic the host offers for it: a mobile robot's **Camera**, **Map**, **Speed**
-   (from the odometry) and **Battery**, an arm's **Wrist camera** and **Head camera**. A camera is
-   suggested on its compressed topic (`/camera/image_raw/compressed`) where the host publishes one.
+3. Add panels. While the Dashboard has controls, **Suggested** below them lists the panels a robot
+   usually has, each on the topic the host offers for it: a mobile robot's **Camera**, **Map**,
+   **Speed** (from the odometry) and **Battery**, an arm's **Wrist camera**, **Head camera** and
+   **Robot model**. A camera is suggested on its compressed topic (`/camera/image_raw/compressed`)
+   where the host publishes one.
    Nothing is added by itself: tap a row to add its panel. Every other topic that has a panel of
    its own, such as the diagnostics and the log (`/rosout`), is under **ROS 2 topics**, and this
    device's own topics are under **This Device**. From Conduit 3.2 the chips under the search field
@@ -115,8 +115,8 @@ Maker Arm that follows the iPhone through MoveIt Servo.
    Goals are placed on the Dashboard's first map panel; from Conduit 3.2 the tap adds the host's map
    too where the Dashboard has none, and a Dashboard with Mobile robot and a map gets the goal by
    itself while the host has one Nav2 action. From Conduit 3.3 only Mobile robot lists these rows:
-   picking Watch only or Robot arm takes the goal out of the Dashboard. To place goals without a
-   stick, tap **Remove** on the **Stick, controller, keys** row.
+   picking Robot arm, or tapping Mobile robot again, takes the goal out of the Dashboard. To place
+   goals without a stick, tap **Remove** on the **Stick, controller, keys** row.
 
 5. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
@@ -127,8 +127,8 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 </figure>
 </div>
 
-Picking the other control set replaces the one the Dashboard has, and **Watch only** takes it
-out. When the controls have names set for this robot (read from it earlier, or typed in Edit),
+Picking the other robot replaces the controls the Dashboard has, and a tap on the picked one takes
+them out: the Dashboard keeps its panels and only watches. When the controls have names set for this robot (read from it earlier, or typed in Edit),
 Conduit asks first, for example "Replace the robot arm controls?". When Add to Dashboard opens on
 a Dashboard that has controls, the section is one row ("Controls: Mobile robot" over "Joy on
 /joy"); tap it for the whole choice.

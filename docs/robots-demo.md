@@ -81,12 +81,13 @@ code appears: they start after the router does.
    the list offers). Conduit reads the arm from the demo: its
    Servo node, its joint states, its gripper and, from its SRDF and URDF, its base frame and the
    gripper's positions. The row then names the Servo node, `/servo_node`, and says "HOLD, Align,
-   gripper · panda_link0", and the Dashboard is named "panda", after the arm's URDF.
+   gripper · panda_link0", and the Dashboard is named "Robot Arm".
 3. If Conduit asks "Pause Sensors While Driving?", tap **Pause and Drive**: the arm's controls
    use ARKit, which needs the camera to itself, so this device's camera sensors (and Illuminance)
    pause while the Dashboard is open and start again when you leave it.
 4. Under **Suggested**, tap the rows of the wrist camera (`/wrist_camera/image_raw/compressed`)
-   and the head camera (`/head_camera/image_raw/compressed`).
+   and the head camera (`/head_camera/image_raw/compressed`), and the robot model
+   (`/robot_description`) for the arm in 3D.
 5. On an iPhone, tap **Done**.
 
 Nothing is typed by hand: the demo uses the usual names of a real robot, so Conduit finds them.
@@ -180,4 +181,4 @@ On a computer without ROS 2 the router container keeps running too; stop it afte
 - **Robot arm says "Waiting for a MoveIt Servo node on the ROS 2 host…".** The arm is still
   starting. Wait: the controls are added once its Servo node runs.
 - **The arm's row says "HOLD, Align · base_link".** The arm's descriptions were not up yet when
-  Robot arm read them. Pick **Watch only**, then **Robot arm** again.
+  Robot arm read them. Tap **Robot arm** to take it out, then tap it again.
