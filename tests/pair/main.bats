@@ -136,6 +136,22 @@ teardown() {
   grep -q 'router up' "$HOME/.cache/conduit/rmw_zenohd.log"
 }
 
+@test "the router gives a slow client a minute, and the shell's own settings win" {
+  zenoh_router_listening() { [[ -e "$BATS_TEST_TMPDIR/router" ]]; }
+  stub_zenohd "echo \$\$ > '$BATS_TEST_TMPDIR/zenohd.pid'; echo \"\$ZENOH_CONFIG_OVERRIDE\"; touch '$BATS_TEST_TMPDIR/router'; exec sleep 30"
+  unset XDG_CACHE_HOME ZENOH_CONFIG_OVERRIDE
+  local wait='transport/link/tx/queue/congestion_control/block/wait_before_close=60000000'
+  start_zenoh_router 7447
+  [ "$(cat "$HOME/.cache/conduit/rmw_zenohd.log")" = "$wait" ]
+  [ -z "${ZENOH_CONFIG_OVERRIDE+set}" ]
+
+  kill "$(cat "$BATS_TEST_TMPDIR/zenohd.pid")"
+  rm "$BATS_TEST_TMPDIR/router"
+  export ZENOH_CONFIG_OVERRIDE='listen/endpoints=["tcp/[::]:7447"]'
+  start_zenoh_router 7447
+  [ "$(cat "$HOME/.cache/conduit/rmw_zenohd.log")" = "$wait;$ZENOH_CONFIG_OVERRIDE" ]
+}
+
 @test "a router that does not start reports its log" {
   zenoh_router_listening() { return 1; }
   stub_zenohd "echo 'address already in use' >&2; exit 1"

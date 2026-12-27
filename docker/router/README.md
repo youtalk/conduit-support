@@ -14,7 +14,9 @@ not offered.
 
 ```bash
 docker run -d --name conduit-router --restart unless-stopped \
-  -p <router port>:7447 -p <check-in port>:7449 ghcr.io/youtalk/conduit-router:lyrical-<version>
+  -p <router port>:7447 -p <check-in port>:7449 \
+  -e ZENOH_CONFIG_OVERRIDE='transport/link/tx/queue/congestion_control/block/wait_before_close=60000000' \
+  ghcr.io/youtalk/conduit-router:lyrical-<version>
 ```
 
 - `pair.sh` waits for `Started Zenoh router` in the log, then runs the QR code and the check-in
@@ -23,6 +25,8 @@ docker run -d --name conduit-router --restart unless-stopped \
   `with-ros` sources ROS 2, because `docker exec` skips the entrypoint.
 - The Robots demo joins the router's graph with `--network container:conduit-router` and the
   demo image's `join` mode (`docker/demo/README.md`).
+- `ZENOH_CONFIG_OVERRIDE` gives a phone on a slow line 60 s, not 5, to take a large latched map
+  before the router closes its connection.
 - `--restart unless-stopped` brings the router back with Docker, on the same ports, so Conduit
   reconnects without pairing again. `docker stop conduit-router` stops it for good.
 
