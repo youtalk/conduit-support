@@ -1916,9 +1916,10 @@ container_causes() {
 demo_next_steps() {
   say ""
   if demo_is_autoware; then
-    say "Next, open the car's Dashboard in Conduit:"
-    say "  1. On the iPhone, open https://conduit.direct/autoware/ and tap the Dashboard there. In Conduit, tap Add, then open it."
+    say "Next, make a Dashboard for the car in Conduit:"
+    say "  1. In Dashboards, tap New Dashboard. Under Controls, tap Vehicle (tap Go Online first if Conduit is offline), then tap the Suggested chips."
     say "  2. Tap the flag, set a goal on a lane, then hold Autonomous: the car drives there. It takes a new goal when it stands."
+    say "  Step by step: https://conduit.direct/autoware/"
   else
     say "Next, add the two demo robots in Conduit, each as a Dashboard with controls:"
     say "  1. In Dashboards, tap New Dashboard. Under Controls, pick Mobile robot, then tap the Suggested panels."
