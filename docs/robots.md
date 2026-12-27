@@ -19,6 +19,9 @@ of two control sets:
   are on the same screen. On a Mac, Robot arm controls only show the arm's status: moving the arm
   needs an iPhone or iPad. See [Teleoperate a robot arm](robots-arm.md).
 
+From Conduit 3.4 there is a third, **Vehicle**, for a car that runs the open-source stack Autoware.
+It has no stick: you set a goal in 3D and hold **Autonomous**. See [Send a vehicle](#send-a-vehicle).
+
 A Dashboard without controls shows its panels and drives nothing. Robots saved
 in Conduit 3.0 are kept: each is a card in **Dashboards** and opens as the Dashboard it became,
 with the topics and controls you saved.
@@ -93,6 +96,8 @@ Maker Arm that follows the iPhone through MoveIt Servo.
       changes them later. The row then says what the controls are, for example "/servo_node · HOLD,
       Align, gripper · panda_link0". Where the host runs several Servo nodes, the row has a menu to
       pick one. Pick Robot arm once the arm's nodes run.
+    - **Vehicle** (Conduit 3.4) is a third button here while the host runs Autoware. See
+      [Send a vehicle](#send-a-vehicle).
 
     A Dashboard whose name is still the automatic one ("Dashboard", "Dashboard 2", …) takes the
     name of its controls, "Mobile Robot" or "Robot Arm". A name you gave it is kept.
@@ -132,6 +137,24 @@ them out: the Dashboard keeps its panels and only watches. When the controls hav
 Conduit asks first, for example "Replace the robot arm controls?". When Add to Dashboard opens on
 a Dashboard that has controls, the section is one row ("Controls: Mobile robot" over "Joy on
 /joy"); tap it for the whole choice.
+
+### Send a vehicle
+
+From Conduit 3.4 **Controls · optional** has the button **Vehicle** while the host publishes the mode
+of a car that runs Autoware (`autoware_adapi_v1_msgs/msg/OperationModeState`). One tap on it adds what
+sends the car:
+
+- A **navigation goal**, and the 3D panel it is placed on, with the lanes and the car. Tap the flag,
+  touch a lane and drag toward the heading. The car plans its route.
+- The buttons **Autonomous** and **Stop**. Autonomous starts the car, so it is
+  [Hold to Send](panels.md#buttons). Stop answers to a tap. Conduit adds the two together or, where
+  the host does not offer both, neither.
+
+**Suggested** then lists the lanes, route and objects in 3D, and **Mode**, **Route** and **Speed** as
+chips. **Clear Route** is a row of its own.
+
+A tap on **Vehicle** again takes the goal and the two buttons out, and the panels stay. The car keeps
+the mode it is in ([Safety](#safety)).
 
 ### Edit, rename and delete
 
@@ -271,6 +294,8 @@ See [Conduit Plus](plus.md) for the plans.
   link: a move running when Wi-Fi drops completes on the host, and after the reconnect Conduit
   keeps HOLD off until the arm has stopped, or for at most 30 s from the pick.
 - On a Mac, Robot arm controls send nothing to the arm.
+- **Vehicle** (Conduit 3.4): the car drives by itself and keeps the mode it is in. Letting go,
+  closing the Dashboard, leaving the app or losing the network does not stop it. Tap **Stop**.
 
 ## When something is wrong
 

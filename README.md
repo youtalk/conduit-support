@@ -81,6 +81,7 @@ New in Conduit 3.4:
 
 - [Any message type](docs/panels.md#which-message-types-conduit-can-read) of your robot, also its own: Conduit asks the robot how the type is defined, then plots it, draws its paths and objects in 3D, and calls its services.
 - [Goals](docs/robots-mobile.md#navigation-goals) and the initial pose set in 3D, and goals for robots without Nav2.
+- [Vehicle](docs/robots.md#send-a-vehicle), one tap for a car that runs Autoware: a goal in 3D, and buttons to start and stop it.
 - [A file of a Dashboard](docs/robots.md#give-a-dashboard-to-somebody) to give to somebody else.
 
 New in Conduit 3.3:
