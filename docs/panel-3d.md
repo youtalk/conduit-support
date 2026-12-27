@@ -38,9 +38,9 @@ In **Add to Dashboard**, tap a topic whose row says **3D**:
 
 When the Dashboard already has a 3D panel, the row asks: **New 3D Panel**, or **Add to 3D** to draw
 the topic together with what is there. **Add Topic…** in the panel's menu does the same from the
-panel. On a Dashboard with controls, **Suggested** lists the robot's point cloud and its robot model
-too. A robot's description (`robot_description`) in the list opens a 3D panel of that robot alone, so
-the arm of a host with two robots has a panel of its own.
+panel. Under **Controls · optional**, the lists of **Mobile robot** and **Robot arm** suggest the
+robot's point cloud and the arm's robot model too. A robot's description (`robot_description`) opens
+a 3D panel of that robot alone, so the arm of a host with two robots has a panel of its own.
 
 The panel is a tile, a corner window or full screen. You can drive the robot while it fills the
 screen, as you can with a picture or a map.
