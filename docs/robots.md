@@ -111,11 +111,12 @@ Maker Arm that follows the iPhone through MoveIt Servo.
    **Layers**) sets them by hand. [Dashboard panels](panels.md) tells what each panel shows and
    how to use it.
 
-4. For navigation goals, tap the **Navigation goal** row of the Nav2 action under the control
-   choice. Goals are placed on the Dashboard's first map panel; from Conduit 3.2 the tap adds the
-   host's map too where the Dashboard has none, and a Dashboard with Mobile robot and a map gets the
-   goal by itself while the host has one Nav2 action. A navigation goal works with either control
-   set, and with Watch only too.
+4. For navigation goals, tap the **Navigation goal** row of the Nav2 action under **Mobile robot**.
+   Goals are placed on the Dashboard's first map panel; from Conduit 3.2 the tap adds the host's map
+   too where the Dashboard has none, and a Dashboard with Mobile robot and a map gets the goal by
+   itself while the host has one Nav2 action. From Conduit 3.3 only Mobile robot lists these rows:
+   picking Watch only or Robot arm takes the goal out of the Dashboard. To place goals without a
+   stick, tap **Remove** on the **Stick, controller, keys** row.
 
 5. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
