@@ -102,6 +102,21 @@ What Conduit says about the connection and about a topic's data (also in Setting
 3. **Check Wi-Fi signal**: weak Wi-Fi causes repeated drops, especially with camera or LiDAR.
 4. **Restart publishing**: stop and start again in the app.
 
+### The connection drops each time a large map loads (Zenoh)
+
+**Problem**: A Dashboard shows a point cloud map of tens of megabytes. Conduit reconnects every few seconds and the map never comes.
+
+**Reason**: `rmw_zenohd` closes the connection when one message takes more than 5 seconds. A 28 MB map does on anything slower than about 45 Mbit/s.
+
+**Solution**: Start the router with a longer wait, 60 seconds here:
+
+```bash
+ZENOH_CONFIG_OVERRIDE='transport/link/tx/queue/congestion_control/block/wait_before_close=60000000' \
+  ros2 run rmw_zenoh_cpp rmw_zenohd
+```
+
+A router that the [pairing script](pair.md) starts has this setting, and so has the one in Conduit for Mac (3.4 or later). If a `conduit-router` container from before still runs, remove it with `docker rm -f conduit-router` and run the script again.
+
 ### "Network Unreachable"
 
 **Problem**: No network connectivity.

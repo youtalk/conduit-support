@@ -70,7 +70,9 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
 }
 
 router_run() {
-  echo "run -d --name conduit-router --restart unless-stopped -p $1:7447 -p $2:7449 ${3:-$ROUTER_IMAGE}"
+  echo "run -d --name conduit-router --restart unless-stopped -p $1:7447 -p $2:7449" \
+    "-e ZENOH_CONFIG_OVERRIDE=transport/link/tx/queue/congestion_control/block/wait_before_close=60000000" \
+    "${3:-$ROUTER_IMAGE}"
 }
 
 # running_router IMAGE ROUTER CHECKIN: a router container already runs.
