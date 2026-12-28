@@ -21,6 +21,7 @@ RECORDINGS
 • The list shows the size of a recording while it runs.
 
 FIXED
+• When the connection comes back while you hold the stick, a controller or a key, the robot waits until you let go and press again.
 • Zooming a map with two fingers while you place a navigation goal no longer sends the goal.
 • With the sidebar open on an iPad or a Mac, a map stays in the middle of what you see.
 • A new Dashboard stays open when its name changes, and its Open Sensors button opens Sensors.
