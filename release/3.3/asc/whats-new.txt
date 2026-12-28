@@ -5,7 +5,7 @@ THE 3D PANEL
 • Your robot from its robot_description: its shapes at once, and its meshes after one line that you run on the robot.
 • Markers of every kind, with their labels and meshes.
 • The map, the laser scan and Nav2's plans around the robot, with nothing to set up.
-• One finger turns the view, two fingers move and zoom it, and a double tap goes back. Top looks straight down, like a map.
+• One finger turns the view around what you touch, two fingers move and zoom it, and a double tap goes back. Top looks straight down, like a map.
 • The point cloud of your own iPhone or iPad Pro with LiDAR.
 
 ROBOT CONTROLS
@@ -22,7 +22,7 @@ RECORDINGS
 
 FIXED
 • When the connection comes back while you hold the stick, a controller or a key, the robot waits until you let go and press again.
-• Zooming a map with two fingers while you place a navigation goal no longer sends the goal.
+• Zooming a map keeps the place between your fingers where it is, and no longer sends a goal that you were placing.
 • With the sidebar open on an iPad or a Mac, a map stays in the middle of what you see.
 • A new Dashboard stays open when its name changes, and its Open Sensors button opens Sensors.
 • A sensor that does not start says why.
