@@ -62,8 +62,9 @@ chips in place:
 
 1. On the iPhone, tap [Autoware Core](dashboards/autoware-core.conduitdashboard){: download="Autoware Core.conduitdashboard" }
    and download the file.
-2. Open the file from Safari's downloads, or in the Files app. Conduit shows the page
-   **Add Dashboard**, with what the Dashboard shows and what each of its buttons sends.
+2. In Conduit, open the **Dashboards** tab, tap **Open File…** beside **New Dashboard** and pick the
+   file (Safari saves it in **Downloads**). Conduit shows the page **Add Dashboard**, with what the
+   Dashboard shows and what each of its buttons sends.
 3. Tap **Add**, then open the new card **Autoware Core** in **Dashboards**.
 
 ## Drive
