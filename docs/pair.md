@@ -55,7 +55,7 @@ With ROS 2 on the PC:
 
     RHEL rebuilds such as Rocky Linux and AlmaLinux count as RHEL. Install ROS 2 with the [official instructions](https://docs.ros.org/en/lyrical/Get-Started/Installation.html).
 
-- `RMW_IMPLEMENTATION` set to `rmw_zenoh_cpp` or `rmw_cyclonedds_cpp`. Fast DDS (the default when it is unset) works, but may drop or delay high-rate topics such as the camera and LiDAR.
+- `RMW_IMPLEMENTATION` set to `rmw_zenoh_cpp` or `rmw_cyclonedds_cpp`. With Fast DDS (the default when it is unset) the iPhone connects and topics arrive, but high-rate topics such as the camera and LiDAR may drop or lag, and a robot's buttons, navigation goals and arm controls get no answer ([why](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds)).
 - The iPhone and the PC on the same Wi-Fi, or on the same Tailscale tailnet.
 
 ## Run it
@@ -78,7 +78,7 @@ It installs nothing and never uses `sudo`. It asks before it changes anything ou
 
 ## What it asks
 
-- Whether to continue with Fast DDS, if that is your RMW (CycloneDDS is recommended).
+- Whether to continue with Fast DDS, if that is your RMW. CycloneDDS is recommended, and a Dashboard that calls services or sends goals needs it (or Zenoh).
 - Whether to add the iPhone as a discovery peer on this PC (DDS), and whether to add the matching line to `~/.bashrc`. The default answer to both is no.
 
 For Zenoh, if the router is not running, the script offers to start it in the background. The router keeps running after the script ends; the script prints its log file and the `kill` command that stops it. Answer no to start it yourself (`ros2 run rmw_zenoh_cpp rmw_zenohd`); the script then waits for it.
@@ -175,7 +175,7 @@ If nothing happens after you scan the QR code, the script prints what to check. 
 **Conduit is in the graph but no message arrived on `/tf_static`**
 
 - For DDS, shells that run ROS 2 nodes need the `export` line the script prints (or a new shell after adding it to `~/.bashrc`). Restart ROS 2 nodes that were already running and run `ros2 daemon stop`.
-- With Fast DDS, switch to CycloneDDS: `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`.
+- With Fast DDS, switch to CycloneDDS: `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`. Topics can arrive with Fast DDS while buttons, goals and the arm's controls [get no answer](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds).
 - If the iPhone's address changed, run the script again.
 
 No robot to try a Dashboard's controls with? See [Try the demo robots](robots-demo.md).

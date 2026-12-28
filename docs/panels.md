@@ -165,7 +165,9 @@ Dashboard's Buttons panel, or onto a new one.
 - Conduit never presses a button by itself, neither when a Dashboard opens nor when the link comes
   back.
 - "No response" means that no answer came within 5 seconds, "Not found" that the host does not list
-  the service or topic now. While Conduit is offline the buttons are dimmed.
+  the service or topic now. While Conduit is offline the buttons are dimmed. "No response" on every
+  button that calls a service, while buttons that send to a topic work, points to a host that runs
+  Fast DDS: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds).
 - As chips, the buttons are in reach while you drive. Full screen, the panel pauses the controls.
 
 A service with fields to fill, or of your robot's own type, cannot be a button yet.
