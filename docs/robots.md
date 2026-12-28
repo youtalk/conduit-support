@@ -188,6 +188,9 @@ From Conduit 3.4 **Share…** in the Dashboard's options menu (**…**) and in a
 a file of it (`.conduitdashboard`) and opens the share sheet. The file holds the panels, the buttons
 with their values and the controls. It holds no address of your robot and no connection settings.
 
+To open such a file, tap **Open File…** beside **New Dashboard** on the Dashboards tab and pick it. A
+tap on the file in the Files app opens it too, and on a Mac there is **File → Open File…** (⌘O).
+
 Whoever opens the file in Conduit sees the page **Add Dashboard**: what the Dashboard shows, what its
 controls send and what each of its buttons sends. **Add** saves it as a new Dashboard. Opening a file
 connects to nothing and presses nothing. Read **Its controls send** before you add a Dashboard you did

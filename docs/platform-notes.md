@@ -63,6 +63,7 @@ On a Mac the commands are in the menu bar. On an iPad with a keyboard, hold ⌘ 
 | Command | Key | What it does |
 |---|---|---|
 | File → **New Dashboard** | ⌘N | Makes a new Dashboard, as **New Dashboard** on the Dashboards tab does |
+| File → **Open File…** | ⌘O | Picks a Dashboard's file and shows what it holds before you add it (from Conduit 3.4) |
 | View → **Sensors**, **Dashboards**, **Recordings**, **Settings** | ⌘1 to ⌘4 | Opens that tab |
 | **Settings…** (in the app menu) | ⌘, | Opens the Settings tab |
 | Dashboard → **Add to Dashboard** | ⌘T | Opens **Add to Dashboard** for the open Dashboard |

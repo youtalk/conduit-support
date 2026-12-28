@@ -106,7 +106,7 @@ name AUTONOMOUS":
 
 - The **number** is a line, as every number.
 - The **name** is a band over the lines, with each name for as long as it was true. The legend and
-  the chip show the name alone. Touch and hold reads both, "2 AUTONOMOUS".
+  the chip show the name alone. Touch and hold reads both, "2: AUTONOMOUS".
 
 You pick the name yourself because a message does not say which of its constants belong to which
 field. Conduit offers the ones that fit. A value without a name shows its number.
@@ -163,7 +163,7 @@ Below it are the message's fields, in the order of the message definition:
 
 The panel refreshes four times a second, whatever the topic's rate.
 
-From Conduit 3.4 a number with a name in the message definition has it beside it ("mode 2 AUTONOMOUS").
+From Conduit 3.4 a number with a name in the message definition has it beside it ("mode 2: AUTONOMOUS").
 
 For a type that Conduit does not have, it [asks the robot](#which-message-types-conduit-can-read). Where
 the robot does not say, and before Conduit 3.4, the top is the same and the fields are not there:
@@ -206,7 +206,7 @@ From Conduit 3.4 a button calls any service, also one of your robot's own type. 
 **Add to Dashboard**: where it has fields to fill in, a form asks for them first.
 
 - Each field has a row: a switch, a number or a text. A field with names in the service's definition
-  has a menu with them (**1 STOP**, **2 AUTONOMOUS**, …), and **Other…** for a number without a name.
+  has a menu with them (**1: STOP**, **2: AUTONOMOUS**, …), and **Other…** for a number without a name.
 - The button sends these values each time. **Buttons…** in the panel's menu changes them. For two
   modes, make two buttons.
 - The button shows the service's answer for a few seconds: "✓" or "✕" with the message, or "✓ Done".
@@ -217,7 +217,7 @@ A field that is a list cannot be filled in: it is sent empty, or as zeros where 
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-button-request.png" alt="The form of a new button on an iPhone with the menu of the field command open: 0 STARTUP, 1 PAUSE, 2 RESUME and four more, and Other…" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-button-request.png" alt="The form of a new button on an iPhone with the menu of the field command open: 0: STARTUP, 1: PAUSE, 2: RESUME and four more, and Other…" loading="lazy">
 <figcaption><strong>A request</strong>The names a field can have come from the service's definition.</figcaption>
 </figure>
 <figure>
