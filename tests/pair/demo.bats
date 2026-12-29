@@ -10,8 +10,8 @@ load helpers
 ROUTE='1.1.1.1 via 192.168.1.1 dev wlp130s0f0 src 192.168.1.85 uid 1000'
 LAN_ADDR='3: wlp130s0f0    inet 192.168.1.85/24 scope global wlp130s0f0'
 GOOD_CHECKIN='CHECKIN phone_ip=192.168.1.50 node=conduit_node namespace=conduit device=iPhone app_version=3.0.0'
-LYRICAL_IMAGE='ghcr.io/youtalk/conduit-demo:lyrical-0.3.1'
-JAZZY_IMAGE='ghcr.io/youtalk/conduit-demo:jazzy-0.3.1'
+LYRICAL_IMAGE='ghcr.io/youtalk/conduit-demo:lyrical-0.4.1'
+JAZZY_IMAGE='ghcr.io/youtalk/conduit-demo:jazzy-0.4.1'
 ROUTER_IMAGE='ghcr.io/youtalk/conduit-router:lyrical-0.1.0'
 AUTOWARE_IMAGE='ghcr.io/youtalk/conduit-demo:autoware-0.1.0'
 JAZZY_ROUTER_IMAGE='ghcr.io/youtalk/conduit-router:jazzy-0.1.0'
@@ -86,7 +86,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   no_ros
   run main --demo --no-qr
   [ "$status" -eq 0 ]
-  called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 $ROUTER_IMAGE"
+  called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 -e ZENOH_CONFIG_OVERRIDE=$PAIR_ZENOH_SLOW_CLIENT $ROUTER_IMAGE"
   called "pull $LYRICAL_IMAGE"
   # On the router's graph the mobile robot patrols.
   called "run -d --name conduit-demo --network container:conduit-router -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=0 -e $ZENOH_CLIENT $LYRICAL_IMAGE join patrol:=true"
@@ -434,7 +434,7 @@ STUB
   no_ros
   run main --demo autoware --no-qr
   [ "$status" -eq 0 ]
-  called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 $JAZZY_ROUTER_IMAGE"
+  called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 -e ZENOH_CONFIG_OVERRIDE=$PAIR_ZENOH_SLOW_CLIENT $JAZZY_ROUTER_IMAGE"
   called "pull $AUTOWARE_IMAGE"
   # No patrol: that is the mobile robot's.
   called "run -d --name conduit-demo --network container:conduit-router -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=0 -e $ZENOH_CLIENT $AUTOWARE_IMAGE join"

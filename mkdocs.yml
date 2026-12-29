@@ -59,13 +59,19 @@ nav:
       - Recording (MCAP): recording.md
       - On-demand capture: on-demand-capture.md
       - Game controller teleop: teleop.md
-  - Robots:
-      - Overview: robots.md
-      - Mobile robots: robots-mobile.md
-      - Robot arms: robots-arm.md
-      - The robot's shape: robot-shape.md
-      - Try the demo: robots-demo.md
-      - Drive a car with Autoware: autoware.md
+  - Dashboards:
+      - Overview: dashboards.md
+      - Panels:
+          - All panels: panels.md
+          - Maps: panel-map.md
+          - 3D: panel-3d.md
+          - The robot's shape: robot-shape.md
+      - Controls:
+          - Mobile robot: mobile-robot.md
+          - Robot arm: robot-arm.md
+      - Try it:
+          - Demo robots: demo.md
+          - Autoware car: autoware.md
   - Conduit Plus: plus.md
   - Help:
       - FAQ: faq.md
@@ -95,8 +101,14 @@ markdown_extensions:
 plugins:
   - search
 
+# `mkdocs build --strict` fails on a link to a heading that is not there.
+validation:
+  links:
+    anchors: warn
+
 exclude_docs: |
   !.well-known/
 
 hooks:
   - scripts/sync_readme.py
+  - scripts/moved_pages.py

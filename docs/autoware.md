@@ -6,13 +6,13 @@ description: One command gives you a simulated car with Autoware Core. Connect y
 # Drive a car with Autoware
 
 [Autoware](https://autoware.org/) is an open-source software stack for self-driving vehicles on
-ROS 2. Conduit shows and drives such a car with what every [robot Dashboard](robots.md) is made
+ROS 2. Conduit shows and drives such a car with what every [Dashboard](dashboards.md) is made
 of: a 3D panel, buttons, chips and a goal. The list of **Vehicle** has them in one place. This page
 starts a simulated car on your computer and drives it.
 
 ## What you need
 
-- A Mac, or a Linux PC, with Docker, as for the [demo robots](robots-demo.md#what-you-need).
+- A Mac, or a Linux PC, with Docker, as for the [demo robots](demo.md#what-you-need).
   Neither ROS 2 nor Autoware is needed. The first start downloads 1.2 GB and takes about 4 GB of
   disk space. The car takes about 1 GB of memory and no GPU.
 - An iPhone or iPad with Conduit 3.4 on the same Wi-Fi as the computer. Conduit for Mac works too.
@@ -166,7 +166,7 @@ The demo robots and the car use the same two containers, so stop one before you 
   app is online, and wait until the script says that the car is ready.
 - **The car does not leave.** Look at the chips: the route must be SET and the mode AUTONOMOUS. If
   a road user stands in front of it, the car waits.
-- For everything else see [Try the demo robots](robots-demo.md#troubleshooting).
+- For everything else see [Try the demo robots](demo.md#troubleshooting).
 
 Autoware is a project of the [Autoware Foundation](https://autoware.org/). Conduit is not part of
 it.

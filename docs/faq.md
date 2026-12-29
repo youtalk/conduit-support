@@ -126,7 +126,7 @@ Supported RMW implementations:
 
 Set Settings → Distribution to match the host for either transport.
 
-The default RMW on every one of these distros is Fast DDS (`rmw_fastrtps_cpp`), so set `RMW_IMPLEMENTATION` explicitly. A Fast DDS host can discover Conduit over DDS, but may drop or delay high-rate topics such as the camera and LiDAR.
+The default RMW on every one of these distros is Fast DDS (`rmw_fastrtps_cpp`), so set `RMW_IMPLEMENTATION` explicitly. A Fast DDS host can discover Conduit over DDS and topics arrive, but it may drop or delay high-rate topics such as the camera and LiDAR, and services and actions do not work with it: a button that calls a service, a navigation goal and the arm's controls get no answer (see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds)).
 
 ### Why can't I see my topics in `ros2 topic list`?
 
@@ -195,6 +195,17 @@ On an iPad or a Mac, a USB webcam works as a camera too. Device Pose (Conduit 3)
 The **Sensors** tab lists only the sensors your kind of device can have: an iPad has no Proximity row, and a Mac lists the five above. A device without a LiDAR scanner keeps the LiDAR row, with the reason.
 
 See [Platform notes](platform-notes.md) for details per platform, and [Sensors and topics](sensors.md) for every topic, message type, rate and frame.
+
+### Which topics can a Dashboard show?
+
+Camera and depth pictures, maps with a laser scan, diagnostics, and plots of any numeric field. From Conduit 3.2 also the log (`/rosout`), Nav2's plans, costmaps and particles on the map, and the newest message of any topic. From Conduit 3.3 also point clouds, markers and the robot model in [a 3D panel](panel-3d.md). For a robot's own message types Conduit shows the rate, the size and the publishers: it cannot read their fields yet. Buttons call services such as `std_srvs/Trigger`. See [Dashboard panels](panels.md), with [the types Conduit can read](panels.md#which-message-types-conduit-can-read).
+
+### Where are the robots I saved in Conduit 3.0?
+
+In **Dashboards**: since Conduit 3.1 a robot is a [Dashboard](dashboards.md) with controls. Each robot you saved is a card there, and opens as the Dashboard it became, with the topics and controls you saved:
+
+- **A mobile robot**: its camera, its map (with its frames, LaserScan and Nav2 action), its speed, battery and diagnostics as chips, and [Mobile robot](mobile-robot.md) controls on its Joy output.
+- **A robot arm**: its wrist camera and head camera (on an iPhone the head camera as a corner window), its diagnostics as a chip, and [Robot arm](robot-arm.md) controls with the names you saved.
 
 ### How do I enable background mode?
 

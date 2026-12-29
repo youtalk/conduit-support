@@ -102,6 +102,21 @@ What Conduit says about the connection and about a topic's data (also in Setting
 3. **Check Wi-Fi signal**: weak Wi-Fi causes repeated drops, especially with camera or LiDAR.
 4. **Restart publishing**: stop and start again in the app.
 
+### The connection drops each time a large map loads (Zenoh)
+
+**Problem**: A Dashboard shows a point cloud map of tens of megabytes. Conduit reconnects every few seconds and the map never comes.
+
+**Reason**: `rmw_zenohd` closes the connection when one message takes more than 5 seconds. A 28 MB map does on anything slower than about 45 Mbit/s.
+
+**Solution**: Start the router with a longer wait, 60 seconds here:
+
+```bash
+ZENOH_CONFIG_OVERRIDE='transport/link/tx/queue/congestion_control/block/wait_before_close=60000000' \
+  ros2 run rmw_zenoh_cpp rmw_zenohd
+```
+
+A router that the [pairing script](pair.md) starts has this setting, and so has the one in Conduit for Mac (3.4 or later). If a `conduit-router` container from before still runs, remove it with `docker rm -f conduit-router` and run the script again.
+
 ### "Network Unreachable"
 
 **Problem**: No network connectivity.
@@ -447,6 +462,22 @@ Any time you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, `CYCLONEDDS_URI`, or 
   ```
 - Or switch the host to CycloneDDS (`export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`), which needs only the DDS range.
 - On WSL 2 with mirrored networking, the QR code script adds the Hyper-V firewall rule for 7000-7399 when the host uses Fast DDS. See [Windows (WSL)](pair.md#windows-wsl).
+
+### Buttons, goals and arm controls get no answer (Fast DDS)
+
+**Problem:** The host's nodes run Fast DDS (`rmw_fastrtps_cpp`, the default RMW) and Conduit is on DDS. Pictures, maps and plots show data and the stick drives, but a button that calls a service says "No response", a navigation goal ends with "Nav2 did not answer the goal", and the arm's status says "Servo not found" although MoveIt Servo runs.
+
+**Cause:** Conduit's DDS is CycloneDDS. Topics cross between CycloneDDS and Fast DDS; services and actions do not, because the two put the identity of a request in different places: CycloneDDS in front of the request's data, Fast DDS beside it. This is the same between ROS 2's own `rmw_cyclonedds_cpp` and `rmw_fastrtps_cpp`. A Fast DDS service that gets such a request refuses it or drops it, and never answers. Depending on the request's type it can also read the request with wrong values, so do not try a service this way to see what happens.
+
+**Solutions:**
+
+- Run the robot's nodes with CycloneDDS and keep Conduit on DDS. Set this in every terminal that starts a node or a `ros2` command, restart the nodes, then stop the ros2 daemon:
+  ```bash
+  export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+  ros2 daemon stop
+  ```
+- Or run them with Zenoh (`rmw_zenoh_cpp`, with a router) and set Conduit's **Transport** to Zenoh. See [Zenoh or DDS](transports.md).
+- A Dashboard that only watches topics, or only drives with the stick, works with Fast DDS as it is.
 
 ### Disconnect takes several seconds (DDS)
 

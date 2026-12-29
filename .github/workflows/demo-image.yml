@@ -6,7 +6,10 @@ name: Robots demo image
 #   <distro>            the latest release for that distribution
 # for linux/amd64 and linux/arm64.
 #
-# - Pull request touching the demo: build the Lyrical image for linux/amd64, no push.
+# - Pull request touching the demo: build each distribution's image for linux/amd64, no push,
+#   and run both robots' smoke scripts on it (ros/conduit_demo/scripts). Each distribution has
+#   its own releases of the robots' packages, so an image that works on one can fail on
+#   another, and a published version cannot be corrected.
 # - Tag demo-v<version> (for example demo-v0.1.0), or a manual run with that version on
 #   main: build every distribution natively on an amd64 and an arm64 runner, push each
 #   image by digest, then merge the two digests of each distribution into one
@@ -18,6 +21,7 @@ on:
       - "docker/demo/**"
       - "ros/conduit_demo/**"
       - "ros/conduit_teleop/**"
+      - "meshes/meshes.py"
       - ".github/workflows/demo-image.yml"
   push:
     tags:
@@ -42,10 +46,14 @@ env:
 
 jobs:
   check:
-    name: Build lyrical linux/amd64 (no push)
+    name: Build and smoke-test ${{ matrix.distro }} linux/amd64 (no push)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [jazzy, kilted, lyrical]
     steps:
       - uses: actions/checkout@v4
 
@@ -58,7 +66,11 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           df -h /
 
+      # The docker driver builds into the daemon that runs the smoke scripts: the image is
+      # not exported and loaded, which would take its size on the disk once more.
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker
 
       - name: Build
         uses: docker/build-push-action@v6
@@ -66,8 +78,17 @@ jobs:
           context: .
           file: docker/demo/Dockerfile
           platforms: linux/amd64
-          build-args: ROS_DISTRO=lyrical
+          build-args: ROS_DISTRO=${{ matrix.distro }}
+          tags: conduit-demo:check
           push: false
+
+      - name: Smoke-test the mobile robot
+        timeout-minutes: 15
+        run: bash ros/conduit_demo/scripts/smoke_mobile.sh conduit-demo:check 7470 130
+
+      - name: Smoke-test the arm
+        timeout-minutes: 25
+        run: bash ros/conduit_demo/scripts/smoke_arm.sh conduit-demo:check 7471 131
 
   version:
     name: Version
