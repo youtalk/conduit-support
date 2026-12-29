@@ -18,11 +18,11 @@ fingers, and it follows the robot.
 <figcaption><strong>Point cloud</strong>A LiDAR over the map, with the robot, Nav2's plans and the footprint.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/panel-3d-robot.png" alt="A 3D panel on an iPhone with a robot arm drawn from its mesh files" loading="lazy">
+<img class="conduit-shot" src="../assets/img/panel-3d-robot.png" alt="A 3D panel on an iPhone in full screen with a robot arm drawn from its mesh files" loading="lazy">
 <figcaption><strong>Robot model</strong>An arm in its real shape, moving with TF.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/panel-3d-markers.png" alt="A 3D panel on an iPhone with markers: boxes, spheres, cylinders, arrows, lines, points, meshes and a text" loading="lazy">
+<img class="conduit-shot" src="../assets/img/panel-3d-markers.png" alt="A 3D panel on an iPhone in full screen with markers: boxes, spheres, cylinders, arrows, lines, points, meshes and a text" loading="lazy">
 <figcaption><strong>Markers</strong>The marker types RViz draws.</figcaption>
 </figure>
 </div>
