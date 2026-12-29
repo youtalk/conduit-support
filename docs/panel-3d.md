@@ -53,6 +53,9 @@ screen, as you can with a picture or a map.
 | Come closer or go away | Pinch | Pinch on the trackpad, or turn the mouse's wheel |
 | Go back to the starting view | Double-tap | Double-click |
 
+- What is under your fingers stays under them: a pinch comes closer to it, two fingers take it along,
+  and one finger turns the view around it. That is a part of the robot, a marker, the points of a
+  cloud or the floor.
 - The view follows the robot. After you move it away, **Follow** brings it back to the robot, at the
   distance you set.
 - **3D** and **Top** in the panel's menu are the two ways to look. **Top** is from straight above,

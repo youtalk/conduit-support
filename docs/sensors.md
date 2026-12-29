@@ -55,7 +55,7 @@ A sensor's switch works at any time. Turned on, the sensor joins what runs: it i
 
 ### Pictures and graphs
 
-While a sensor runs, its card shows what it measures. A camera shows a live picture, and LiDAR its point cloud or depth image. IMU, Magnetic Field, Device Pose, Barometer, Illuminance, Proximity, Thermal, Battery and Game Controller show a small graph. GPS and Microphone have neither. Tap the picture or graph to see it full screen. In Low Power Mode and on a hot device the cards' pictures pause: tap one to see it full screen.
+While a sensor runs, its card shows what it measures. A camera shows a live picture, and LiDAR its point cloud or depth image. IMU, Magnetic Field, Device Pose, Barometer, Illuminance, Proximity, Thermal, Battery and Game Controller show a small graph. GPS and Microphone have neither. The picture or graph on a card changes every two seconds, to save power. Tap it to see it full screen at the sensor's own rate. In Low Power Mode and on a hot device the cards' pictures pause: tap one to see it full screen.
 
 These pictures and graphs, and a preview, use none of the free plan's weekly time. Sending a sensor's topics to a subscriber or recording them counts as usual (see [Conduit Plus](plus.md#what-counts-as-use)).
 
