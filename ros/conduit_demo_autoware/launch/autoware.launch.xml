@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Autoware Core driving the sample vehicle in the planning simulator: what
+  autoware_core.launch.xml starts, without sensing, localization, perception and RViz.
+  The simulator says where the car is, and road_users says who else is on the road.
+  `map` is the directory of the sample map (sample_map).
+-->
+<launch>
+  <arg name="map"/>
+  <!-- Where the car starts: in the east, on the lane that leads to the crossings. -->
+  <arg name="x" default="3839.6"/>
+  <arg name="y" default="73731.4"/>
+  <arg name="z" default="19.56"/>
+  <arg name="yaw" default="-2.661"/>
+
+  <arg name="vehicle" default="autoware_sample_vehicle"/>
+  <arg name="vehicle_config" default="$(find-pkg-share $(var vehicle)_description)/config"/>
+
+  <group scoped="false">
+    <include file="$(find-pkg-share autoware_global_parameter_loader)/launch/global_params.launch.py">
+      <arg name="use_sim_time" value="false"/>
+      <arg name="vehicle_model" value="$(var vehicle)"/>
+    </include>
+  </group>
+
+  <include file="$(find-pkg-share autoware_core_map)/launch/autoware_core_map.launch.xml">
+    <arg name="lanelet2_map_path" value="$(var map)/lanelet2_map.osm"/>
+    <arg name="map_projector_info_path" value="$(var map)/map_projector_info.yaml"/>
+    <arg name="pointcloud_map_path" value="$(var map)/pointcloud_map.pcd"/>
+    <arg name="pointcloud_map_metadata_path" value="$(var map)/pointcloud_map/metadata.yaml"/>
+  </include>
+  <include file="$(find-pkg-share autoware_core_planning)/launch/autoware_core_planning.launch.xml">
+    <arg name="is_simulation" value="true"/>
+    <arg name="mission_planner_param_path" value="$(find-pkg-share conduit_demo_autoware)/config/mission_planner.param.yaml"/>
+  </include>
+  <include file="$(find-pkg-share autoware_core_control)/launch/autoware_core_control.launch.xml">
+    <arg name="launch_command_gate" value="true"/>
+    <arg name="vehicle_info_param_file" value="$(var vehicle_config)/vehicle_info.param.yaml"/>
+  </include>
+  <include file="$(find-pkg-share autoware_core_vehicle)/launch/autoware_core_vehicle.launch.xml">
+    <arg name="vehicle_model" value="$(var vehicle)"/>
+    <arg name="sensor_model" value="autoware_sample_sensor_kit"/>
+  </include>
+  <include file="$(find-pkg-share autoware_core_api)/launch/autoware_core_api.launch.xml"/>
+
+  <!-- An initial pose goes the way it goes in a car: /initialpose, Autoware's API, this
+       initializer, and from there to the simulator instead of a localization. -->
+  <group>
+    <push-ros-namespace namespace="localization"/>
+    <include file="$(find-pkg-share autoware_pose_initializer)/launch/pose_initializer.launch.xml">
+      <arg name="user_defined_initial_pose/enable" value="false"/>
+      <arg name="user_defined_initial_pose/pose" value="[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]"/>
+      <arg name="ndt_enabled" value="false"/>
+      <arg name="gnss_enabled" value="false"/>
+      <arg name="ekf_enabled" value="false"/>
+      <arg name="yabloc_enabled" value="false"/>
+      <arg name="stop_check_enabled" value="false"/>
+    </include>
+  </group>
+
+  <include file="$(find-pkg-share autoware_simple_planning_simulator)/launch/simple_planning_simulator.launch.py">
+    <arg name="motion_publish_mode" value="full_motion"/>
+    <arg name="initial_engage_state" value="true"/>
+    <arg name="simulator_model_param_file" value="$(var vehicle_config)/simulator_model.param.yaml"/>
+    <arg name="vehicle_info_param_file" value="$(var vehicle_config)/vehicle_info.param.yaml"/>
+  </include>
+
+  <node pkg="conduit_demo_autoware" exec="road_users" output="screen">
+    <param name="map" value="$(var map)"/>
+    <param name="road_users" value="$(find-pkg-share conduit_demo_autoware)/config/road_users.yaml"/>
+  </node>
+  <node pkg="conduit_demo_autoware" exec="start" output="screen">
+    <param name="x" value="$(var x)"/>
+    <param name="y" value="$(var y)"/>
+    <param name="z" value="$(var z)"/>
+    <param name="yaw" value="$(var yaw)"/>
+  </node>
+</launch>

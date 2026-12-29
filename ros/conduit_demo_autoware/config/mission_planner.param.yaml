@@ -1,0 +1,16 @@
+# autoware_mission_planner's own parameters with one change: enable_correct_goal_pose moves
+# a goal to the middle of its lane. A finger does not aim to half a metre, and without this
+# the planner refuses a goal from which a corner of the car would leave the lane.
+/**:
+  ros__parameters:
+    map_frame: map
+    arrival_check_angle_deg: 45.0
+    arrival_check_distance: 1.0
+    arrival_check_duration: 1.0
+    goal_angle_threshold_deg: 45.0
+    enable_correct_goal_pose: true
+    reroute_time_threshold: 10.0
+    minimum_reroute_length: 30.0
+    consider_no_drivable_lanes: false
+    check_footprint_inside_lanes: true
+    allow_reroute_in_autonomous_mode: true
