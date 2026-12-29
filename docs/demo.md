@@ -5,7 +5,7 @@ description: One command gives you a simulated mobile robot and a simulated robo
 
 # Try the demo robots
 
-You do not need a robot to try [Robots](robots.md). The same command that
+You do not need a robot to try a [Dashboard](dashboards.md) with controls. The same command that
 [pairs your phone with a QR code](pair.md) can also start two simulated robots on your computer:
 
 - **A mobile robot**: a TurtleBot3 in a small map, with Nav2, a laser scan, a 3D LiDAR, a camera
@@ -21,7 +21,7 @@ robot, and in Settings → Help → **Try the Demo Robots**.
 
 ## Watch it first {: #demo-video }
 
-<div class="conduit-video conduit-video--short"><iframe src="https://www.youtube.com/embed/8vF1sXY3a68" title="Try Conduit Robots with the demo" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="conduit-video conduit-video--short"><iframe src="https://www.youtube.com/embed/8vF1sXY3a68" title="Try Conduit with the demo robots" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 
 ## What you need
 
@@ -97,7 +97,7 @@ code appears: they start after the router does.
 5. On an iPhone, tap **Done**.
 
 Nothing is typed by hand: the demo uses the usual names of a real robot, so Conduit finds them.
-See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards are cards in
+See [Make a Dashboard](dashboards.md#make-a-dashboard). Both Dashboards are cards in
 **Dashboards** from now on: tap a card to open it.
 
 ## What each robot shows
@@ -119,10 +119,10 @@ See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards 
   floor.
 - The stick drives the robot. For a navigation goal, tap the flag, then touch the goal on the map
   and drag toward the way the robot should face: Nav2 plans the route there, and **Cancel goal**
-  stops it. See [Drive a mobile robot](robots-mobile.md).
+  stops it. See [Drive a mobile robot](mobile-robot.md).
 - From Conduit 3.2, the map also shows the robot's footprint, and Nav2's plan while the robot drives
   to a goal. Under **Layers** in the map's menu, switch on **Global Costmap** and **Local Costmap** to see
-  what Nav2 keeps away from ([Nav2's layers](robots-mobile.md#nav2s-layers)). The demo robot always
+  what Nav2 keeps away from ([Nav2's layers](panel-map.md#nav2s-layers)). The demo robot always
   knows where it is, so it has no **Particles**; **Set Initial Pose…** moves the simulated robot to the
   place you drag.
 - The speed and battery plots and the diagnostics show live values. Pinch a plot for more time, and
@@ -131,7 +131,7 @@ See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards 
 ### The robot arm
 
 - Point the phone at the arm's front and tap **Align**. Then hold **HOLD** and move the phone:
-  the arm's hand follows, through MoveIt Servo. See [Teleoperate a robot arm](robots-arm.md).
+  the arm's hand follows, through MoveIt Servo. See [Teleoperate a robot arm](robot-arm.md).
 - **Poses** lists the arm's named poses (ready, extended and transport) and sends the arm there.
 - The gripper arc opens and closes the fingers, and shows how far they are open.
 - The wrist camera shows what the hand sees, and the head camera, above and behind the arm,

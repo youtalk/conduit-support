@@ -14,7 +14,7 @@ The easiest way to set up either one is [Connect with a QR code](pair.md) (Condu
 | Same LAN, and you don't want to run a router | **DDS** |
 | Network blocks multicast or isolates Wi-Fi clients | **Zenoh** (TCP) |
 
-The default RMW on Humble, Jazzy, Kilted, Lyrical and Rolling is Fast DDS (`rmw_fastrtps_cpp`), so set `RMW_IMPLEMENTATION` on the host. A Fast DDS host can discover Conduit over DDS, but may drop or delay high-rate topics such as the camera and LiDAR.
+The default RMW on Humble, Jazzy, Kilted, Lyrical and Rolling is Fast DDS (`rmw_fastrtps_cpp`), so set `RMW_IMPLEMENTATION` on the host. A Fast DDS host can discover Conduit over DDS and topics arrive, but it may drop or delay high-rate topics such as the camera and LiDAR, and services and actions do not work with it: a button that calls a service, a navigation goal and the arm's controls get no answer (see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds)).
 
 ## Side by side
 
