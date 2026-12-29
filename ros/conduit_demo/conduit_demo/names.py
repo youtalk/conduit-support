@@ -29,7 +29,7 @@ listed by name (DEMO_SERVICES). The mesh helper the demo runs (meshes.py) has on
 a mesh file, named after the file's hash, so its topics are listed by their prefix too
 (/conduit/meshes/): a helper the PC already runs has the same index topic, and Conduit
 reads one index. Listed from the Jazzy, Kilted and Lyrical images on 2026-11-11, with
-/points, /head_camera/points and the mesh helper's prefix added by hand since; the lists
+/points, /head_camera/points, /object_markers and the mesh helper's prefix added by hand since; the lists
 are their union, so a name the demo has on one distribution only (Nav2's lifecycle
 managers, for example: lifecycle_manager_navigation and the map server's before Lyrical,
 lifecycle_manager_nav2 on Lyrical) counts on every distribution.
@@ -136,6 +136,7 @@ DEMO_TOPICS = frozenset({
     '/map',
     '/map_server/transition_event',
     '/monitored_planning_scene',
+    '/object_markers',
     '/odom',
     '/optimal_trajectory',
     '/panda_arm_controller/controller_state',
