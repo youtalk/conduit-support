@@ -1,0 +1,2221 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+  
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, 3D, plots, diagnostics, the ROS 2 log, any topic's newest message, field by field, and buttons that call services.">
+      
+      
+      
+        <link rel="canonical" href="https://conduit.direct/panels/">
+      
+      
+        <link rel="prev" href="../dashboards/">
+      
+      
+        <link rel="next" href="../panel-map/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/img/app_icon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+
+  
+  <meta name="theme-color" content="#007AFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B0B0F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Conduit">
+  <meta property="og:title" content="Dashboard panels">
+  <meta property="og:description" content="What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, 3D, plots, diagnostics, the ROS 2 log, any topic's newest message, field by field, and buttons that call services.">
+  <meta property="og:url" content="https://conduit.direct/panels/">
+  <meta property="og:image" content="https://conduit.direct/assets/img/og-card-3-1.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Conduit Dashboards on a Mac, an iPad and an iPhone, showing a robot's cameras, map, plots and diagnostics">
+  <meta property="og:locale" content="en_US">
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dashboard panels">
+  <meta name="twitter:description" content="What each panel of a Conduit Dashboard shows and how to use it - pictures, maps, 3D, plots, diagnostics, the ROS 2 log, any topic's newest message, field by field, and buttons that call services.">
+  <meta name="twitter:image" content="https://conduit.direct/assets/img/og-card-3-1.png">
+  <meta name="twitter:image:alt" content="Conduit Dashboards on a Mac, an iPad and an iPhone, showing a robot's cameras, map, plots and diagnostics">
+
+  
+
+    
+      
+        <title>Dashboard panels - Conduit</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/css/conduit.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dashboard-panels" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Conduit" class="md-header__button md-logo" aria-label="Conduit" data-md-component="logo">
+      
+  <img src="../assets/img/app_icon.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Conduit
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dashboard panels
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="indigo"  aria-label="Follow the system appearance"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Follow the system appearance" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/youtalk/conduit-support" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    youtalk/conduit-support
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../pair/" class="md-tabs__link">
+          
+  
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../sensors/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../dashboards/" class="md-tabs__link">
+          
+  
+  
+  Dashboards
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../plus/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Conduit Plus
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../faq/" class="md-tabs__link">
+          
+  
+  
+  Help
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Conduit" class="md-nav__button md-logo" aria-label="Conduit" data-md-component="logo">
+      
+  <img src="../assets/img/app_icon.png" alt="logo">
+
+    </a>
+    Conduit
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/youtalk/conduit-support" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    youtalk/conduit-support
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pair/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect with a QR code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zenoh or DDS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mac-router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zenoh router on a Mac
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platform-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sensors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensors and topics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recording/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recording (MCAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../on-demand-capture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-demand capture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../teleop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game controller teleop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dashboards
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Panels
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Panels
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All panels
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    All panels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pictures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#corner-windows-and-picture-in-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corner windows and Picture in Picture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-message-types-conduit-can-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which message types Conduit can read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-is-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When something is wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../panel-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../panel-3d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../robot-shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The robot's shape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Controls
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Controls
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mobile-robot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mobile robot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../robot-arm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Robot arm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Try it
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Try it
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../demo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo robots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conduit Plus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../known-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Known issues
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Privacy policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pictures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#buttons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buttons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#corner-windows-and-picture-in-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corner windows and Picture in Picture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-message-types-conduit-can-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which message types Conduit can read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-is-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When something is wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="dashboard-panels">Dashboard panels</h1>
+<p>A Dashboard is made of panels. Each one shows a topic of your robot, or of this device. To add
+one, tap a topic in <strong>Add to Dashboard</strong>: the word at the end of its row says what the tap adds.</p>
+<p>From Conduit 3.2 the chips under the search field list one kind at a time: <strong>Pictures</strong>, <strong>Maps</strong>,
+<strong>3D</strong> (Conduit 3.3), <strong>Plots</strong>, <strong>Buttons</strong>, <strong>Diagnostics</strong>, <strong>Log</strong> or <strong>Messages</strong>, each with how many
+rows it has. A tap on the picked chip goes back to <strong>All</strong>, which lists everything by name.</p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Panel</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Picture</strong></td>
+<td>A <a href="#pictures">picture</a></td>
+<td><code>sensor_msgs/Image</code>, <code>sensor_msgs/CompressedImage</code></td>
+</tr>
+<tr>
+<td><strong>Map</strong>, <strong>Scan</strong></td>
+<td>A <a href="#maps">map</a> with the robot on it</td>
+<td><code>nav_msgs/OccupancyGrid</code>, <code>sensor_msgs/LaserScan</code></td>
+</tr>
+<tr>
+<td><strong>3D</strong></td>
+<td>A <a href="#3d">3D view</a> of clouds and markers (Conduit 3.3)</td>
+<td><code>sensor_msgs/PointCloud2</code>, <code>point_cloud_interfaces/CompressedPointCloud2</code>, <code>visualization_msgs/Marker</code>, <code>visualization_msgs/MarkerArray</code></td>
+</tr>
+<tr>
+<td><strong>Diagnostics</strong></td>
+<td>The <a href="#diagnostics">statuses</a>, worst first</td>
+<td><code>diagnostic_msgs/DiagnosticArray</code></td>
+</tr>
+<tr>
+<td><strong>Log</strong></td>
+<td>The <a href="#logs">log</a> of the robot's nodes (Conduit 3.2)</td>
+<td><code>rcl_interfaces/Log</code>, such as <code>/rosout</code></td>
+</tr>
+<tr>
+<td><strong>Plot</strong></td>
+<td>A <a href="#plots">graph</a> of numbers over time</td>
+<td>Any other type Conduit can read that has a number in it</td>
+</tr>
+<tr>
+<td><strong>Message</strong></td>
+<td>The <a href="#messages">newest message</a>, field by field (Conduit 3.2)</td>
+<td>Every other type</td>
+</tr>
+<tr>
+<td><strong>Button</strong></td>
+<td>A <a href="#buttons">button</a> that calls a service or sends to a topic (Conduit 3.2)</td>
+<td>Services of <code>std_srvs/Trigger</code>, <code>std_srvs/Empty</code> and <code>std_srvs/SetBool</code>, and topics of <code>std_msgs/Empty</code> and <code>std_msgs/Bool</code> that a node listens to</td>
+</tr>
+</tbody>
+</table>
+<p>How many panels fit depends on the display: up to 16 on an iPad or a Mac. A panel's menu sets its
+form:</p>
+<ul>
+<li><strong>Tile</strong>: its place in the grid.</li>
+<li><strong>Window</strong>: a corner window, which floats over the grid and over a panel that fills the screen.
+  Pictures, maps and 3D panels have it.</li>
+<li><strong>Chips</strong> or <strong>Chip</strong>: a small value in the row under the Dashboard's bar. A plot has one chip
+  per series, and a Buttons panel one per button; the diagnostics and a log have one.</li>
+<li><strong>Full Screen</strong>: the panel over the whole Dashboard. A tap on a tile does the same.</li>
+</ul>
+<p>While a picture, a map or a 3D panel fills the screen you can keep driving. Any other panel that
+fills the screen pauses the robot's controls ("Paused while a panel is open").</p>
+<p>In Conduit, <strong>Settings → Help → Gestures</strong> lists every gesture below.</p>
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-plot.png" alt="A plot of a robot's position on an iPhone, moved into the past: a line across the graph reads both series at 51.5 s ago, and a Now button is in the corner" loading="lazy">
+<figcaption><strong>Plot</strong>In the past, with both series read at one time.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-log.png" alt="The /rosout log of a Nav2 robot full screen on an iPhone, with the search field, and one line open to show the file and the line number it was logged from" loading="lazy">
+<figcaption><strong>Log</strong>A Nav2 robot's log, with one line open.</figcaption>
+</figure>
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-message.png" alt="The newest Odometry message full screen on an iPhone: 50.0 Hz, 724 B and 36.2 KB/s, its type, one reliable publisher, the node that publishes it, and its fields as a tree" loading="lazy">
+<figcaption><strong>Message</strong>The newest odometry, field by field, and what the topic takes on the network.</figcaption>
+</figure>
+</div>
+
+<h2 id="pictures">Pictures</h2>
+<ul>
+<li><strong>Pinch</strong> to zoom in or out (on a Mac also with the mouse's wheel) and <strong>drag</strong> to move the
+  picture.</li>
+<li><strong>Double-tap</strong> to zoom in on a point, and again to see the whole image.</li>
+<li><strong>Touch and hold</strong> (click and hold on a Mac) to read a pixel: where it is in the image, and its
+  value. A depth image gives its distance.</li>
+<li>A picture that fills the screen shows its topic, frame rate, latency, size and encoding at the top.</li>
+</ul>
+<h2 id="maps">Maps</h2>
+<p>A map draws an <code>OccupancyGrid</code>, the robot and its LaserScan. From Conduit 3.2 it also shows what
+Nav2 publishes around the map: the plans, the footprint, the costmaps and the localizer's
+particles. You can also tell the robot where it is. See
+<a href="../panel-map/">The map panel</a>.</p>
+<h2 id="3d">3D</h2>
+<p>From Conduit 3.3 a 3D panel draws the robot's point clouds and markers, and around them the robot
+model, the map as the floor, the laser scan and Nav2's plans. Drag to turn the view, drag with two
+fingers to move it, pinch to come closer, and double-tap to go back. See
+<a href="../panel-3d/">The 3D panel</a>.</p>
+<h2 id="plots">Plots</h2>
+<p>A plot draws any numeric fields as lines, several series in one graph. <strong>Add Series…</strong> in its menu
+picks the topic and the field.</p>
+<p>From Conduit 3.2 a plot keeps the last ten minutes, and your fingers move through them. This works
+on a tile as well as full screen:</p>
+<table>
+<thead>
+<tr>
+<th>To</th>
+<th>On iPhone and iPad</th>
+<th>On a Mac</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show more or less time, from 5 seconds to 10 minutes</td>
+<td>Pinch</td>
+<td>Pinch on the trackpad, or turn the mouse's wheel</td>
+</tr>
+<tr>
+<td>Go back in time</td>
+<td>Drag sideways</td>
+<td>Drag sideways, or move two fingers on the trackpad</td>
+</tr>
+<tr>
+<td>Read every series at one time</td>
+<td>Touch and hold, then move your finger</td>
+<td>Click and hold, then move the pointer</td>
+</tr>
+<tr>
+<td>Return to the newest values</td>
+<td>Tap <strong>Now</strong>, or double-tap</td>
+<td>Click <strong>Now</strong>, or double-click</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>In the past the plot stands still, and new values keep arriving behind it.</li>
+<li>Conduit reads a plot's topic only while the plot is on screen. The time in between is a break in
+  the line.</li>
+<li><strong>Roll, pitch and yaw</strong>: under a quaternion field, such as an odometry's <code>orientation</code>, the list
+  of fields has three more entries. They plot the rotation as angles, in degrees.</li>
+<li>The time a plot shows is kept on this device once you have pinched it.</li>
+</ul>
+<h2 id="logs">Logs</h2>
+<p>A Log panel (Conduit 3.2) shows what the robot's nodes log, as RViz's or rqt's log view does. Tap
+<code>/rosout</code> under <strong>ROS 2 topics</strong> to add it.</p>
+<ul>
+<li>A line has the time, the level (<strong>D</strong>ebug, <strong>I</strong>nfo, <strong>W</strong>arn, <strong>E</strong>rror, <strong>F</strong>atal), the node
+  and the text. The newest line is at the bottom.</li>
+<li><strong>Level</strong> in the panel's menu sets the lowest level it shows ("Info and above" at first), and
+  <strong>Node</strong> shows one node only.</li>
+<li>Full screen, <strong>Search log</strong> finds words in the text and in the node's name. Tap a line to see the
+  file, the function and the line number it was logged from. Touch and hold it (right-click on a
+  Mac) for <strong>Copy</strong>.</li>
+<li>At its bottom the log follows the newest line. Scrolled up it stays where it is, and the capsule
+  ("↓ 4 new lines") leads back.</li>
+<li>As a chip, the log counts the warnings and errors that came since you last had it full screen.</li>
+<li>A gray row marks what the log does not hold: "not on screen 12:01:20 to 12:01:25", "offline since
+  12:01:20", "1,234 lines skipped".</li>
+</ul>
+<p>The panel keeps the newest 2,000 lines that pass its level and node.</p>
+<h2 id="messages">Messages</h2>
+<p>A Message panel (Conduit 3.2) answers what you would ask <code>ros2 topic echo</code>, <code>ros2 topic hz</code>,
+<code>ros2 topic info</code> and <code>ros2 topic bw</code>, for any topic.</p>
+<ul>
+<li><strong>A topic without a panel of its own</strong>, such as <code>/tf</code>, has the word "Message" at the end of its
+  row. Tap it.</li>
+<li><strong>A topic that has one</strong>, such as an odometry: touch and hold its row (right-click on a Mac) and
+  choose <strong>Add as Message</strong>.</li>
+</ul>
+<p>The top of the panel shows how often the topic arrives ("30.0 Hz"), the size of its newest message
+("921.6 KB") and what the topic takes a second ("27.6 MB/s"), then its type, how many publishers it
+has with their QoS, and the nodes that publish it. A topic that was sent once shows how long ago
+that was. A narrow tile leaves out the last values of the first line.</p>
+<p>Below it are the message's fields, in the order of the message definition:</p>
+<ul>
+<li>Full screen, tap a field to fold or unfold it. An array says how many values it has, and lists
+  them 20 at a time.</li>
+<li>A time also says how long ago it was, and a quaternion has a line with roll, pitch and yaw in
+  degrees.</li>
+<li>Touch and hold a field (right-click on a Mac) for <strong>Copy</strong>, which takes its path and its value.</li>
+</ul>
+<p>The panel refreshes four times a second, whatever the topic's rate.</p>
+<p>For a type that Conduit does not have, the top is the same and the fields are not there: "Conduit
+can't read this type yet."</p>
+<h2 id="buttons">Buttons</h2>
+<p>A Buttons panel (Conduit 3.2) has up to eight buttons that call your robot's services or send to its
+topics. Pick <strong>Buttons</strong> in <strong>Add to Dashboard</strong> and tap a service: its button goes onto the
+Dashboard's Buttons panel, or onto a new one.</p>
+<table>
+<thead>
+<tr>
+<th>Calls or sends to</th>
+<th>Looks like</th>
+<th>Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A <code>std_srvs/Trigger</code> service</td>
+<td>A push button</td>
+<td>"✓" or "✕" with the answer's message</td>
+</tr>
+<tr>
+<td>A <code>std_srvs/Empty</code> service</td>
+<td>A push button</td>
+<td>"✓ Done"</td>
+</tr>
+<tr>
+<td>A <code>std_srvs/SetBool</code> service</td>
+<td>A switch</td>
+<td>The value the robot last acknowledged</td>
+</tr>
+<tr>
+<td>A <code>std_msgs/Empty</code> topic</td>
+<td>A push button</td>
+<td>"Sent"</td>
+</tr>
+<tr>
+<td>A <code>std_msgs/Bool</code> topic</td>
+<td>A switch</td>
+<td>The value you last sent</td>
+</tr>
+</tbody>
+</table>
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/panels-buttons.png" alt="A robot's camera over a Buttons panel on an iPhone: dock has just answered Docking started, enable_motors is a switch that is on, and horn sends to a topic" loading="lazy">
+<figcaption><strong>Buttons</strong>Two services and a topic, one of them just answered.</figcaption>
+</figure>
+</div>
+
+<ul>
+<li>A tap sends at once. <strong>Buttons…</strong> in the panel's menu renames, moves and removes buttons, and turns
+  on <strong>Hold to Send</strong> for a button that must not be pressed by accident: it sends after you have held
+  it for 0.6 seconds.</li>
+<li>A switch that does not know its value yet asks for <strong>On</strong> or <strong>Off</strong>.</li>
+<li>Conduit never presses a button by itself, neither when a Dashboard opens nor when the link comes
+  back.</li>
+<li>"No response" means that no answer came within 5 seconds, "Not found" that the host does not list
+  the service or topic now. While Conduit is offline the buttons are dimmed. "No response" on every
+  button that calls a service, while buttons that send to a topic work, points to a host that runs
+  Fast DDS: see <a href="../troubleshooting/#buttons-goals-and-arm-controls-get-no-answer-fast-dds">Troubleshooting</a>.</li>
+<li>As chips, the buttons are in reach while you drive. Full screen, the panel pauses the controls.</li>
+</ul>
+<p>A service with fields to fill, or of your robot's own type, cannot be a button yet.</p>
+<h2 id="diagnostics">Diagnostics</h2>
+<p>The statuses of a <code>DiagnosticArray</code>, the worst first. As a chip it reads "2 WARN" or "Diagnostics
+OK".</p>
+<h2 id="corner-windows-and-picture-in-picture">Corner windows and Picture in Picture</h2>
+<ul>
+<li><strong>Window</strong> in the menu of a picture, a map or a 3D panel makes it a corner window: it floats over
+  the grid and over a panel that fills the screen, so a camera stays in view while the map fills the
+  screen. A corner window never rests over a mobile robot's stick, its <strong>Cancel goal</strong> button or its
+  banners. A map in a corner window is a small map that takes no goal.</li>
+<li><strong>Picture in Picture:</strong> on an iPhone or an iPad, leaving the app puts a picture of the Dashboard
+  into the system's window. On a Mac, <strong>Enter Picture in Picture</strong> is in a picture's menu. Nothing
+  drives while Conduit is in the background, or once you have left the Dashboard.</li>
+</ul>
+<h2 id="which-message-types-conduit-can-read">Which message types Conduit can read</h2>
+<p>Conduit reads the types that come with the app. A Message panel shows the fields of all of them,
+and a plot takes every one that has a number in it:</p>
+<ul>
+<li>all of <code>std_msgs</code>, <code>geometry_msgs</code>, <code>sensor_msgs</code>, <code>nav_msgs</code>, <code>diagnostic_msgs</code>, <code>tf2_msgs</code> and
+  <code>rcl_interfaces</code></li>
+<li>all of <code>map_msgs</code> (Conduit 3.2)</li>
+<li>the types that a robot's controls and map use from <code>control_msgs</code> (<code>GripperCommand</code>), <code>moveit_msgs</code>
+  (such as <code>ServoStatus</code> and <code>PlanningScene</code>) and <code>nav2_msgs</code> (<code>ParticleCloud</code>)</li>
+<li><code>audio_common_msgs/AudioData</code> and <code>point_cloud_interfaces/CompressedPointCloud2</code>, which Conduit
+  publishes itself</li>
+</ul>
+<p>For a topic of another type, such as your robot's own messages, a Message panel shows the rate, the
+size, the publishers and their QoS, without the fields.</p>
+<h2 id="when-something-is-wrong">When something is wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"No data — check Distribution / QoS"</td>
+<td>The host lists a publisher, but nothing arrived for 3 s: check Distribution first, then the topic's QoS</td>
+</tr>
+<tr>
+<td>"Offline"</td>
+<td>There is no connection to the robot: see <a href="../dashboards/#when-something-is-wrong">Dashboards</a></td>
+</tr>
+<tr>
+<td>"Conduit can't read this type yet." in a Message panel</td>
+<td>Conduit does not have the topic's message type, such as your robot's own: see <a href="#which-message-types-conduit-can-read">which types it can read</a></td>
+</tr>
+<tr>
+<td>"No log lines yet" in a log</td>
+<td>Nothing at the panel's <strong>Level</strong> and <strong>Node</strong> has been logged since it opened: choose a lower <strong>Level</strong> or <strong>Node: All</strong> in its menu</td>
+</tr>
+<tr>
+<td>"Stale" over a picture</td>
+<td>No frame for 0.5 s. The last picture stays until frames come back</td>
+</tr>
+<tr>
+<td>"Unsupported encoding: X"</td>
+<td>The camera publishes an encoding Conduit does not draw. It draws JPEG and PNG <code>CompressedImage</code>, <code>compressedDepth</code> in PNG, and <code>Image</code> in rgb8, bgr8, rgba8, bgra8, mono8, mono16, 16UC1 and 32FC1</td>
+</tr>
+<tr>
+<td>A picture at 15 fps, or "Paused — device is hot"</td>
+<td>The device is hot: pictures are drawn at 15 fps when it is seriously hot and not at all when it is critically hot. The controls are never slowed down</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../panel-map/#when-something-is-wrong">The map panel</a> and
+<a href="../panel-3d/#when-something-is-wrong">The 3D panel</a> have tables of their own.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../dashboards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../panel-map/" class="md-footer__link md-footer__link--next" aria-label="Next: Maps">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Maps
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.footer", "search.suggest", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
