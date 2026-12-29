@@ -135,8 +135,9 @@ tap on the file in the Files app opens it too, and on a Mac there is **File → 
 
 Whoever opens the file in Conduit sees the page **Add Dashboard**: what the Dashboard shows, what its
 controls send and what each of its buttons sends. **Add** saves it as a new Dashboard. Opening a file
-connects to nothing and presses nothing. Read **Its controls send** before you add a Dashboard you did
-not make: controls send while the Dashboard is open, as zeros while nothing is touched.
+sends nothing and presses nothing. Read **Its controls send** before you add a Dashboard you did not
+make: controls send from your first touch until the Dashboard closes, as zeros while nothing is
+touched.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
