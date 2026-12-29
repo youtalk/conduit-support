@@ -5,7 +5,7 @@ description: Give a Dashboard the Robot arm controls, move a MoveIt Servo arm wi
 
 # Teleoperate a robot arm
 
-A Dashboard with the **Robot arm** controls moves a MoveIt Servo arm. While you hold **HOLD**,
+A [Dashboard](dashboards.md) with the **Robot arm** controls moves a MoveIt Servo arm. While you hold **HOLD**,
 the arm's end effector follows the motion of your iPhone or iPad: Conduit turns ARKit's pose of
 the device into `geometry_msgs/TwistStamped` for Servo (`/servo_node/delta_twist_cmds` by
 default). The gripper arc works the gripper, and **Poses** sends the arm to a named pose through
@@ -81,7 +81,7 @@ Servo's status stops arriving for a second. HOLD stays off until Servo is ready.
 
 ## Make an arm Dashboard
 
-Make the Dashboard as [Make a robot Dashboard](dashboards.md#make-a-robot-dashboard) describes, and
+Make the Dashboard as [Make a Dashboard](dashboards.md#make-a-dashboard) describes, and
 tap **Robot arm** under **Controls · optional** in Add to Dashboard to open its list. Start the arm's
 nodes first: Conduit reads the arm from the host.
 
@@ -136,10 +136,6 @@ Servo node from the host's list is picked in Add to Dashboard.
 Dashboard moves one robot) asks first when the arm's names were read on another day or typed in Edit:
 "Replace the robot arm controls?" or "Remove the robot arm controls?" ("The names set for this arm
 (its topics, its frame and its gripper) are not kept.").
-
-Robots saved in Conduit 3.0 are kept and open as Dashboards: the wrist camera, the head camera and
-the diagnostics are panels (the diagnostics as a chip, and on an iPhone the head camera as a
-corner window), and the other names are the Robot arm controls.
 
 ## On the Dashboard
 
@@ -429,7 +425,7 @@ Device Pose.
 | What you see | What to check |
 | --- | --- |
 | "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node: Servo is not running yet, or Conduit is connected to another host, domain or Distribution. Start the Servo node ([Host setup](#host-setup)); the list offers the controls once it runs. |
-| "Servo not found" on the Servo chip | Nothing answers the **Servo command type** service: Servo is not running, or the Dashboard names another node. Pick the node in Add to Dashboard, or fix the name in Edit → Controls. |
+| "Servo not found" on the Servo chip | Nothing answers the **Servo command type** service: Servo is not running, or the Dashboard names another node. Pick the node in Add to Dashboard, or fix the name in Edit → Controls. If Servo runs and is named right, the robot's nodes may run Fast DDS, whose services Conduit cannot call: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds). |
 | "Servo refused TWIST" | Servo refused the switch. Check the Servo log on the host. |
 | "Servo not responding" | Servo's status stopped arriving: Servo stopped or hangs. |
 | "Starting…" | The arm controls have not started yet: "Pause Sensors While Driving?" waits for an answer, or Conduit is still starting them. |
@@ -437,6 +433,9 @@ Device Pose.
 | "Robot and device clocks are more than a day apart (simulation time?). HOLD is off." | The host runs on simulation time, or Joint states are unstamped ([Host setup](#host-setup)). |
 | "Paused while a panel is open" | Something lies over the Dashboard ([What pauses the controls](#what-pauses-the-controls)). Close it and press HOLD again. |
 | "Device Pose: …" in red | Device Pose could not start, so HOLD, the gripper and Poses are unavailable. |
+| "Connecting…" while Conduit is online | The link to the robot is down; Conduit reconnects by itself. HOLD then needs a fresh press. |
+| "Camera paused: use Conduit full screen" on an iPad | iPadOS pauses motion tracking while Conduit shares the screen with other apps. Use Conduit full screen ([iPad and Mac](#ipad-and-mac)). |
+| "Robot arm controls need an iPhone or iPad" | This is a Mac: the arm's Dashboard shows its status and does not move it. |
 | The arm moves the wrong way | You faced the robot when you tapped Align, or **Base frame** is not the frame Servo moves in. |
 | The Robot arm row shows `base_link` | The host published no SRDF or URDF when you added the arm's controls. Type **Base frame** in Edit, or start the nodes, tap **Remove** on the row and add the controls again. |
 | No **Poses** menu | No SRDF on `/robot_description_semantic`, a `move_group` in a namespace, or no states for the arm group ([Named poses](#named-poses)). |

@@ -70,7 +70,7 @@ topic on the host.
 | **Robot Model** | The robot of `robot_description`, each link where TF has its frame ([more](#the-robot-model)) |
 | **Map** | The host's map as the floor |
 | **LaserScan** | White points at the scanner's height |
-| **Plan**, **Local Plan**, **Footprint** | Nav2's lines, in the colors of the [map panel](mobile-robot.md#nav2s-layers) |
+| **Plan**, **Local Plan**, **Footprint** | Nav2's lines, in the colors of the [map panel](panel-map.md#nav2s-layers) |
 | **Grid** | Squares of one meter at the robot's height, and of ten centimeters when you are close |
 
 **Frames…** in the menu sets the frame everything is drawn in (**Fixed frame**) and the robot's
