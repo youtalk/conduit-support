@@ -62,6 +62,7 @@ nav:
   - Robots:
       - Overview: robots.md
       - Dashboard panels: panels.md
+      - The 3D panel: panel-3d.md
       - Mobile robots: robots-mobile.md
       - Robot arms: robots-arm.md
       - The robot's shape: robot-shape.md

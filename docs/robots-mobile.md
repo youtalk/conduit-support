@@ -29,12 +29,13 @@ velocity commands.
 Start as in [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Then, in
 **Add to Dashboard**:
 
-1. Under **Controls · optional**, pick **Mobile robot**. The Dashboard gets the stick, a game
-   controller and the keys ("Stick, controller, keys"), sending Joy on `/joy` ("Joy on /joy").
-   Nothing is read from the robot for it, so you can pick it offline. A Dashboard that still has
-   its automatic name is named "Mobile Robot".
-2. Under **Suggested**, tap the panels you want: **Camera**, **Map**, **Speed** (the forward
-   speed of an Odometry topic) and **Battery** (the charge of a BatteryState topic). Each row is
+1. Under **Controls · optional**, tap **Mobile robot** to open its list, then **Stick, controller,
+   keys**. The Dashboard gets the stick, a game controller and the keys, sending Joy on `/joy`
+   ("Joy on /joy"). Nothing is read from the robot for it, so you can add it offline. A Dashboard
+   that still has its automatic name is named "Mobile Robot".
+2. Under **Suggested**, tap the panels you want, the one that needs the most room first: **Map**,
+   **Camera**, **Speed** (the forward speed of an Odometry topic), **Battery** (the charge of a
+   BatteryState topic) and **Point cloud** (a [3D panel](panel-3d.md)). Each row is
    a topic of the ROS 2 host: its one topic of that type, or among several the one with the usual
    name (`/camera/image_raw`, `/map`, `/odom`, `/battery_state`). Where the host publishes a
    camera's compressed topic next to its raw image, the compressed one is suggested
@@ -47,19 +48,19 @@ Start as in [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Then, in
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with Controls · optional set to Mobile robot, the Navigation goal row and the suggested camera, map, odometry and battery panels" loading="lazy">
-<figcaption><strong>Add to Dashboard</strong>Mobile robot sends Joy on /joy; Suggested lists the panels a mobile robot usually has.</figcaption>
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">
+<figcaption><strong>Add to Dashboard</strong>Mobile robot lists the stick, the navigation goal and the panels a mobile robot usually has.</figcaption>
 </figure>
 </div>
 
-The next time Add to Dashboard opens, the section is one row, "Controls: Mobile robot" over "Joy
-on /joy"; tap it for the choice and the Navigation goal rows.
+The next time Add to Dashboard opens, its lists are closed, and the button says what the Dashboard
+has: "Stick, goal, 2 panels". Tap it for the rows.
 
 To send Joy to another topic, open **Edit** and change **Joy output** under **Controls**. An empty
-field is saved as `/joy`. **Remove** at the end of the **Controls** heading in Edit, or
-**Watch only** in Add to Dashboard, takes the controls out; the Dashboard keeps its panels and
-only watches. Watch only asks first while the Joy output is not `/joy` ("Remove the mobile robot
-controls?").
+field is saved as `/joy`. **Remove** on the **Stick, controller, keys** row takes out the stick
+alone, and asks first while the Joy output is not `/joy`; **Remove** on the **Navigation goal** row
+takes out the goal. **Remove** at the end of the **Controls** heading in Edit takes the controls out.
+The Dashboard keeps its panels.
 
 A mobile robot saved in Conduit 3.0 opens as the Dashboard it became: its camera, its map (with
 its frames, LaserScan and Nav2 action), its speed and battery as chips, its diagnostics as a chip,
@@ -74,16 +75,16 @@ and Mobile robot controls on its Joy output.
   Turning the phone lets go of every input, so press again to drive.
 - **iPad and Mac:** the stick is in the bottom leading corner, larger where the window is wide
   enough.
-- The **Drive settings** dial is in the Dashboard's bar, and in the row of a picture or a map that
-  fills the screen, next to the flag of a [navigation goal](#navigation-goals).
+- The **Drive settings** dial is in the Dashboard's bar, and in the row of a picture, a map or a 3D
+  panel that fills the screen, next to the flag of a [navigation goal](#navigation-goals).
 - Beside the stick (above it on an upright iPhone) Conduit says what stops it from driving
   ("Offline", "Paused while a panel is open", "Release and touch again to drive"), the goal's
   status, and on an iPad or a Mac with a keyboard connected "Space + arrows or WASD to drive".
   While the app is offline there is a **Go Online** button under "Offline".
 - The "Controller connected" chip is next to the stick while a game controller is connected.
 
-You drive over the grid, and over a picture or a map that fills the screen. While any other panel
-fills the screen (a plot, the diagnostics, a log, a message) the stick is gone and nothing drives
+You drive over the grid, and over a picture, a map or a 3D panel that fills the screen. While any
+other panel fills the screen (a plot, the diagnostics, a log, a message) the stick is gone and nothing drives
 ("Paused while a panel is open").
 
 ### Drive settings
@@ -193,13 +194,13 @@ AMCL and slam_toolbox do, or while the host lists AMCL's `/amcl_pose`.
 ## Navigation goals
 
 A navigation goal sends the robot to a place you touch on its map, through Nav2's
-`nav2_msgs/action/NavigateToPose` action. It needs a map panel, and it works with or without
-Mobile robot controls.
+`nav2_msgs/action/NavigateToPose` action. It needs a map panel, and it works without the
+stick too.
 
-In Add to Dashboard, under the controls choice, each NavigateToPose action the host has is a
+In Add to Dashboard, under **Mobile robot**, each NavigateToPose action the host has is a
 **Navigation goal** row, such as "/navigate_to_pose · on the map of /map". Tap it: the goals go on
 the Dashboard's first map panel. From Conduit 3.2 the tap adds the host's map too where the
-Dashboard has none, and a Dashboard with Mobile robot and a map gets the goal by itself while the
+Dashboard has none, and a Dashboard with the stick and a map gets the goal by itself while the
 host has one such action. In
 **Edit**, **Navigation goal** under **Controls** names the action; an empty field takes the flag
 off the map.
@@ -210,6 +211,9 @@ To send a goal:
    banner says "Touch the goal and drag toward the heading" ("Click the goal…" on a Mac).
 2. Touch the goal on the map and drag toward the way the robot should face. A tap without a drag
    points the goal away from the robot.
+
+From Conduit 3.3 two fingers zoom and move the map while the flag is up, and never send a goal: only a
+finger that is alone on the map until you lift it does.
 
 The flag is there while the goal's map is a tile or fills the screen, not while it is a corner
 window. It is dimmed until a map has arrived and Conduit sees the action on the host; without the
@@ -269,9 +273,9 @@ canceled ("Goal canceled — free time is up."); new goals are off.
 - **Letting go** of the stick, LB / L1 or Space sends Joy with the deadman released, and
   `teleop_twist_joy` sends one zero twist.
 - **Something over the Dashboard** (Add to Dashboard, Edit, a question, an alert, the paywall, a
-  chip's panel), or a panel that fills the screen and is not a picture or a map (a plot, the
-  diagnostics, a log, a message): Conduit sends released Joy, and the banner says "Paused while a
-  panel is open".
+  chip's panel), or a panel that fills the screen and is not a picture, a map or a 3D panel (a
+  plot, the diagnostics, a log, a message): Conduit sends released Joy, and the banner says
+  "Paused while a panel is open".
 - **Leaving the app:** Conduit sends released Joy before it goes, and the banner says "Paused while
   Conduit is inactive".
 - **A lost robot link:** Conduit sends only released Joy, which may not reach the robot, and the
@@ -312,7 +316,7 @@ The Game Controller sensor publishes `<namespace>/joy` (`/conduit/joy` by defaul
 Dashboard's Joy output is `/joy` by default. Run `conduit_teleop` on one of them, not both. If you
 set the Joy output to the sensor's topic while the sensor is on, Conduit asks "Pause Sensors While
 Driving?" before the controls start: **Pause and Drive** pauses the sensor while the Dashboard is
-open, and **Cancel** closes the Dashboard (or, right after you picked Mobile robot, takes the
+open, and **Cancel** closes the Dashboard (or, right after you added the stick, takes the
 controls out again).
 
 ## Kachaka

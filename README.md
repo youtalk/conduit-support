@@ -75,7 +75,13 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 
 ## Dashboards on iPhone, iPad and Mac
 
-Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, plots of any numeric field, logs, messages, diagnostics and buttons. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md) and [Dashboard panels](docs/panels.md).
+Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, point clouds and the robot model in 3D, plots of any numeric field, logs, messages, diagnostics and buttons. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md) and [Dashboard panels](docs/panels.md).
+
+New in Conduit 3.3:
+
+- [A 3D panel](docs/panel-3d.md): point clouds (raw, zstd, zlib or Draco) and markers, with the map as the floor, the laser scan and Nav2's plans found for you.
+- The robot model in the same view, in its real shape after one command on the robot.
+- The LiDAR of an iPhone Pro or iPad Pro, live in 3D on the device.
 
 New in Conduit 3.2:
 
@@ -325,6 +331,7 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 - [Game controller teleop](docs/teleop.md): drive a robot with a game controller through `teleop_twist_joy`
 - [Robots](docs/robots.md): watch a ROS 2 robot in a Dashboard and drive it from there
 - [Dashboard panels](docs/panels.md): pictures, maps, plots, logs, messages, diagnostics and buttons, and which message types Conduit can read
+- [The 3D panel](docs/panel-3d.md): point clouds, markers, the robot model, the map and Nav2's plans in one view
 - [Conduit Plus](docs/plus.md): weekly free time, plans and Founder
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Known issues](docs/known-issues.md)
 - [Privacy policy](docs/privacy.md)

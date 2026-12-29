@@ -63,13 +63,16 @@ code appears: they start after the router does.
 ### Add the mobile robot
 
 1. In Conduit, open **Dashboards** and tap **New Dashboard**. **Add to Dashboard** opens.
-2. Under **Controls · optional**, pick **Mobile robot**. The Dashboard is named "Mobile Robot".
+2. Under **Controls · optional**, tap **Mobile robot** to open its list, then **Stick, controller,
+   keys**. The Dashboard is named "Mobile Robot".
 3. If Conduit is offline, tap **Go Online**.
-4. Under **Suggested**, tap the rows of the camera (`/camera/image_raw/compressed`, its JPEG
-   topic), the map (`/map`), the speed (`/odom`) and the battery (`/battery_state`). The speed
+4. Under **Suggested**, tap the rows of the map (`/map`), the camera (`/camera/image_raw/compressed`,
+   its JPEG topic), the speed (`/odom`) and the battery (`/battery_state`). The first one gets the
+   largest part of the Dashboard. The speed
    and the battery are plots: the second one you tap asks where it goes, **New Plot** or, under
    **Add to Plot**, the first one's plot.
-5. Tap the **Navigation goal** row (`/navigate_to_pose`), now that the Dashboard has a map.
+5. The **Navigation goal** row (`/navigate_to_pose`) is checked by itself, now that the Dashboard has
+   the stick and a map. If it still has a plus, tap it.
 6. For the diagnostics, tap `/diagnostics` under **ROS 2 topics**, and for the log of the robots'
    nodes `/rosout` (Conduit 3.2).
 7. On an iPhone, tap **Done**.
@@ -77,16 +80,17 @@ code appears: they start after the router does.
 ### Add the robot arm
 
 1. Back in **Dashboards**, tap **New Dashboard** again.
-2. Under **Controls · optional**, pick **Robot arm** (if Conduit is offline, tap the **Go Online**
-   the list offers). Conduit reads the arm from the demo: its
-   Servo node, its joint states, its gripper and, from its SRDF and URDF, its base frame and the
-   gripper's positions. The row then names the Servo node, `/servo_node`, and says "HOLD, Align,
-   gripper · panda_link0", and the Dashboard is named "panda", after the arm's URDF.
+2. Under **Controls · optional**, tap **Robot arm** to open its list (if Conduit is offline, tap the
+   **Go Online** the list offers), then **HOLD, Align, gripper**. Conduit reads the arm from the
+   demo: its Servo node, its joint states, its gripper and, from its SRDF and URDF, its base frame
+   and the gripper's positions. The row then says "Servo on /servo_node · panda_link0", and the
+   Dashboard is named "Robot Arm".
 3. If Conduit asks "Pause Sensors While Driving?", tap **Pause and Drive**: the arm's controls
    use ARKit, which needs the camera to itself, so this device's camera sensors (and Illuminance)
    pause while the Dashboard is open and start again when you leave it.
-4. Under **Suggested**, tap the rows of the wrist camera (`/wrist_camera/image_raw/compressed`)
-   and the head camera (`/head_camera/image_raw/compressed`).
+4. Under **Suggested**, tap the row of the robot model (`/robot_description`) for the arm in 3D, then
+   the rows of the wrist camera (`/wrist_camera/image_raw/compressed`) and the head camera
+   (`/head_camera/image_raw/compressed`).
 5. On an iPhone, tap **Done**.
 
 Nothing is typed by hand: the demo uses the usual names of a real robot, so Conduit finds them.
@@ -178,6 +182,6 @@ On a computer without ROS 2 the router container keeps running too; stop it afte
   router is ready, but the robots take about 20 to 30 seconds more to come up. Wait about half a
   minute: Add to Dashboard lists the topics once they are there.
 - **Robot arm says "Waiting for a MoveIt Servo node on the ROS 2 host…".** The arm is still
-  starting. Wait: the controls are added once its Servo node runs.
-- **The arm's row says "HOLD, Align · base_link".** The arm's descriptions were not up yet when
-  Robot arm read them. Pick **Watch only**, then **Robot arm** again.
+  starting. Wait: the list offers the controls once its Servo node runs.
+- **The arm's row says "HOLD, Align" and `base_link`.** The arm's descriptions were not up yet when
+  Conduit read them. Tap **Remove** on the row, then add the controls again.
