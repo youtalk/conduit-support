@@ -7,13 +7,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = "curl -fsSL https://conduit.direct/meshes.py | python3 -"
 
 
-def test_the_page_has_the_one_line_command():
+def test_the_page_has_the_one_line_command(meshes):
     text = (ROOT / "docs/robot-shape.md").read_text(encoding="utf-8")
     assert COMMAND in text
     # What the helper publishes, and to whom, is said on the page.
     for words in (
         "/conduit/meshes/index",
         "visualization_msgs/msg/MeshFile",
+        "`{}` | `std_msgs/msg/String`".format(meshes.TYPES_TOPIC),
         "takes no requests and writes nothing to the robot's disk",
         "start no log file",
         "Every device on the ROS 2 network can read what the helper publishes",
@@ -48,7 +49,8 @@ def test_the_helper_names_its_page_and_its_command():
 def test_the_page_shows_what_the_helper_prints(meshes):
     text = (ROOT / "docs/robot-shape.md").read_text(encoding="utf-8")
     index = {"files": [{"bytes": 12504}, {"bytes": 18121}, {"bytes": 29953}, {"bytes": 209114}], "missing": []}
-    assert meshes.serving_line(index) in text
+    assert meshes.serving_line(index, end="") + "\nServing 32 types (21.7 kB) on /conduit/types." + meshes.STOPS in text
+    assert '"{}"'.format(meshes.missing_types_line(["my_msgs/msg/Mode"])) in text
     assert meshes.NO_MESH in text
     assert '"{}"'.format(meshes.NOT_PUBLISHED) in text
     assert '"Something went wrong and was skipped (…)"' in text
@@ -63,6 +65,7 @@ def test_the_page_shows_what_the_helper_prints(meshes):
     assert "An address of more than {:,} bytes is not served.".format(meshes.MAX_ADDRESS_BYTES) in text
     assert "The list holds {:,} addresses at most".format(meshes.MAX_INDEX_ENTRIES) in text
     assert "up to {} descriptions".format(meshes.MAX_DESCRIPTIONS) in " ".join(text.split())
+    assert "The list holds {:,} types at most.".format(meshes.MAX_TYPES) in " ".join(text.split())
 
 
 def test_the_site_build_serves_the_helper_beside_the_pairing_script():

@@ -29,6 +29,9 @@ class Node:
     def get_topic_names_and_types(self):
         return []
 
+    def get_service_names_and_types(self):
+        return []
+
     def destroy_node(self):
         self.destroyed += 1
         if self.on_destroy:

@@ -10,6 +10,7 @@ import struct
 
 PACKAGE = "smoke_robot"
 INDEX_TOPIC = "/conduit/meshes/index"
+TYPES_TOPIC = "/conduit/types"
 SECRET = b"not a mesh: this must never be published\n"
 
 
