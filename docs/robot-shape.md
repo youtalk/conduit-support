@@ -40,7 +40,7 @@ environment:
   is installed.
 
 If the robot's ROS 2 runs in a container, run the helper in that container. The
-[demo robots](robots-demo.md) need no command: the demo runs the helper next to them.
+[demo robots](demo.md) need no command: the demo runs the helper next to them.
 
 It says what it found, and serves it until you stop it:
 

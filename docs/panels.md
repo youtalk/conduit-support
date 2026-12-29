@@ -66,7 +66,7 @@ In Conduit, **Settings → Help → Gestures** lists every gesture below.
 A map draws an `OccupancyGrid`, the robot and its LaserScan. From Conduit 3.2 it also shows what
 Nav2 publishes around the map: the plans, the footprint, the costmaps and the localizer's
 particles. You can also tell the robot where it is. See
-[Drive a mobile robot → The map](robots-mobile.md#the-map).
+[Drive a mobile robot → The map](mobile-robot.md#the-map).
 
 ## 3D
 

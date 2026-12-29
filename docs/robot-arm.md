@@ -81,7 +81,7 @@ Servo's status stops arriving for a second. HOLD stays off until Servo is ready.
 
 ## Make an arm Dashboard
 
-Make the Dashboard as [Make a robot Dashboard](robots.md#make-a-robot-dashboard) describes, and
+Make the Dashboard as [Make a robot Dashboard](dashboards.md#make-a-robot-dashboard) describes, and
 tap **Robot arm** under **Controls · optional** in Add to Dashboard to open its list. Start the arm's
 nodes first: Conduit reads the arm from the host.
 

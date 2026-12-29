@@ -59,14 +59,14 @@ nav:
       - Recording (MCAP): recording.md
       - On-demand capture: on-demand-capture.md
       - Game controller teleop: teleop.md
-  - Robots:
-      - Overview: robots.md
-      - Dashboard panels: panels.md
+  - Dashboards:
+      - Overview: dashboards.md
+      - All panels: panels.md
       - The 3D panel: panel-3d.md
-      - Mobile robots: robots-mobile.md
-      - Robot arms: robots-arm.md
       - The robot's shape: robot-shape.md
-      - Try the demo: robots-demo.md
+      - Mobile robot: mobile-robot.md
+      - Robot arm: robot-arm.md
+      - Demo robots: demo.md
   - Conduit Plus: plus.md
   - Help:
       - FAQ: faq.md
@@ -101,3 +101,4 @@ exclude_docs: |
 
 hooks:
   - scripts/sync_readme.py
+  - scripts/moved_pages.py

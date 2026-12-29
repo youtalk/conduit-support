@@ -1,23 +1,22 @@
 ---
-title: Robots
+title: Dashboards
 description: Watch a ROS 2 robot's camera, map, plots, log and diagnostics in a Dashboard on your iPhone, iPad or Mac, and drive the robot from the same screen.
 ---
 
-# Robots
+# Dashboards
 
-Conduit subscribes as well as publishes. A robot is a **Dashboard** with controls: its
-[panels](panels.md) show the robot's topics as pictures, maps, 3D views, plots, logs, messages and
-diagnostics, and its controls drive the robot from the same screen. A Dashboard that drives has one
-of two control sets:
+Conduit subscribes as well as publishes. A **Dashboard** shows a robot's topics in
+[panels](panels.md): pictures, maps, 3D views, plots, logs, messages and diagnostics. Give it
+controls, and it drives the robot from the same screen. There are two sets of controls:
 
 - **Mobile robot**: drive with the on-screen stick, a game controller or a hardware keyboard,
   and send the robot to a place on a map panel with a **Navigation goal**. Conduit sends
   `sensor_msgs/Joy`, to `/joy` unless you change it; [`conduit_teleop`](teleop.md) on the robot
-  turns it into velocity commands. See [Drive a mobile robot](robots-mobile.md).
-- **Robot arm**: hold **HOLD** and move your iPhone or iPad, and a [MoveIt Servo](robots-arm.md)
+  turns it into velocity commands. See [Drive a mobile robot](mobile-robot.md).
+- **Robot arm**: hold **HOLD** and move your iPhone or iPad, and a [MoveIt Servo](robot-arm.md)
   arm follows. **Align**, the **gripper** arc and **Poses** (the named poses of the robot's SRDF)
   are on the same screen. On a Mac, Robot arm controls only show the arm's status: moving the arm
-  needs an iPhone or iPad. See [Teleoperate a robot arm](robots-arm.md).
+  needs an iPhone or iPad. See [Teleoperate a robot arm](robot-arm.md).
 
 A Dashboard without controls shows its panels and drives nothing. Robots saved
 in Conduit 3.0 are kept: each is a card in **Dashboards** and opens as the Dashboard it became,
@@ -34,7 +33,7 @@ with the topics and controls you saved.
 </figure>
 </div>
 
-No robot? [Try the demo robots](robots-demo.md): one command starts a simulated mobile robot and a
+No robot? [Try the demo robots](demo.md): one command starts a simulated mobile robot and a
 simulated robot arm.
 
 ## Demo videos
@@ -51,11 +50,11 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 </figure>
 <figure>
 <div class="conduit-video"><iframe src="https://www.youtube.com/embed/B694Cy0oDAM" title="Conduit 3: drive a robot through its own camera and map from your iPhone" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-<figcaption><strong>Drive a mobile robot</strong>Drive through the robot's own camera and map. See <a href="../robots-mobile/">Mobile robots</a>.</figcaption>
+<figcaption><strong>Drive a mobile robot</strong>Drive through the robot's own camera and map. See <a href="../mobile-robot/">Mobile robots</a>.</figcaption>
 </figure>
 <figure>
 <div class="conduit-video"><iframe src="https://www.youtube.com/embed/uh4nqTR3q_o" title="Conduit 3: move a real robot arm by moving your iPhone" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-<figcaption><strong>Move a robot arm</strong>Hold HOLD and move the iPhone; MoveIt Servo follows. See <a href="../robots-arm/">Robot arms</a>.</figcaption>
+<figcaption><strong>Move a robot arm</strong>Hold HOLD and move the iPhone; MoveIt Servo follows. See <a href="../robot-arm/">Robot arms</a>.</figcaption>
 </figure>
 </div>
 
@@ -71,9 +70,9 @@ Maker Arm that follows the iPhone through MoveIt Servo.
   goals. Conduit sends a goal to a `nav2_msgs/action/NavigateToPose` action server, such as Nav2's
   `/navigate_to_pose`.
 - For a robot arm: MoveIt Servo from Jazzy or later with the Servo overlay
-  ([host setup](robots-arm.md#host-setup)). A `control_msgs/action/GripperCommand` server gives
+  ([host setup](robot-arm.md#host-setup)). A `control_msgs/action/GripperCommand` server gives
   the gripper arc, and a `move_group` that publishes the SRDF on `/robot_description_semantic`
-  gives **Poses** ([Named poses](robots-arm.md#named-poses)).
+  gives **Poses** ([Named poses](robot-arm.md#named-poses)).
 - For the robot's real shape in a 3D panel: the mesh helper, one command on the robot
   ([Show the robot's shape](robot-shape.md)).
 
@@ -253,8 +252,8 @@ See [Conduit Plus](plus.md) for the plans.
   stops on its command timeout (0.5 s with the overlay). Conduit stamps every twist, the zero ones
   included, on the robot's clock, which it reads from the controls' **Joint states** topic, so the
   stop does not depend on the device's clock being right. HOLD stays off until that clock is known
-  ([time sync](robots-arm.md#host-setup)).
-- A [named-pose](robots-arm.md#named-poses) move is planned and run by `move_group` on the host.
+  ([time sync](robot-arm.md#host-setup)).
+- A [named-pose](robot-arm.md#named-poses) move is planned and run by `move_group` on the host.
   Pressing HOLD, something over the Dashboard, leaving the Dashboard and Conduit going to the
   background cancel it, and so does a move that has not ended after 30 s. A cancel needs the
   link: a move running when Wi-Fi drops completes on the host, and after the reconnect Conduit
@@ -281,7 +280,7 @@ See [Conduit Plus](plus.md) for the plans.
 | "This robot has no Nav2 NavigateToPose action" | The host lists no `NavigateToPose` server under the Dashboard's action: Nav2 is not running, or **Navigation goal** in Edit names another action |
 | "Servo not found" in the arm's status | MoveIt Servo is not running, or the Servo names in Edit's **Controls** point at another node |
 | "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node yet. Start the arm's nodes: the list offers the controls once Servo runs |
-| "Reading the robot clock from Joint states", or "Robot and device clocks are more than a day apart (simulation time?). HOLD is off." | HOLD waits for the robot clock: see [time sync](robots-arm.md#host-setup) |
+| "Reading the robot clock from Joint states", or "Robot and device clocks are more than a day apart (simulation time?). HOLD is off." | HOLD waits for the robot clock: see [time sync](robot-arm.md#host-setup) |
 | "Robot arm controls need an iPhone or iPad" | This is a Mac: the arm's Dashboard shows its status and does not move it |
 | "Camera paused: use Conduit full screen" on an iPad | iPadOS pauses motion tracking while Conduit shares the screen with other apps. Use Conduit full screen |
 | "Could not load" under the cards | These Dashboard files are damaged or were saved by a newer Conduit. They are kept until you delete them |

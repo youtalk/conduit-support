@@ -651,7 +651,7 @@ If multicast is blocked (corporate/consumer WiFi):
 
 ## Robot harness (Conduit 3.0)
 
-`compose-robot-harness.yml` runs test robots for Conduit's Robots tab on a Linux host (host networking; not Docker Desktop on macOS):
+`compose-robot-harness.yml` runs test robots for Conduit's Dashboards on a Linux host (host networking; not Docker Desktop on macOS):
 
 - **mobile** — a fake mobile robot (`/fake_robot/...` camera, scan, odometry, battery; `/map`, `/diagnostics`, `/tf`, `/tf_static`) behind `conduit_teleop` (`/joy` → `teleop_twist_joy` → `joy_watchdog` → `/cmd_vel`). The robot drives from `/cmd_vel` and stops 0.5 s after the last command.
 - **arm** — MoveIt Servo with the Panda on mock hardware (`/servo_node/delta_twist_cmds`, `/servo_node/switch_command_type`, `/servo_node/status`), Conduit's Servo overlay from `conduit_teleop` (`ros/conduit_teleop/config/servo_overlay.yaml`: `incoming_command_timeout: 0.5`, `command_in_type: speed_units`; the same file real robots load), and the Panda hand's own `panda_hand_controller` (`position_controllers/GripperActionController` on `panda_finger_joint1`), whose `control_msgs/action/GripperCommand` server is `/panda_hand_controller/gripper_cmd`. The finger joint moves in `/joint_states`, as on a real Panda, so a profile's gripper joint reads the opening.
@@ -663,7 +663,7 @@ docker compose -f compose-robot-harness.yml build shell   # one image for every 
 ROS_DOMAIN_ID=123 CONDUIT_PHONE_IP=<phone-ip> docker compose -f compose-robot-harness.yml --profile mobile up -d
 ```
 
-In Conduit: Settings → Transport DDS, Domain ID 123, Distribution Jazzy, and the host's IP as a DDS peer (or Zenoh with router `tcp/<host-ip>:7447` and `HARNESS_RMW=rmw_zenoh_cpp ... --profile zenoh`). The harness's `conduit_teleop` listens to one Joy topic: the Robots drive view (Conduit 3.0) publishes `/joy`, the default; Conduit's Game Controller sensor publishes `/conduit/joy`, so start the harness with `JOY_TOPIC=/conduit/joy` to drive with the sensor.
+In Conduit: Settings → Transport DDS, Domain ID 123, Distribution Jazzy, and the host's IP as a DDS peer (or Zenoh with router `tcp/<host-ip>:7447` and `HARNESS_RMW=rmw_zenoh_cpp ... --profile zenoh`). The harness's `conduit_teleop` listens to one Joy topic: a Dashboard with Mobile robot controls publishes `/joy`, the default; Conduit's Game Controller sensor publishes `/conduit/joy`, so start the harness with `JOY_TOPIC=/conduit/joy` to drive with the sensor.
 
 - **DDS interface:** the harness binds CycloneDDS to the interface that routes to `CONDUIT_PHONE_IP` (or the default route's). Set `HARNESS_DDS_INTERFACE` (for example `wlp130s0f0`) to choose it yourself; CycloneDDS's automatic choice can be a wired port without a cable or a VPN, which the phone cannot reach.
 - **Zenoh:** the `zenoh` profile's router listens on TCP 7447, so stop any other router on that port first (for example this directory's `docker-compose.yml` containers).
