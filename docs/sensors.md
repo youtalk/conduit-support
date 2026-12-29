@@ -42,7 +42,7 @@ Notes on some sensors:
 The **Sensors** tab has two parts (Conduit 3.4):
 
 - **On** has a card for every sensor that is on, with its picture or graph, its rate and its switch. These are the sensors that **Publish** sends and **Record** writes.
-- **Off** has the other sensors by name. Tap one to turn it on. A sensor the platform can never have is not listed (see [Platform notes](platform-notes.md#sensors-by-platform)).
+- **Off** has the other sensors by name, each with the same switch. A sensor the platform can never have is not listed (see [Platform notes](platform-notes.md#sensors-by-platform)).
 
 Two buttons are in the top right corner:
 
@@ -61,7 +61,9 @@ These pictures and graphs, and a preview, use none of the free plan's weekly tim
 
 ### Previewing a sensor
 
-While nothing is published or recorded, a card says **Tap to preview** (**Click to preview** on a Mac). Tap it to run that sensor for the screen only: nothing is sent or recorded, and it uses no free time. Leaving Sensors stops the preview. A panel of this device's topic on a Dashboard previews its sensor in the same way.
+While nothing is published or recorded, a card says **Tap to preview** (**Click to preview** on a Mac). Tap it to run that sensor for the screen only: nothing is sent or recorded, and it uses no free time. Leaving Sensors stops the preview.
+
+A Dashboard has no preview: it shows this device's sensors only while they are published or recorded. Until then their panel says **Not publishing** over a **Publish** button, which sends every sensor that is on.
 
 ## Camera topics
 

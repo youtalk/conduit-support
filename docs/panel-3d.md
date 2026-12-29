@@ -146,7 +146,8 @@ An iPhone Pro or an iPad Pro publishes its own point cloud, and Conduit shows it
 - In **Sensors**, turn on **LiDAR** with **Output** set to **Point Cloud**. Its card
   shows the cloud, also before you publish or record (**Tap to preview**).
 - `/conduit/points` is under **Topics** in Add to Dashboard, with the mark "This iPhone" or "This
-  iPad", as soon as the sensor is on. Add it alone, or to the same panel as a robot's cloud: the two are drawn together where
+  iPad", as soon as the sensor is on. Its panel shows the cloud once you
+  publish or record. Add it alone, or to the same panel as a robot's cloud: the two are drawn together where
   TF connects them.
 - With **Compression** on, the topic is `/conduit/points/compressed`: add that one instead.
 - With **Device Pose** on, the cloud stays upright and still while you move. Without it, the cloud

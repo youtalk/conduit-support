@@ -21,7 +21,8 @@ What Conduit says about the connection and about a topic's data (also in Setting
 | **Idle** | Nothing asks for the topic, so nothing is produced. With **Publish only when subscribed** on, a sensor's card says **Idle · no subscriber** until a ROS 2 subscriber connects, a recording runs or its picture is opened. |
 | **Stale** | Data arrived and then stopped. What was shown last stays on screen until new data arrives. |
 | **No data** | The host lists a publisher of the topic, but nothing arrived for 3 seconds. Check Distribution first, then the topic's QoS. |
-| **Not running** | A topic of this device that nothing publishes now. Turn its sensor on in Sensors, then publish or record. |
+| **Not publishing** | The sensor is on, and nothing publishes or records it. A Dashboard shows this device's sensors only while they are published or recorded. **Publish** on the panel sends every sensor that is on. |
+| **Not running** | A topic of this device whose sensor is off. Turn it on in Sensors. |
 
 ## Connection issues
 
