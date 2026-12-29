@@ -13,6 +13,10 @@
 #   - no /clock, /robot_description or /joint_states;
 #   - /diagnostics carries a status of one of Nav2's lifecycle managers;
 #   - /camera/image_raw at 8 Hz or more, and JPEG on /camera/image_raw/compressed too;
+#   - /points (the 3D LiDAR): 16 x 720 points with x, y, z and intensity in base_scan at
+#     8 Hz or more;
+#   - /conduit/meshes/index, from the mesh helper: it lists the robot's mesh files and
+#     none missing, and one of them arrives;
 #   - the patrol: /odom moves by itself, stands while /joy carries released Joy and
 #     while /cmd_vel has a second subscriber, and moves again after each;
 #   - a NavigateToPose goal to a free point of the map succeeds within 60 s (the patrol
@@ -29,8 +33,9 @@
 # arm on the same graph (any mode but mobile), /clock, /robot_description and
 # /joint_states must come from the arm alone (ros_gz_bridge, robot_state_publisher and
 # arm_clock), and /head_camera/image_raw and /wrist_camera/image_raw, each with its
-# /compressed, are image topics too. The patrol is checked when that container runs it
-# (a node named patrol) and skipped otherwise.
+# /compressed, are image topics too, /head_camera/points is there, and the mesh helper
+# serves the arm's files too. The patrol is checked when that container runs it (a node
+# named patrol) and skipped otherwise.
 set -u
 
 if [ $# -ne 3 ]; then
@@ -155,6 +160,101 @@ def jpeg(node, topic, min_hz, window_s=5.0):
         return f'{topic} carries data that is not JPEG (starts {sorted(starts)})'
     if hz < min_hz:
         return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
+    return None
+
+
+def cloud(node, topic, frame, height, width, min_hz, names, window_s=5.0):
+    """A PointCloud2 topic carries clouds of height x width points in `frame` at min_hz or
+    more, with the float32 fields `names`, and some of its points are numbers."""
+    import math
+    import struct
+    from rclpy.qos import QoSProfile, ReliabilityPolicy
+    from sensor_msgs.msg import PointCloud2, PointField
+    # As reliable as its publishers are. A best-effort reader of a reliable publisher
+    # loses most clouds of megabytes on DDS, which sends them in fragments (the head
+    # camera's: 1 Hz of 5 arrived), and a reliable reader gets nothing from a best-effort
+    # publisher (the LiDAR's sensor QoS).
+    if not spin_until(node, lambda: node.get_publishers_info_by_topic(topic), 30.0):
+        return f'no publisher on {topic} within 30 s'
+    reliable = all(info.qos_profile.reliability == ReliabilityPolicy.RELIABLE
+                   for info in node.get_publishers_info_by_topic(topic))
+    qos = QoSProfile(depth=5, reliability=(
+        ReliabilityPolicy.RELIABLE if reliable else ReliabilityPolicy.BEST_EFFORT))
+    arrivals = []
+    last = []
+    def on_cloud(msg):
+        arrivals.append(time.monotonic())
+        last[:] = [msg]
+    node.create_subscription(PointCloud2, topic, on_cloud, qos)
+    if not spin_until(node, lambda: arrivals, 30.0):
+        return f'no message on {topic} within 30 s'
+    arrivals.clear()
+    spin_until(node, lambda: False, window_s)
+    if len(arrivals) < 2:
+        return f'{topic}: {len(arrivals)} messages in {window_s:.0f} s'
+    hz = (len(arrivals) - 1) / (arrivals[-1] - arrivals[0])
+    msg = last[0]
+    fields = {field.name: field for field in msg.fields}
+    print(f'{topic}: {hz:.1f} Hz over {window_s:.0f} s, {msg.height} x {msg.width} points in '
+          f'{msg.header.frame_id}, fields {sorted(fields)}, {len(msg.data)} bytes, read '
+          f'{"reliable" if reliable else "best effort"}')
+    if msg.header.frame_id != frame:
+        return f'{topic} is in {msg.header.frame_id}, expected {frame}'
+    if (msg.height, msg.width) != (height, width):
+        return f'{topic} is {msg.height} x {msg.width} points, expected {height} x {width}'
+    missing = [name for name in names
+               if name not in fields or fields[name].datatype != PointField.FLOAT32]
+    if missing:
+        return f'{topic} has no float32 field {", ".join(missing)}'
+    if len(msg.data) != msg.height * msg.width * msg.point_step:
+        return f'{topic} carries {len(msg.data)} bytes for {msg.point_step} bytes a point'
+    # Every 97th point: a point that is no number is a beam or a pixel without a return.
+    data = bytes(msg.data)
+    xs = [struct.unpack_from('>f' if msg.is_bigendian else '<f', data,
+                             index * msg.point_step + fields['x'].offset)[0]
+          for index in range(0, msg.height * msg.width, 97)]
+    numbers = sum(1 for x in xs if math.isfinite(x))
+    if numbers < len(xs) // 4:
+        return f'{topic}: {numbers} of {len(xs)} sampled points are numbers'
+    if hz < min_hz:
+        return f'{topic} at {hz:.1f} Hz, below {min_hz} Hz'
+    return None
+
+
+def meshes(node, packages, timeout_s=60.0):
+    """The mesh helper serves the robots' mesh files: its index lists files of each ROS
+    package named and says of none of them that it is missing, and the smallest of them
+    arrives on its topic as the index describes it."""
+    import hashlib
+    import json
+    from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+    from std_msgs.msg import String
+    from visualization_msgs.msg import MeshFile
+    latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                         reliability=ReliabilityPolicy.RELIABLE)
+    index = {}
+    node.create_subscription(
+        String, '/conduit/meshes/index', lambda msg: index.update(json.loads(msg.data)), latched)
+    def entries(kind, package):
+        return [e for e in index.get(kind, []) if f'/{package}/' in e['uri']]
+    # The helper reads each description as its robot comes up, so the index grows.
+    if not spin_until(node, lambda: all(entries('files', p) for p in packages), timeout_s):
+        return (f'/conduit/meshes/index does not list files of {" and ".join(packages)} '
+                f'within {timeout_s:.0f} s: {index or "no message"}')
+    missing = [e for package in packages for e in entries('missing', package)]
+    if missing:
+        return f'mesh files the robots name are not served: {missing}'
+    served = [e for package in packages for e in entries('files', package)]
+    smallest = min(served, key=lambda e: e['bytes'])
+    got = []
+    node.create_subscription(MeshFile, smallest['topic'], got.append, latched)
+    if not spin_until(node, lambda: got, 20.0):
+        return f'no message on {smallest["topic"]} within 20 s'
+    data = bytes(got[0].data)
+    if len(data) != smallest['bytes'] or hashlib.sha256(data).hexdigest() != smallest['sha256']:
+        return f'{smallest["topic"]} carries another file than {smallest}'
+    print(f'/conduit/meshes/index: {len(served)} files of {" and ".join(packages)}, '
+          f'{sum(e["bytes"] for e in served)} bytes, none missing; {got[0].filename} arrived')
     return None
 
 
@@ -366,6 +466,11 @@ def main():
             error = rate(node, args[0], float(args[1]))
         elif name == 'jpeg':
             error = jpeg(node, args[0], float(args[1]))
+        elif name == 'cloud':
+            error = cloud(node, args[0], args[1], int(args[2]), int(args[3]), float(args[4]),
+                          args[5].split(','))
+        elif name == 'meshes':
+            error = meshes(node, args)
         elif name == 'navigate':
             error = navigate(node, float(args[0]), float(args[1]))
         elif name == 'drive':
@@ -418,6 +523,8 @@ EXPECTED_TOPICS=(
   "/scan [sensor_msgs/msg/LaserScan]"
   "/camera/image_raw [sensor_msgs/msg/Image]"
   "/camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
+  "/points [sensor_msgs/msg/PointCloud2]"
+  "/conduit/meshes/index [std_msgs/msg/String]"
   "/battery_state [sensor_msgs/msg/BatteryState]"
   "/joy [sensor_msgs/msg/Joy]"
   "/turtlebot3/robot_description [std_msgs/msg/String]"
@@ -433,6 +540,7 @@ if [ "$WITH_ARM" = true ]; then
     "/joint_states [sensor_msgs/msg/JointState]"
     "/head_camera/image_raw [sensor_msgs/msg/Image]"
     "/head_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
+    "/head_camera/points [sensor_msgs/msg/PointCloud2]"
     "/wrist_camera/image_raw [sensor_msgs/msg/Image]"
     "/wrist_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   )
@@ -479,6 +587,12 @@ check 40 diagnostics lifecycle_manager_ || fail "/diagnostics"
 # 2. The map camera's rate.
 check 60 rate /camera/image_raw 8 || fail "/camera/image_raw rate"
 check 60 jpeg /camera/image_raw/compressed 8 || fail "/camera/image_raw/compressed"
+# The 3D LiDAR, which casts its rays only while something reads its cloud.
+check 60 cloud /points base_scan 16 720 8 x,y,z,intensity || fail "/points"
+# The robots' mesh files, from the helper the entrypoint starts.
+MESH_PACKAGES="nav2_minimal_tb3_sim"
+[ "$WITH_ARM" = false ] || MESH_PACKAGES="$MESH_PACKAGES moveit_resources_panda_description"
+check 90 meshes "$MESH_PACKAGES" || fail "the mesh helper"
 
 # 3. The patrol: required in the container this script started, checked in a running one
 #    when it has the node.

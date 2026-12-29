@@ -9,9 +9,12 @@ on:
 permissions:
   contents: write
 
+# The runs that deploy share one group, so two of them never push gh-pages at once. A pull
+# request has a group of its own: in one group a new run cancels the pending one, so a push to
+# any pull request took away the deploy of main, or the required test of another pull request.
 concurrency:
-  group: pages-deploy
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('site-{0}', github.ref) || 'pages-deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
