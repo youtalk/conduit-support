@@ -9,7 +9,7 @@
 # router on the host network:
 #   - the topics /joint_states, /wrist_camera/image_raw (and /compressed),
 #     /wrist_camera/camera_info, /head_camera/image_raw (and /compressed),
-#     /head_camera/camera_info, /head_camera/points, /robot_description,
+#     /head_camera/camera_info, /head_camera/points, /object_markers, /robot_description,
 #     /robot_description_semantic, /servo_node/status, /clock and /diagnostics, and the
 #     actions /move_action and /panda_hand_controller/gripper_cmd,
 #     with their types;
@@ -22,6 +22,8 @@
 #   - /head_camera/points (the head camera's cloud): 240 x 320 points with x, y, z and rgb
 #     in head_camera_link at 4 Hz or more (5 Hz of Gazebo's clock by design; Gazebo renders
 #     it only while it is read);
+#   - /object_markers: the three cubes, at rest on the table where the world file puts them,
+#     and the tray's five boxes, in world, latched and once a second;
 #   - /conduit/meshes/index, from the mesh helper: it lists the arm's mesh files and none
 #     missing, and one of them arrives;
 #   - /robot_description_semantic (transient local) has the panda_arm states
@@ -293,6 +295,44 @@ def cloud(node, topic, frame, height, width, min_hz, names, window_s=5.0):
     return None
 
 
+def markers(node, window_s=5.0):
+    """/object_markers has the cubes where the world file puts them, at rest on the table,
+    and the tray; the last message is there for a late reader, and more follow."""
+    from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+    from visualization_msgs.msg import Marker, MarkerArray
+    topic = '/object_markers'
+    arrivals = []
+    last = []
+    def on_markers(msg):
+        arrivals.append(time.monotonic())
+        last[:] = [msg]
+    node.create_subscription(
+        MarkerArray, topic, on_markers,
+        QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
+                   reliability=ReliabilityPolicy.RELIABLE))
+    if not spin_until(node, lambda: arrivals, 30.0):
+        return f'no message on {topic} within 30 s'
+    arrivals.clear()
+    spin_until(node, lambda: False, window_s)
+    boxes = last[0].markers
+    counts = {}
+    for marker in boxes:
+        counts[marker.ns] = counts.get(marker.ns, 0) + 1
+    print(f'{topic}: {counts}, {len(arrivals)} messages in {window_s:.0f} s')
+    if counts != {'red_cube': 1, 'green_cube': 1, 'blue_cube': 1, 'tray': 5}:
+        return f'{topic} has the boxes {counts}'
+    if any(m.header.frame_id != 'world' or m.type != Marker.CUBE or m.action != Marker.ADD
+           for m in boxes):
+        return f'{topic} has a marker that is no box to add in world'
+    for marker, y in zip(boxes, (-0.12, 0.0, 0.12)):
+        at = marker.pose.position
+        if max(abs(at.x - 0.5), abs(at.y - y), abs(at.z - 0.015)) > 0.005:
+            return f'{marker.ns} is at {at.x:.3f}, {at.y:.3f}, {at.z:.3f}'
+    if len(arrivals) < window_s - 2:
+        return f'{topic}: {len(arrivals)} messages in {window_s:.0f} s'
+    return None
+
+
 def meshes(node, packages, timeout_s=60.0):
     """The mesh helper serves the robots' mesh files: its index lists files of each ROS
     package named and says of none of them that it is missing, and the smallest of them
@@ -511,6 +551,8 @@ def main():
         elif name == 'cloud':
             error = cloud(node, args[0], args[1], int(args[2]), int(args[3]), float(args[4]),
                           args[5].split(','))
+        elif name == 'markers':
+            error = markers(node)
         elif name == 'meshes':
             error = meshes(node, args)
         elif name == 'poses':
@@ -557,6 +599,7 @@ EXPECTED_TOPICS=(
   "/head_camera/image_raw/compressed [sensor_msgs/msg/CompressedImage]"
   "/head_camera/camera_info [sensor_msgs/msg/CameraInfo]"
   "/head_camera/points [sensor_msgs/msg/PointCloud2]"
+  "/object_markers [visualization_msgs/msg/MarkerArray]"
   "/conduit/meshes/index [std_msgs/msg/String]"
   "/robot_description [std_msgs/msg/String]"
   "/robot_description_semantic [std_msgs/msg/String]"
@@ -602,6 +645,8 @@ check 60 jpeg /head_camera/image_raw/compressed 8 || fail "head camera JPEG"
 # The head camera's cloud, which Gazebo renders only while something reads it.
 check 90 cloud /head_camera/points head_camera_link 240 320 4 x,y,z,rgb \
   || fail "head camera cloud"
+# The cubes and the tray, as Gazebo has them. Before anything moves the arm.
+check 50 markers || fail "the objects' markers"
 # The arm's mesh files, from the helper the entrypoint starts.
 check 90 meshes moveit_resources_panda_description || fail "the mesh helper"
 
