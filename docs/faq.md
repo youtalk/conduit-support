@@ -196,6 +196,10 @@ The **Sensors** tab lists only the sensors your kind of device can have: an iPad
 
 See [Platform notes](platform-notes.md) for details per platform, and [Sensors and topics](sensors.md) for every topic, message type, rate and frame.
 
+### Which topics can a Dashboard show?
+
+Camera and depth pictures, maps with a laser scan, diagnostics, and plots of any numeric field. From Conduit 3.2 also the log (`/rosout`), Nav2's plans, costmaps and particles on the map, and the newest message of any topic. For a robot's own message types Conduit shows the rate, the size and the publishers: it cannot read their fields yet. Buttons call services such as `std_srvs/Trigger`. See [Dashboard panels](panels.md), with [the types Conduit can read](panels.md#which-message-types-conduit-can-read).
+
 ### How do I enable background mode?
 
 Turn on Settings → Publishing → **Background Publishing**.

@@ -61,6 +61,7 @@ nav:
       - Game controller teleop: teleop.md
   - Robots:
       - Overview: robots.md
+      - Dashboard panels: panels.md
       - Mobile robots: robots-mobile.md
       - Robot arms: robots-arm.md
       - The robot's shape: robot-shape.md

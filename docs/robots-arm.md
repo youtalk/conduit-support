@@ -199,9 +199,9 @@ held.
 ### What pauses the controls
 
 Add to Dashboard (as a sheet or as the column beside the Dashboard), Edit, an alert, the paywall,
-a chip's panel, and a plot or the diagnostics that fills the screen pause the arm controls. HOLD
-lets go, a gripper drag stops, a pose move is cancelled, and the status line says "Paused while a
-panel is open". When they close, press HOLD again.
+a chip's panel, and a panel other than a picture or a map that fills the screen pause the arm
+controls. HOLD lets go, a gripper drag stops, a pose move is cancelled, and the status line says
+"Paused while a panel is open". When they close, press HOLD again.
 
 ## Move the arm
 
