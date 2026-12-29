@@ -14,15 +14,15 @@ fingers, and it follows the robot.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/panel-3d-layers.png" alt="A 3D panel on an iPhone: a LiDAR's points on the walls, the map as the floor, the plan in green, the local plan in orange and the footprint as a red ring" loading="lazy">
-<figcaption><strong>Point cloud</strong>A LiDAR over the map, with Nav2's plans and the footprint.</figcaption>
+<img class="conduit-shot" src="../assets/img/panel-3d-layers.png" alt="A 3D panel on an iPhone in full screen: a TurtleBot3 on the map, its LiDAR's points on the walls and pillars, the plan in green, the local plan in orange, the footprint as a red ring, a camera's picture and the drive stick" loading="lazy">
+<figcaption><strong>Point cloud</strong>A LiDAR over the map, with the robot, Nav2's plans and the footprint.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/panel-3d-robot.png" alt="A 3D panel on an iPhone with a robot arm drawn from its mesh files" loading="lazy">
+<img class="conduit-shot" src="../assets/img/panel-3d-robot.png" alt="A 3D panel on an iPhone in full screen with a robot arm drawn from its mesh files" loading="lazy">
 <figcaption><strong>Robot model</strong>An arm in its real shape, moving with TF.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/panel-3d-markers.png" alt="A 3D panel on an iPhone with markers: boxes, spheres, cylinders, arrows, lines, points, meshes and a text" loading="lazy">
+<img class="conduit-shot" src="../assets/img/panel-3d-markers.png" alt="A 3D panel on an iPhone in full screen with markers: boxes, spheres, cylinders, arrows, lines, points, meshes and a text" loading="lazy">
 <figcaption><strong>Markers</strong>The marker types RViz draws.</figcaption>
 </figure>
 </div>
@@ -60,8 +60,8 @@ screen, as you can with a picture or a map.
   without perspective, as a map is drawn.
 - The view is kept on this device.
 
-From Conduit 3.4 a [navigation goal](robots-mobile.md#navigation-goals) and the
-[initial pose](robots-mobile.md#set-the-robots-initial-pose) can be set in a 3D panel too. The panel goes
+From Conduit 3.4 a [navigation goal](mobile-robot.md#navigation-goals) and the
+[initial pose](panel-map.md#set-the-robots-initial-pose) can be set in a 3D panel too. The panel goes
 to **Top** for it: one finger places the pose, and two fingers move the picture.
 
 <div class="conduit-grid conduit-grid--shots">
@@ -82,7 +82,7 @@ topic on the host.
 | **Robot Model** | The robot of `robot_description`, each link where TF has its frame ([more](#the-robot-model)) |
 | **Map** | The host's map as the floor |
 | **LaserScan** | White points at the scanner's height |
-| **Plan**, **Local Plan**, **Footprint** | Nav2's lines, in the colors of the [map panel](robots-mobile.md#nav2s-layers) |
+| **Plan**, **Local Plan**, **Footprint** | Nav2's lines, in the colors of the [map panel](panel-map.md#nav2s-layers) |
 | **Grid** | Squares of one meter at the robot's height, and of ten centimeters when you are close |
 
 **Frames…** in the menu sets the frame everything is drawn in (**Fixed frame**) and the robot's

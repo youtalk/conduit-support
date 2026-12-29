@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from conduit_demo.raycast import GridView, Pose2D, cast_ray, render
+from conduit_demo.raycast import GridView, Pose2D, cast_ray, cast_rays, render
 
 
 def make_grid(wall_x=1.5, fill=0):
@@ -60,3 +60,13 @@ def test_turning_changes_the_view():
     facing = render(grid, Pose2D(0.5, 1.0, 0.0))
     away = render(grid, Pose2D(0.5, 1.0, math.pi))
     assert not np.array_equal(facing, away)
+
+
+def test_cast_rays_tells_a_wall_from_the_edge_and_from_the_range_limit():
+    # From (0.5, 1.0): the wall is 1 m ahead, the grid ends 0.5 m behind, and a ray of
+    # 0.3 m ends at neither.
+    distance, wall, edge = cast_rays(make_grid(), 0.5, 1.0, [0.0, math.pi], 8.0)
+    assert abs(distance[0] - 1.0) <= 0.1 and wall[0] and not edge[0]
+    assert abs(distance[1] - 0.5) <= 0.1 and edge[1] and not wall[1]
+    distance, wall, edge = cast_rays(make_grid(), 0.5, 1.0, [0.0], 0.3)
+    assert distance[0] == 0.3 and not wall[0] and not edge[0]

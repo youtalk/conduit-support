@@ -60,13 +60,14 @@ In Conduit, **Settings → Help → Gestures** lists every gesture below.
 - **Double-tap** to zoom in on a point, and again to see the whole image.
 - **Touch and hold** (click and hold on a Mac) to read a pixel: where it is in the image, and its
   value. A depth image gives its distance.
+- A picture that fills the screen shows its topic, frame rate, latency, size and encoding at the top.
 
 ## Maps
 
 A map draws an `OccupancyGrid`, the robot and its LaserScan. From Conduit 3.2 it also shows what
 Nav2 publishes around the map: the plans, the footprint, the costmaps and the localizer's
 particles. You can also tell the robot where it is. See
-[Drive a mobile robot → The map](robots-mobile.md#the-map).
+[The map panel](panel-map.md).
 
 ## 3D
 
@@ -197,7 +198,9 @@ Dashboard's Buttons panel, or onto a new one.
 - Conduit never presses a button by itself, neither when a Dashboard opens nor when the link comes
   back.
 - "No response" means that no answer came within 5 seconds, "Not found" that the host does not list
-  the service or topic now. While Conduit is offline the buttons are dimmed.
+  the service or topic now. While Conduit is offline the buttons are dimmed. "No response" on every
+  button that calls a service, while buttons that send to a topic work, points to a host that runs
+  Fast DDS: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds).
 - As chips, the buttons are in reach while you drive. Full screen, the panel pauses the controls.
 
 ### Services with a request
@@ -231,6 +234,16 @@ A field that is a list cannot be filled in: it is sent empty, or as zeros where 
 The statuses of a `DiagnosticArray`, the worst first. As a chip it reads "2 WARN" or "Diagnostics
 OK".
 
+## Corner windows and Picture in Picture
+
+- **Window** in the menu of a picture, a map or a 3D panel makes it a corner window: it floats over
+  the grid and over a panel that fills the screen, so a camera stays in view while the map fills the
+  screen. A corner window never rests over a mobile robot's stick, its **Cancel goal** button or its
+  banners. A map in a corner window is a small map that takes no goal.
+- **Picture in Picture:** on an iPhone or an iPad, leaving the app puts a picture of the Dashboard
+  into the system's window. On a Mac, **Enter Picture in Picture** is in a picture's menu. Nothing
+  drives while Conduit is in the background, or once you have left the Dashboard.
+
 ## Which message types Conduit can read
 
 Conduit reads the types that come with the app. A Message panel shows the fields of all of them,
@@ -256,3 +269,18 @@ robot how the type is defined. They then work in Message, Plot and 3D panels and
 **Show This Type…** in a Message panel has the command to copy. Types with a `wstring` or a `long
 double` in them cannot be read. In Conduit 3.3 and earlier, a Message panel shows the rate, the size,
 the publishers and their QoS of another type, without the fields.
+
+## When something is wrong
+
+| What you see | What to check |
+| --- | --- |
+| "No data — check Distribution / QoS" | The host lists a publisher, but nothing arrived for 3 s: check Distribution first, then the topic's QoS |
+| "Offline" | There is no connection to the robot: see [Dashboards](dashboards.md#when-something-is-wrong) |
+| "Conduit can't read this type yet." in a Message panel | Nobody on the robot described the topic's message type, or Conduit is older than 3.4: see [which types it can read](#which-message-types-conduit-can-read) |
+| "No log lines yet" in a log | Nothing at the panel's **Level** and **Node** has been logged since it opened: choose a lower **Level** or **Node: All** in its menu |
+| "Stale" over a picture | No frame for 0.5 s. The last picture stays until frames come back |
+| "Unsupported encoding: X" | The camera publishes an encoding Conduit does not draw. It draws JPEG and PNG `CompressedImage`, `compressedDepth` in PNG, and `Image` in rgb8, bgr8, rgba8, bgra8, mono8, mono16, 16UC1 and 32FC1 |
+| A picture at 15 fps, or "Paused — device is hot" | The device is hot: pictures are drawn at 15 fps when it is seriously hot and not at all when it is critically hot. The controls are never slowed down |
+
+[The map panel](panel-map.md#when-something-is-wrong) and
+[The 3D panel](panel-3d.md#when-something-is-wrong) have tables of their own.

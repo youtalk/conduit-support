@@ -75,14 +75,14 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 
 ## Dashboards on iPhone, iPad and Mac
 
-Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, point clouds and the robot model in 3D, plots of any numeric field, logs, messages, diagnostics and buttons. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Robots](docs/robots.md) and [Dashboard panels](docs/panels.md).
+Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, point clouds and the robot model in 3D, plots of any numeric field, logs, messages, diagnostics and buttons. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Dashboards](docs/dashboards.md) and [Dashboard panels](docs/panels.md).
 
 New in Conduit 3.4:
 
 - [Any message type](docs/panels.md#which-message-types-conduit-can-read) of your robot, also its own: Conduit asks the robot how the type is defined, then plots it, draws its paths and objects in 3D, and calls its services.
-- [Goals](docs/robots-mobile.md#navigation-goals) and the initial pose set in 3D, and goals for robots without Nav2.
-- [Vehicle](docs/robots.md#send-a-vehicle), the controls of a car that runs Autoware: a goal in 3D, and buttons to start and stop it.
-- [A file of a Dashboard](docs/robots.md#give-a-dashboard-to-somebody) to give to somebody else.
+- [Goals](docs/mobile-robot.md#navigation-goals) and the initial pose set in 3D, and goals for robots without Nav2.
+- [Vehicle](docs/vehicle.md), the controls of a car that runs Autoware: a goal in 3D, and buttons to start and stop it.
+- [A file of a Dashboard](docs/dashboards.md#give-a-dashboard-to-somebody) to give to somebody else.
 
 New in Conduit 3.3:
 
@@ -92,7 +92,7 @@ New in Conduit 3.3:
 
 New in Conduit 3.2:
 
-- Nav2 on the map: the plans, the footprint, the costmaps and AMCL's particles, with nothing to set up. [Set the robot's initial pose](docs/robots-mobile.md#set-the-robots-initial-pose) with one drag.
+- Nav2 on the map: the plans, the footprint, the costmaps and AMCL's particles, with nothing to set up. [Set the robot's initial pose](docs/panel-map.md#set-the-robots-initial-pose) with one drag.
 - Your robot's log (`/rosout`) as a panel, with a level, a node and a search.
 - Any topic's newest message, field by field, with its rate, its size and traffic, its QoS and the nodes that publish it.
 - [Buttons](docs/panels.md#buttons) that call your robot's services, such as "dock", or send to its topics, with **Hold to Send** for the ones that must not be pressed by accident.
@@ -100,7 +100,7 @@ New in Conduit 3.2:
 
 On the big screen of an iPad or a Mac, up to 16 panels fit side by side, one panel can fill the screen with others in corner windows over it, and your Dashboards are in the sidebar. A Mac also has the menu bar and ⌘ keyboard shortcuts. Moving a robot arm needs an iPhone or iPad.
 
-No robot? [Try the demo robots](docs/robots-demo.md): one command starts a simulated mobile robot and a simulated robot arm.
+No robot? [Try the demo robots](docs/demo.md): one command starts a simulated mobile robot and a simulated robot arm.
 
 <table>
 <tr>
@@ -336,9 +336,12 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 - [Recording (MCAP)](docs/recording.md): record, open and share MCAP files
 - [On-demand capture](docs/on-demand-capture.md): publish only when subscribed
 - [Game controller teleop](docs/teleop.md): drive a robot with a game controller through `teleop_twist_joy`
-- [Robots](docs/robots.md): watch a ROS 2 robot in a Dashboard and drive it from there
+- [Dashboards](docs/dashboards.md): watch a ROS 2 robot and drive it from the same screen
 - [Dashboard panels](docs/panels.md): pictures, maps, plots, logs, messages, diagnostics and buttons, and which message types Conduit can read
+- [The map panel](docs/panel-map.md): the robot on its map, Nav2's plans, costmaps and particles, and the initial pose
 - [The 3D panel](docs/panel-3d.md): point clouds, markers, the robot model, the map and Nav2's plans in one view
+- [Drive a mobile robot](docs/mobile-robot.md), [Teleoperate a robot arm](docs/robot-arm.md) and [Send a vehicle](docs/vehicle.md): a Dashboard's controls
+- [Try the demo robots](docs/demo.md): a simulated mobile robot and robot arm from one command
 - [Conduit Plus](docs/plus.md): weekly free time, plans and Founder
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Known issues](docs/known-issues.md)
 - [Privacy policy](docs/privacy.md)

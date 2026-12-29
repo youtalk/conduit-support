@@ -1,7 +1,7 @@
 #!/bin/bash
 # Measures the demo image's arm (Linux or macOS with Docker): Gazebo's real-time factor,
-# the wrist and head cameras' rates, hold_clock_check.py (Conduit's HOLD on the arm's clock) and
-# grasp_test.py.
+# the wrist and head cameras' rates, the load of the head camera's cloud,
+# hold_clock_check.py (Conduit's HOLD on the arm's clock) and grasp_test.py.
 #
 #   bash measure_arm.sh <image> <domain> [docker run options...] [-- launch arguments...]
 #
@@ -16,9 +16,13 @@
 #   1. the real-time factor from Gazebo's /stats over STATS_S s (Δsim / Δreal, and the
 #      median of the messages' per-step real_time_factor);
 #   2. the rate and size of /wrist_camera/image_raw and /head_camera/image_raw over
-#      STATS_S s each;
-#   3. hold_clock_check.py --seconds HOLD_SECONDS;
-#   4. grasp_test.py --runs RUNS, with the real-time factor over the whole test.
+#      STATS_S s each, and the container's processor share;
+#   3. the head camera's cloud, which Gazebo renders only while it is read: the rate and
+#      size of /head_camera/points over STATS_S s, with both pictures' rates and the
+#      real-time factor meanwhile, and the container's processor share while it is read
+#      (the difference from 2 is what showing the cloud costs);
+#   4. hold_clock_check.py --seconds HOLD_SECONDS;
+#   5. grasp_test.py --runs RUNS, with the real-time factor over the whole test.
 # Both Python scripts are taken from this script's directory and copied into the
 # container. It prints one `measure:` line per result and exits 0 when the HOLD check and
 # the grasp test pass. The container is removed on exit.
@@ -77,7 +81,7 @@ in_arm() {
 
 # read returns 1 at the end of the here-document.
 read -r -d '' PROBE_PY <<'PY' || true
-"""Probes for measure_arm.sh: Gazebo's /stats and the wrist camera.
+"""Probes for measure_arm.sh: Gazebo's /stats, a camera and the head camera's cloud.
 
 Each prints one `RESULT ok <text>` or `RESULT fail <text>` line before it shuts down, so a
 slow or failing shutdown (or a log line on stdout) does not lose the result."""
@@ -180,6 +184,62 @@ def camera(topic, seconds):
     return status
 
 
+def cloud(topic, seconds):
+    """The cloud's rate and size, and what reading it does to the rest: both pictures'
+    rates and the real-time factor (from /clock) over the same `seconds`."""
+    import rclpy
+    from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+    from rosgraph_msgs.msg import Clock
+    from sensor_msgs.msg import Image, PointCloud2
+    rclpy.init()
+    node = rclpy.create_node('conduit_demo_measure_cloud')
+    cameras = {'wrist': [], 'head': []}
+    arrivals, sizes, clock = [], set(), []
+
+    def on_cloud(message):
+        arrivals.append(time.monotonic())
+        sizes.add(f'{message.width} x {message.height} points, {len(message.data)} bytes')
+    # Reliable, as the bridge publishes it: a best-effort reader loses most clouds of
+    # this size on DDS, which sends them in fragments.
+    node.create_subscription(
+        PointCloud2, topic, on_cloud,
+        QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+    for camera_name, seen in cameras.items():
+        node.create_subscription(
+            Image, f'/{camera_name}_camera/image_raw',
+            lambda _message, seen=seen: seen.append(time.monotonic()), qos_profile_sensor_data)
+    node.create_subscription(
+        Clock, '/clock',
+        lambda message: clock.append(
+            (time.monotonic(), message.clock.sec + message.clock.nanosec * 1e-9)),
+        qos_profile_sensor_data)
+    deadline = time.monotonic() + 30.0
+    while not arrivals and time.monotonic() < deadline:
+        rclpy.spin_once(node, timeout_sec=0.05)
+    for seen in (arrivals, clock, *cameras.values()):
+        seen.clear()
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        rclpy.spin_once(node, timeout_sec=0.05)
+
+    def rate(seen):
+        return (len(seen) - 1) / (seen[-1] - seen[0]) if len(seen) > 1 else 0.0
+    if len(arrivals) < 2:
+        status = result(False, f'{len(arrivals)} clouds in {seconds:.0f} s')
+    else:
+        factor = ((clock[-1][1] - clock[0][1]) / (clock[-1][0] - clock[0][0])
+                  if len(clock) > 1 else 0.0)
+        status = result(True, f'{rate(arrivals):.2f} Hz, {", ".join(sorted(sizes))}; meanwhile '
+                              f'wrist camera {rate(cameras["wrist"]):.2f} Hz, head camera '
+                              f'{rate(cameras["head"]):.2f} Hz, real-time factor {factor:.3f}')
+    try:
+        node.destroy_node()
+        rclpy.try_shutdown()
+    except Exception:  # noqa: BLE001 - the result is out already
+        pass
+    return status
+
+
 name = sys.argv[1]
 if name == 'stats':
     sys.exit(stats(float(sys.argv[2])))
@@ -187,6 +247,8 @@ elif name == 'snapshot':
     sys.exit(snapshot())
 elif name == 'camera':
     sys.exit(camera(sys.argv[2], float(sys.argv[3])))
+elif name == 'cloud':
+    sys.exit(cloud(sys.argv[2], float(sys.argv[3])))
 sys.exit(f'unknown probe {name}')
 PY
 
@@ -247,6 +309,22 @@ for cam in wrist head; do
   echo "measure: ${cam} camera: ${camera}"
 done
 echo "measure: container $(docker stats --no-stream --format '{{.CPUPerc}} CPU, {{.MemUsage}}' "$NAME")"
+
+# The head camera's cloud. Nothing has read it so far, so the lines above are without it.
+# The container's share is sampled in the middle of the probe's window, which starts
+# about 3 s after the probe does.
+cloud_out=$(mktemp)
+probe $((STATS_S + 45)) cloud /head_camera/points "$STATS_S" </dev/null >"$cloud_out" &
+cloud_probe=$!
+sleep $((3 + STATS_S / 2))
+cloud_share=$(docker stats --no-stream --format '{{.CPUPerc}} CPU, {{.MemUsage}}' "$NAME")
+cloud_status=0
+wait "$cloud_probe" || cloud_status=$?
+cloud=$(cat "$cloud_out")
+rm -f "$cloud_out"
+[ "$cloud_status" -eq 0 ] || fail "head camera cloud: ${cloud}"
+echo "measure: head camera cloud: ${cloud}"
+echo "measure: container while the cloud is read: ${cloud_share}"
 
 status=0
 in_arm "timeout -s INT -k 2 $((HOLD_SECONDS + 240)) python3 /tmp/hold_clock_check.py --seconds ${HOLD_SECONDS}" \
