@@ -11,7 +11,14 @@ mock-hardware Servo harness), so a Conduit arm profile fills itself in:
   control_msgs/action/GripperCommand on /panda_hand_controller/gripper_cmd in front of the
   hand controller's ParallelGripperCommand server;
 - ros_gz_bridge (config/gz_bridge.yaml): /clock, /wrist_camera/image_raw,
-  /wrist_camera/camera_info, /head_camera/image_raw and /head_camera/camera_info;
+  /wrist_camera/camera_info, /head_camera/image_raw, /head_camera/camera_info and
+  /head_camera/points, the head camera's coloured cloud (sensor_msgs/PointCloud2, 320 x 240
+  points at 5 Hz in head_camera_link, whose transforms to the world are static, so the
+  cloud's stamp, which is Gazebo's, does not matter for its place). Gazebo renders the
+  depth sensor behind it only while a ROS node subscribes to the cloud;
+- object_markers: the cubes and the tray as markers on /object_markers
+  (visualization_msgs/MarkerArray, in world), at the poses Gazebo has them, so a 3D view
+  shows what there is to pick up without a camera;
 - image_transport republish for each camera: JPEG on /wrist_camera/image_raw/compressed
   and /head_camera/image_raw/compressed (sensor_msgs/CompressedImage);
 - robot_state_publisher (/robot_description, /tf, /tf_static with world -> panda_link0);
@@ -30,7 +37,8 @@ controllers inside Gazebo run on it, and so do ros_gz_bridge (the cameras' stamp
 are Gazebo's) and the spawners. Everything Conduit's HOLD reads or relies on runs on wall
 time: joint_state_broadcaster's output (/joint_state_broadcaster/joint_states) is
 restamped with the wall clock on /joint_states by arm_clock, and Servo, move_group,
-robot_state_publisher (/tf), gripper_command and servo_twist_mode are on wall time.
+robot_state_publisher (/tf), object_markers, gripper_command and servo_twist_mode are on
+wall time.
 Servo then ages Conduit's twists, which the app stamps on the clock it reads from
 /joint_states, on that same clock whatever Gazebo's real-time factor, and arm_clock moves
 the stamps of Servo's commands (/servo_node/joint_trajectory) onto Gazebo's clock for
@@ -149,6 +157,14 @@ def launch_setup(context):
         parameters=[{'config_file': bridge_config}, gazebo_clock],
     )
 
+    object_markers = Node(
+        package='conduit_demo',
+        executable='object_markers',
+        name='object_markers',
+        output='screen',
+        parameters=[{'world_file': world, 'world': WORLD}, wall_clock],
+    )
+
     def compressed(camera):
         # JPEG beside the raw image, with the raw image's stamps (Gazebo's clock).
         return Node(
@@ -233,6 +249,7 @@ def launch_setup(context):
         robot_state_publisher,
         arm_clock,
         bridge,
+        object_markers,
         compressed('wrist_camera'),
         compressed('head_camera'),
         spawn,

@@ -116,7 +116,7 @@ Keep the rest of the copy as it is, including the `teleop_twist_joy_node:` key. 
     Mobile robot controls on a Dashboard need **Conduit 3.1 or later**. The Game Controller
     sensor above works from Conduit 2.5.
 
-A [Dashboard](robots.md) with **Mobile robot** controls sends the same Joy layout at 50 Hz while
+A [Dashboard](dashboards.md) with **Mobile robot** controls sends the same Joy layout at 50 Hz while
 it is open and the robot link is up (reliable, KEEP_LAST 1), on its **Joy output** topic, which
 is **`/joy`** by default ("Joy on /joy" in Add to Dashboard; change it in **Edit** under
 **Controls**). For it, launch `conduit_teleop` with the default `joy_topic`:
@@ -140,8 +140,8 @@ in **Drive settings** (25%, 50%, 75% or 100%) scales the left stick (`axes[0]` a
 from the stick, the keys and a controller alike, for both the forward and the turn rate. At 100%
 the parameter file's scales are the top speeds; Max speed starts at 50%, half of them, each time
 you open the Dashboard. The watchdog behaves the same for both sources. See
-[Drive a mobile robot](robots-mobile.md) for the Dashboard itself, and
-[What stops the robot](robots-mobile.md#what-stops-the-robot).
+[Drive a mobile robot](mobile-robot.md) for the Dashboard itself, and
+[What stops the robot](mobile-robot.md#what-stops-the-robot).
 
 ### Kachaka
 

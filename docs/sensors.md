@@ -99,6 +99,8 @@ Messages from the same ARKit frame carry the same `header.stamp`, the time ARKit
 
 The depth topics use the LiDAR sensor's QoS, which is best effort by default. Nodes that subscribe reliably, such as `depth_image_proc`, need the LiDAR QoS set to **Reliable**, or a best-effort QoS override on the subscriber.
 
+From Conduit 3.3, **This Device** and Dashboards show the point cloud in 3D: see [The 3D panel → This device's LiDAR](panel-3d.md#this-devices-lidar).
+
 ### Point cloud compression
 
 With **Enable Compression** on, Conduit publishes `/conduit/points/compressed` (`point_cloud_interfaces/msg/CompressedPointCloud2`) **instead of** `/conduit/points`. Formats:

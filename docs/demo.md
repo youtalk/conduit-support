@@ -5,22 +5,23 @@ description: One command gives you a simulated mobile robot and a simulated robo
 
 # Try the demo robots
 
-You do not need a robot to try [Robots](robots.md). The same command that
+You do not need a robot to try a [Dashboard](dashboards.md) with controls. The same command that
 [pairs your phone with a QR code](pair.md) can also start two simulated robots on your computer:
 
-- **A mobile robot**: a TurtleBot3 in a small map, with Nav2, a laser scan, a camera view drawn
-  from the map, a battery and diagnostics. Drive it with the stick, or send it to a place on the
-  map.
+- **A mobile robot**: a TurtleBot3 in a small map, with Nav2, a laser scan, a 3D LiDAR, a camera
+  view drawn from the map, a battery and diagnostics. Drive it with the stick, or send it to a
+  place on the map.
 - **A robot arm**: a Franka Panda in Gazebo. Hold HOLD and move your phone to move the arm, pick a
   pose (ready, extended, transport) from **Poses**, open and close the gripper with the arc,
-  watch the wrist and head cameras, and pick up the cubes on the table.
+  watch the wrist and head cameras and the head camera's point cloud, and pick up the cubes on
+  the table.
 
 Conduit shows the same command in **Dashboards** under "Try the demo robots" while you have no
 robot, and in Settings → Help → **Try the Demo Robots**.
 
 ## Watch it first {: #demo-video }
 
-<div class="conduit-video conduit-video--short"><iframe src="https://www.youtube.com/embed/8vF1sXY3a68" title="Try Conduit Robots with the demo" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="conduit-video conduit-video--short"><iframe src="https://www.youtube.com/embed/8vF1sXY3a68" title="Try Conduit with the demo robots" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 
 ## What you need
 
@@ -63,13 +64,17 @@ code appears: they start after the router does.
 ### Add the mobile robot
 
 1. In Conduit, open **Dashboards** and tap **New Dashboard**. **Add to Dashboard** opens.
-2. Under **Controls · optional**, pick **Mobile robot**. The Dashboard is named "Mobile Robot".
+2. Under **Controls · optional**, tap **Mobile robot** to open its list, then **Stick, controller,
+   keys**. The Dashboard is named "Mobile Robot".
 3. If Conduit is offline, tap **Go Online**.
-4. Under **Suggested**, tap the rows of the camera (`/camera/image_raw/compressed`, its JPEG
-   topic), the map (`/map`), the speed (`/odom`) and the battery (`/battery_state`). The speed
+4. Under **Suggested**, tap the rows of the map (`/map`), the camera (`/camera/image_raw/compressed`,
+   its JPEG topic), the speed (`/odom`) and the battery (`/battery_state`). The first one gets the
+   largest part of the Dashboard. The speed
    and the battery are plots: the second one you tap asks where it goes, **New Plot** or, under
-   **Add to Plot**, the first one's plot.
-5. Tap the **Navigation goal** row (`/navigate_to_pose`), now that the Dashboard has a map.
+   **Add to Plot**, the first one's plot. **Suggested** offers the 3D LiDAR's point cloud
+   (`/points`) too.
+5. The **Navigation goal** row (`/navigate_to_pose`) is checked by itself, now that the Dashboard has
+   the stick and a map. If it still has a plus, tap it.
 6. For the diagnostics, tap `/diagnostics` under **ROS 2 topics**, and for the log of the robots'
    nodes `/rosout` (Conduit 3.2).
 7. On an iPhone, tap **Done**.
@@ -77,20 +82,22 @@ code appears: they start after the router does.
 ### Add the robot arm
 
 1. Back in **Dashboards**, tap **New Dashboard** again.
-2. Under **Controls · optional**, pick **Robot arm** (if Conduit is offline, tap the **Go Online**
-   the list offers). Conduit reads the arm from the demo: its
-   Servo node, its joint states, its gripper and, from its SRDF and URDF, its base frame and the
-   gripper's positions. The row then names the Servo node, `/servo_node`, and says "HOLD, Align,
-   gripper · panda_link0", and the Dashboard is named "panda", after the arm's URDF.
+2. Under **Controls · optional**, tap **Robot arm** to open its list (if Conduit is offline, tap the
+   **Go Online** the list offers), then **HOLD, Align, gripper**. Conduit reads the arm from the
+   demo: its Servo node, its joint states, its gripper and, from its SRDF and URDF, its base frame
+   and the gripper's positions. The row then says "Servo on /servo_node · panda_link0", and the
+   Dashboard is named "Robot Arm".
 3. If Conduit asks "Pause Sensors While Driving?", tap **Pause and Drive**: the arm's controls
    use ARKit, which needs the camera to itself, so this device's camera sensors (and Illuminance)
    pause while the Dashboard is open and start again when you leave it.
-4. Under **Suggested**, tap the rows of the wrist camera (`/wrist_camera/image_raw/compressed`)
-   and the head camera (`/head_camera/image_raw/compressed`).
+4. Under **Suggested**, tap the row of the robot model (`/robot_description`) for the arm in 3D, then
+   the rows of the wrist camera (`/wrist_camera/image_raw/compressed`) and the head camera
+   (`/head_camera/image_raw/compressed`). **Suggested** offers the head camera's point cloud
+   (`/head_camera/points`) too.
 5. On an iPhone, tap **Done**.
 
 Nothing is typed by hand: the demo uses the usual names of a real robot, so Conduit finds them.
-See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards are cards in
+See [Make a Dashboard](dashboards.md#make-a-dashboard). Both Dashboards are cards in
 **Dashboards** from now on: tap a card to open it.
 
 ## What each robot shows
@@ -104,12 +111,17 @@ See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards 
   with ROS 2 it stands still until you drive it, because there the demo shares the PC's own ROS 2
   graph.
 - The map shows the robot's pose and the laser scan.
+- The point cloud (`/points`) is a 3D LiDAR's: sixteen rings of 720 points between 15° down and
+  15° up, ten times a second, 11,520 points a cloud. Like the camera view it is drawn from the
+  map, so you see the floor around the robot as circles and the walls, which are 1 m high, as
+  bands that move as the robot drives. Each point has an intensity: walls return more than the
+  floor.
 - The stick drives the robot. For a navigation goal, tap the flag, then touch the goal on the map
   and drag toward the way the robot should face: Nav2 plans the route there, and **Cancel goal**
-  stops it. See [Drive a mobile robot](robots-mobile.md).
+  stops it. See [Drive a mobile robot](mobile-robot.md).
 - From Conduit 3.2, the map also shows the robot's footprint, and Nav2's plan while the robot drives
   to a goal. Under **Layers** in the map's menu, switch on **Global Costmap** and **Local Costmap** to see
-  what Nav2 keeps away from ([Nav2's layers](robots-mobile.md#nav2s-layers)). The demo robot always
+  what Nav2 keeps away from ([Nav2's layers](panel-map.md#nav2s-layers)). The demo robot always
   knows where it is, so it has no **Particles**; **Set Initial Pose…** moves the simulated robot to the
   place you drag.
 - The speed and battery plots and the diagnostics show live values. Pinch a plot for more time, and
@@ -118,16 +130,25 @@ See [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Both Dashboards 
 ### The robot arm
 
 - Point the phone at the arm's front and tap **Align**. Then hold **HOLD** and move the phone:
-  the arm's hand follows, through MoveIt Servo. See [Teleoperate a robot arm](robots-arm.md).
+  the arm's hand follows, through MoveIt Servo. See [Teleoperate a robot arm](robot-arm.md).
 - **Poses** lists the arm's named poses (ready, extended and transport) and sends the arm there.
 - The gripper arc opens and closes the fingers, and shows how far they are open.
 - The wrist camera shows what the hand sees, and the head camera, above and behind the arm,
   shows the arm, the table and the cubes. Both run at about 10 Hz and 320 x 240 by design. The
   arm moves at normal speed, and no GPU is needed.
+- The head camera sees depth too. Its point cloud (`/head_camera/points`) shows the arm, the
+  table, the cubes and the tray in their colours: 320 x 240 points, about five times a second.
+  The demo makes it only while a Dashboard shows it.
 - Three small cubes (red, green and blue) and a tray are on a table within reach: try to pick one
   up and put it in the tray.
+- The cubes and the tray are markers as well (`/object_markers`), where the simulator has them.
+  With Conduit 3.3, open the menu of the arm's 3D panel, tap **Add Topic…** and pick the topic:
+  you see the arm and what it can pick up in one view, from any side, without a camera.
 
 Both robots report to `/diagnostics`, so a diagnostics panel on it lists both.
+
+Both robots show their real shape in a 3D panel with nothing to run: the demo starts the
+[mesh helper](robot-shape.md) for you, next to the robots.
 
 Every camera also publishes a JPEG copy next to its raw image: `/camera/image_raw/compressed`
 on the mobile robot, `/wrist_camera/image_raw/compressed` and `/head_camera/image_raw/compressed`
@@ -141,12 +162,14 @@ the demo robots too. The demo joins the PC's own ROS 2 graph, with the PC's RMW 
 domain, and the QR code carries the PC's settings. The demo image matches the PC's distribution
 (Rolling uses the Lyrical image).
 
-The demo uses the usual names of a real robot, such as `/map`, `/odom`, `/scan`,
+The demo uses the usual names of a real robot, such as `/map`, `/odom`, `/scan`, `/points`,
 `/camera/image_raw` and `/joint_states`, and the usual frames, such as `map`, `odom` and
 `base_link`. `/tf`, `/tf_static` and `/diagnostics` are shared and never collide; on `/tf` and
 `/tf_static`, frames with the same name do. If your PC's graph already uses one of the demo's
 names, for example a robot that already publishes `/map`, the script prints the names that
-collide, skips the demo and carries on with pairing.
+collide, skips the demo and carries on with pairing. A [mesh helper](robot-shape.md) that
+already runs on the PC collides too, on `/conduit/meshes/index`: the demo brings its own, so
+stop yours first.
 
 The demo checks the names once, when it starts. Stop it before you start your own robot on the
 same PC (`docker stop -t 30 conduit-demo`, see [Stop the demo](#stop-the-demo)); otherwise both
@@ -178,6 +201,6 @@ On a computer without ROS 2 the router container keeps running too; stop it afte
   router is ready, but the robots take about 20 to 30 seconds more to come up. Wait about half a
   minute: Add to Dashboard lists the topics once they are there.
 - **Robot arm says "Waiting for a MoveIt Servo node on the ROS 2 host…".** The arm is still
-  starting. Wait: the controls are added once its Servo node runs.
-- **The arm's row says "HOLD, Align · base_link".** The arm's descriptions were not up yet when
-  Robot arm read them. Pick **Watch only**, then **Robot arm** again.
+  starting. Wait: the list offers the controls once its Servo node runs.
+- **The arm's row says "HOLD, Align" and `base_link`.** The arm's descriptions were not up yet when
+  Conduit read them. Tap **Remove** on the row, then add the controls again.
