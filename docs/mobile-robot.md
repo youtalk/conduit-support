@@ -26,7 +26,7 @@ velocity commands.
 
 ## Make a mobile robot Dashboard
 
-Start as in [Make a robot Dashboard](robots.md#make-a-robot-dashboard). Then, in
+Start as in [Make a robot Dashboard](dashboards.md#make-a-robot-dashboard). Then, in
 **Add to Dashboard**:
 
 1. Under **Controls · optional**, tap **Mobile robot** to open its list, then **Stick, controller,

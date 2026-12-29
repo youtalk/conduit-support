@@ -178,6 +178,6 @@ If nothing happens after you scan the QR code, the script prints what to check. 
 - With Fast DDS, switch to CycloneDDS: `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`. Topics can arrive with Fast DDS while buttons, goals and the arm's controls [get no answer](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds).
 - If the iPhone's address changed, run the script again.
 
-No robot to try a Dashboard's controls with? See [Try the demo robots](robots-demo.md).
+No robot to try a Dashboard's controls with? See [Try the demo robots](demo.md).
 
 See also [Zenoh or DDS](transports.md) and [Troubleshooting](troubleshooting.md).
