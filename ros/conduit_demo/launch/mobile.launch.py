@@ -1,4 +1,4 @@
-"""TurtleBot3 on Nav2's loopback simulator, with a camera drawn from the map.
+"""TurtleBot3 on Nav2's loopback simulator, with a camera and a 3D LiDAR from the map.
 
 Starts what nav2_bringup's tb3_loopback_simulation_launch.py starts, without RViz,
 changed for the Conduit Robots demo:
@@ -16,6 +16,9 @@ changed for the Conduit Robots demo:
   image_transport republish), battery (/battery_state) and teleop_twist_joy
   (/joy -> /cmd_vel, with Conduit's Joy layout) are added. The model's camera_link
   is the map camera's frame.
+- map_lidar adds a 3D LiDAR on /points (sensor_msgs/msg/PointCloud2): sixteen rings of
+  720 points, ten times a second, cast into the map from the model's base_scan, the
+  frame of the loopback simulator's /scan too. It casts no rays while nothing subscribes.
 - patrol:=true adds patrol: the robot drives laps around the pillars by itself while
   nobody else drives it, so the camera picture keeps changing. It is off by default: on
   a graph the demo shares with a PC (entrypoint.sh join), nothing may send velocities
@@ -147,6 +150,14 @@ def generate_launch_description():
         parameters=[{'rate_hz': 10.0, 'width': 320, 'height': 240, 'use_sim_time': False}],
     )
 
+    map_lidar = Node(
+        package='conduit_demo',
+        executable='map_lidar',
+        name='map_lidar',
+        output='screen',
+        parameters=[{'rate_hz': 10.0, 'use_sim_time': False}],
+    )
+
     map_camera_compressed = Node(
         package='image_transport',
         executable='republish',
@@ -198,6 +209,7 @@ def generate_launch_description():
         initial_pose,
         map_camera,
         map_camera_compressed,
+        map_lidar,
         battery,
         teleop,
         patrol,
