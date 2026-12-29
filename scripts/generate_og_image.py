@@ -8,7 +8,12 @@ and an iPhone.
 - The devices are images/hero-devices.png, the image the hero uses (cut from
   the Conduit 3.1 App Store screenshots).
 
-Output: images/og-card.png (served as assets/img/og-card.png).
+Output: images/og-card-3-1.png (served as assets/img/og-card-3-1.png). Link
+previews and browsers cache the picture by its URL, so give a new picture a new
+file name: change OUT here and `_og_image_default` in overrides/main.html, and
+point the link images/og-card.png at the new file. That link keeps the first
+address working for previews made before.
+
 Needs macOS for the system font and Pillow. Re-run after editing:
 
     python scripts/generate_og_image.py
@@ -21,7 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "images"
-OUT = IMAGES / "og-card.png"
+OUT = IMAGES / "og-card-3-1.png"
 
 # Drawn at 2x, saved at 1200x630.
 W, H = 2400, 1260
