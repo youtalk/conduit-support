@@ -100,7 +100,7 @@ on a tile as well as full screen:
 ## Logs
 
 A Log panel (Conduit 3.2) shows what the robot's nodes log, as RViz's or rqt's log view does. Tap
-`/rosout` under **ROS 2 topics** to add it.
+`/rosout` under **Topics** to add it.
 
 - A line has the time, the level (**D**ebug, **I**nfo, **W**arn, **E**rror, **F**atal), the node
   and the text. The newest line is at the bottom.

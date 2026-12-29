@@ -15,10 +15,10 @@ Conduit 2.4.0 adds **Publish only when subscribed**. The sensors keep running, b
 
 ## What you will see
 
-- A sensor row shows **Idle · no subscriber** in place of its rate when none of that sensor's topics has a subscriber. The sensor itself is still running. Camera and LiDAR publish more than one topic, so their rows keep showing the rate while any one of their topics has a subscriber.
+- A sensor's card shows **Idle · no subscriber** in place of its rate when none of that sensor's topics has a subscriber. The sensor itself is still running. Camera and LiDAR publish more than one topic, so their cards keep showing the rate while any one of their topics has a subscriber.
 - When a topic has no subscriber and one appears, Conduit starts sending it and drops anything captured before that moment, so a lone subscriber's first message is a fresh capture. If another subscriber is already connected to the topic, you join the stream that is already running. For camera and depth topics on Wi-Fi, the first message typically arrives within about 0.2 to 0.3 s. Low-rate sensors such as GPS, Battery and Thermal (1 Hz) can take up to one publish period.
 - When the last subscriber disconnects, the topic goes back to waiting.
-- A camera that no subscriber asks for makes no pictures, so its picture in the Sensors tab says **Idle · no subscriber** (Conduit 3.1). Tap it (click it on a Mac) to open it in **This Device**: the camera then makes pictures for This Device, but still sends nothing until a ROS 2 subscriber connects.
+- A camera that no subscriber asks for makes no pictures, so its card in the Sensors tab says **Idle · no subscriber**. Tap its picture (click it on a Mac) to open it full screen: the camera then makes pictures for the screen, but still sends nothing until a ROS 2 subscriber connects.
 
 ## What is never held back
 

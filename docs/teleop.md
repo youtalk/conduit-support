@@ -52,7 +52,7 @@ The layout is the one that `game_controller_node` publishes in ROS 2 Jazzy (`joy
 
 A Siri Remote (Apple TV remote) sends its touch surface as the left stick (`axes[0]`, `axes[1]`), and its A, X and Menu buttons as `buttons[0]`, `buttons[2]` and `buttons[6]`.
 
-The Game Controller sensor is under **Status** in Sensors, and can be switched on only while a controller is connected. It publishes Joy at 50 Hz by default while a controller is connected. When the controller disconnects, it stops and the sensor switches off.
+The Game Controller sensor is in the **Sensors** tab, and can be turned on only while a controller is connected. It publishes Joy at 50 Hz by default while a controller is connected. When the controller disconnects, it stops and the sensor switches off.
 
 ## Host setup with `conduit_teleop`
 
@@ -116,8 +116,8 @@ Keep the rest of the copy as it is, including the `teleop_twist_joy_node:` key. 
     Mobile robot controls on a Dashboard need **Conduit 3.1 or later**. The Game Controller
     sensor above works from Conduit 2.5.
 
-A [Dashboard](robots.md) with **Mobile robot** controls sends the same Joy layout at 50 Hz while
-it is open and the robot link is up (reliable, KEEP_LAST 1), on its **Joy output** topic, which
+A [Dashboard](robots.md) with **Mobile robot** controls sends the same Joy layout at 50 Hz from
+your first touch of the controls until it closes (reliable, KEEP_LAST 1), on its **Joy output** topic, which
 is **`/joy`** by default ("Joy on /joy" in Add to Dashboard; change it in **Edit** under
 **Controls**). For it, launch `conduit_teleop` with the default `joy_topic`:
 

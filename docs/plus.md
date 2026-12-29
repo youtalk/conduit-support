@@ -21,8 +21,8 @@ same time:
 - shows a live picture or live data from a ROS 2 host: on a Dashboard or in Picture in Picture.
 
 Being online uses no time by itself, and neither does the Zenoh router of Conduit for Mac. The
-pictures and graphs of the device's own sensors never count, wherever they are shown: in a
-sensor's row, on This Device, in a preview or on a Dashboard. Sending them to a subscriber or
+pictures and graphs of the device's own sensors never count, wherever they are shown: on a
+sensor's card, full screen, in a preview or on a Dashboard. Sending them to a subscriber or
 recording them counts as usual.
 
 Time is counted by the second. On iPhone and iPad, publishing and recording keep counting in the
@@ -34,21 +34,24 @@ The week starts on Monday at 00:00 in the device's time zone. Unused time does n
 the next week. The time used is kept on the device.
 
 **Settings** → **Conduit Plus** shows the time left this week ("3h 12m left this week") and when
-it refills. While you are on the free plan, the ticks around the Start button show the time left
-too, and in the last 5 minutes the button says it ("4m left").
+it refills. While you are on the free plan, the ring in the **Online** tag in the corner of the
+screen shows the time left too: it is orange from 30 minutes, and in the last 5 minutes the tag says
+it in red ("4m left").
 
 ## When the time runs out
 
 - With 30 minutes and with 5 minutes left, Conduit warns once: "30 minutes of free time left this
-  week" and "5 minutes left — the session stops when this week's free time is used up". While
+  week" and "5 minutes of free time left this week, then Conduit goes offline". While
   Conduit runs in the background, the warnings come as notifications, if you allow them.
 - When the time is used up, Conduit cancels a robot's navigation goal and sends its stop, closes
-  the recording (the file stays complete and indexed), stops publishing and shows Conduit Plus.
+  the recording (the file stays complete and indexed), stops publishing, goes offline and shows
+  Conduit Plus.
 - While you hold a robot's controls (the stick, a game controller's deadman button or HOLD), an
   arm is moving to a named pose, or a robot is driving to a navigation goal, Conduit waits until
   you let go or the move or the goal ends, for at most 5 more minutes ("Free time is up. The
   robot is finishing its goal (up to 5 min).").
-- Until the next Monday, Start opens Conduit Plus instead ("No free time left this week").
+- Until the next Monday Conduit stays offline, and **Publish** and **Record** open Conduit Plus
+  instead ("No free time left this week").
 
 ## Plans
 
@@ -83,7 +86,7 @@ purchase on the App Store by itself. On a new device, tap **Restore Purchases** 
 - A subscription keeps Conduit Plus during Apple's billing grace period. When Conduit cannot reach
   the App Store (offline in the field, for example), a subscription keeps working for up to 7
   days after its renewal date.
-- A refunded purchase ends Conduit Plus. A session that is running finds out within 24 hours.
+- A refunded purchase ends Conduit Plus. While Conduit runs, it finds out within 24 hours.
 
 Apple handles payment, receipts, refunds and subscriptions. What Conduit keeps on the device for
 Conduit Plus, and what it sends, is in the [Privacy policy](privacy.md).

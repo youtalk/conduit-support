@@ -12,7 +12,7 @@ The Mac must stay on the network that the phones and the ROS 2 computers use, wi
 The status line reads **Running on port 7447**, and the rows below it show the Mac's address. The Mac's own connection now goes to its router: **Router Address** reads **This Mac**. When you turn the switch off, the address you had before comes back.
 
 - **Port**: 7447 unless you change it. Turn the router off to change it; any number from 1024 to 65535 works.
-- The switch cannot change while the Mac is online. Stop publishing first, and close a robot or a Dashboard that shows topics of the ROS 2 host.
+- The switch cannot change while the Mac publishes. Otherwise Conduit on the Mac connects again by itself with the new address.
 - The router runs while Conduit is open, whether or not the Mac itself publishes, and starts again by itself the next time Conduit opens.
 - Turning the router off while devices are connected asks first. They lose their connection until a router runs again, and reconnect by themselves when it does.
 
@@ -27,7 +27,7 @@ The status line reads **Running on port 7447**, and the rows below it show the M
 
 1. On the Mac, open Settings → Zenoh Router → **Pair a Phone**. It shows a QR code.
 2. Scan the code with the Camera app on the iPhone or iPad. Conduit opens there and fills in the Mac's address and port, the Distribution and the Domain ID.
-3. Tap Start on the phone. It shows up under **Connected** on the Mac.
+3. The phone connects by itself and shows up under **Connected** on the Mac.
 
 The phone needs Conduit 2.6.0 or later. If the Mac is on more than one network (Wi-Fi and Ethernet, for example), pick the address the phone can reach above the code.
 

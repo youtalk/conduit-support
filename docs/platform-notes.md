@@ -50,7 +50,7 @@ On a Mac, Conduit can use:
 - **Thermal**
 - **Game Controller**
 
-Macs have no motion sensors, GPS, barometer, ambient light reading, proximity sensor or LiDAR, so the Sensors tab leaves those sensors out, and has no **Motion** heading.
+Macs have no motion sensors, GPS, barometer, ambient light reading, proximity sensor or LiDAR, so the Sensors tab leaves those sensors out.
 
 On a Mac, a Dashboard with [Robot arm](robots-arm.md) controls shows the arm's status and does not move it; moving the arm needs an iPhone or iPad. [Mobile robot](robots-mobile.md) controls drive from a Mac with the keyboard, a game controller or the on-screen stick.
 
@@ -68,9 +68,9 @@ On a Mac the commands are in the menu bar. On an iPad with a keyboard, hold ⌘ 
 | Dashboard → **Add to Dashboard** | ⌘T | Opens **Add to Dashboard** for the open Dashboard |
 | Dashboard → **Show All Panels** | ⌘[ | Goes back to the grid from a panel that fills the screen |
 
-No menu command starts or stops a session: use the Start button. With a keyboard, hold Space and use the arrow keys or WASD to drive a Dashboard with Mobile robot controls. Settings → Help → **Keyboard Shortcuts** lists the keys (see [Drive a mobile robot](robots-mobile.md#inputs)).
+No menu command starts publishing or a recording: use the **Publish** and **Record** buttons. With a keyboard, hold Space and use the arrow keys or WASD to drive a Dashboard with Mobile robot controls. Settings → Help → **Keyboard Shortcuts** lists the keys (see [Drive a mobile robot](robots-mobile.md#inputs)).
 
-On a Mac, a right-click opens the menus that touch and hold opens on iPhone and iPad, the Start button's menu included. **Picture in Picture** of a Dashboard's panel comes by itself on iPhone and iPad when you leave the app with the Dashboard open. On a Mac, choose **Enter Picture in Picture** in the panel's menu (see [Pictures and corner windows](robots-mobile.md#pictures-and-corner-windows)).
+On a Mac, a right-click opens the menus that touch and hold opens on iPhone and iPad. **Picture in Picture** of a Dashboard's panel comes by itself on iPhone and iPad when you leave the app with the Dashboard open. On a Mac, choose **Enter Picture in Picture** in the panel's menu (see [Pictures and corner windows](robots-mobile.md#pictures-and-corner-windows)).
 
 ## Background publishing
 
@@ -78,7 +78,7 @@ Settings → Publishing → **Background Publishing** keeps sensors publishing a
 
 - On iPhone and iPad, Conduit keeps running in the background as long as the **GPS** or **Microphone** sensor is on. Without either, the other sensors publish only until iOS suspends the app.
 - Camera, LiDAR, Device Pose and Illuminance stop in the background (iOS restriction) and start again when you return.
-- On iPhone, a Live Activity on the Lock Screen and in the Dynamic Island shows the running session.
+- On iPhone, a Live Activity on the Lock Screen and in the Dynamic Island shows that Conduit is publishing.
 
 See [Known issues](known-issues.md).
 

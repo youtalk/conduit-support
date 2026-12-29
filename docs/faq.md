@@ -65,9 +65,10 @@ The [QR code](pair.md) fills in these settings for you. To set them by hand:
    - Enter Router Port (default: `7447`)
    - Enter Domain ID (must match ROS_DOMAIN_ID on host)
    - Distribution: your host's ROS 2 release (Lyrical by default)
-   - Settings are saved as you change them.
+   - Settings are saved as you change them, and Conduit connects by itself. The tag in the corner of
+     the screen says **Online**.
 
-4. Turn on sensors in the **Sensors** tab and tap **Start**
+4. Turn on sensors in the **Sensors** tab and tap **Publish**
 
 **Important:** Domain ID must match between the app and ROS 2 system. Valid range: 0-232 (RTPS specification limit).
 
@@ -99,9 +100,9 @@ The [QR code](pair.md) fills in these settings for you and can add the iPhone as
      - **Peers:** add the ROS 2 host's IP address. Without peers, Conduit uses multicast discovery only. With peers, it uses unicast to the peers on top of multicast.
      - **Network Interface:** **en0 (WiFi)** on iPhone and iPad (the default).
      - **This Device** shows the iPhone's address. Add it as a peer on the ROS 2 host too, in `CYCLONEDDS_URI` (see [Transports](transports.md)).
-   - Settings are saved as you change them; discovery changes apply the next time you tap Start.
+   - Settings are saved as you change them, and Conduit connects again with them by itself.
 
-3. Turn on sensors in the **Sensors** tab and tap **Start**
+3. Turn on sensors in the **Sensors** tab and tap **Publish**
 
 **Important:**
 
@@ -175,9 +176,9 @@ Pick the release your host runs; there is no automatic detection.
 
 ### Can I use Conduit without a ROS 2 system?
 
-Yes. **Record to File** works with no network at all. Tap it at the top of the **Recordings** tab, or choose it in the Start button's menu, and Conduit writes the sensors to an `.mcap` file on the device. See [MCAP recording](#mcap-recording).
+Yes. Recording works with no network at all. Tap **Record**, the round red button at the top right of **Sensors** and **Recordings**, and Conduit writes the sensors that are on to an `.mcap` file on the device. See [MCAP recording](#mcap-recording).
 
-Before Start, you can also watch a sensor's picture or graph with no connection: tap its tile in **This Device** (**Tap to preview**), or on iPhone its **Preview** mark in the Sensors list. Nothing is sent or recorded. See [Sensors and topics](sensors.md).
+You can also watch a sensor's picture or graph with no connection: turn the sensor on and tap its card (**Tap to preview**). Nothing is sent or recorded. See [Sensors and topics](sensors.md).
 
 To receive live data, you need a ROS 2 system (Humble, Jazzy, Kilted, Lyrical, or Rolling) with **one** of the supported transports:
 
@@ -207,7 +208,7 @@ Turn on Settings → Publishing → **Background Publishing**.
 What happens when you leave the app:
 
 - **Background Publishing off:** Conduit stops publishing.
-- **Background Publishing on:** Conduit keeps publishing in the background as long as the **GPS** or **Microphone** sensor is on; iOS keeps the app running for them and shows that Conduit is using your location or microphone. Camera, LiDAR, Device Pose and Illuminance stop (iOS does not allow the camera in the background). On iPhone, a Live Activity on the Lock Screen and in the Dynamic Island shows the running session.
+- **Background Publishing on:** Conduit keeps publishing in the background as long as the **GPS** or **Microphone** sensor is on; iOS keeps the app running for them and shows that Conduit is using your location or microphone. Camera, LiDAR, Device Pose and Illuminance stop (iOS does not allow the camera in the background). On iPhone, a Live Activity on the Lock Screen and in the Dynamic Island shows that Conduit is publishing.
 - With neither GPS nor Microphone on, the other sensors keep publishing only until iOS suspends the app, which it can do at any time.
 
 A phone call or Siri pauses the Microphone. After Siri, the Microphone resumes on its own within a few seconds, even in the background. iOS may suspend Conduit while a call goes on; the Microphone then resumes when you return to Conduit. On the free plan, background time counts toward the weekly free time ([Conduit Plus](plus.md)).
@@ -291,13 +292,11 @@ Yes. Each camera has its own row:
 
 ### How do I change the publishing rate?
 
-1. Stop publishing. The settings button appears under each sensor's toggle.
-2. Tap the settings button (sliders icon) under the sensor's toggle
-3. Pick a rate from **Rate (Hz)**
-4. Change the QoS settings if needed
-5. Tap **Save**
+1. In **Sensors**, tap **…** on the sensor's card. The sensor must be on.
+2. Under **Settings**, pick a **Rate**
+3. Change the QoS settings if needed
 
-Each sensor has its own maximum rate, shown in the sheet. See [Sensors and topics](sensors.md) for the default and maximum rates.
+This works while Conduit publishes or records too: the sensor starts again with the new settings. Each sensor has its own maximum rate. See [Sensors and topics](sensors.md) for the default and maximum rates.
 
 ---
 
@@ -411,19 +410,13 @@ Yes, with Settings → Publishing → **Background Publishing** on: the Micropho
 
 ### How does MCAP recording work?
 
-Tap **Record to File** at the top of the **Recordings** tab, or open the Start button's menu and choose **Record to File** or **Publish & Record**. To open the menu, touch and hold the Start button or, on an iPad, tap its **▾**. On a Mac, click its **▾** or right-click the button. Conduit writes every topic it produces to an `.mcap` file on the device, as the same XCDR v1 bytes it sends to ROS 2. The schemas are embedded in the file, so any MCAP reader (Foxglove, Lichtblick, `ros2 bag play`, the `mcap` CLI) opens it without external `.msg` files.
-
-- **Publish to ROS 2:** live to ROS 2 only.
-- **Record to File:** to a file only. Needs no network and no ROS 2 system.
-- **Publish & Record:** live to ROS 2 and to a file.
-
-The one you choose is what a tap on Start does from then on (**Publish to ROS 2** until you choose another).
+Tap **Record**, the round red button at the top right of **Sensors** and **Recordings**. While it records, the button is red with the time and is on every screen; tap it to stop. It needs no network and no ROS 2 system. Conduit writes every topic it produces to an `.mcap` file on the device, as the same XCDR v1 bytes it sends to ROS 2. The schemas are embedded in the file, so any MCAP reader (Foxglove, Lichtblick, `ros2 bag play`, the `mcap` CLI) opens it without external `.msg` files.
 
 Recordings stay on the device; Conduit never uploads them. Open them in the **Recordings** tab, where you can share them through the share sheet (Files, AirDrop, Mail, …) or delete them. On iPhone and iPad they are also in the Files app, under On My iPhone (or On My iPad) → Conduit → Recordings. Recording counts toward the weekly free time on the free plan ([Conduit Plus](plus.md)).
 
 ### Can I record while publishing live to ROS 2?
 
-Yes. Choose **Publish & Record** before you start. While Conduit is already publishing, choose **Also Start Recording** in the Start button's menu, or tap it at the top of the **Recordings** tab. Recording is a sink on the same publish path, not a separate pipeline — every message you send to ROS 2 is also written to the file.
+Yes. Tap **Publish** and **Record**, in any order. Each starts and stops on its own, and the recording stays one file. Recording is a sink on the same publish path, not a separate pipeline — every message you send to ROS 2 is also written to the file.
 
 ### How do I replay an MCAP file?
 
@@ -448,8 +441,8 @@ No. Recording and sharing recordings are part of every plan. On the free plan, r
 
 Partly:
 
-- **Record to File** works with no network at all.
-- **Publish to ROS 2** and **Publish & Record** need a local network between your iPhone or iPad and the ROS 2 system (or a Zenoh router you can reach).
+- **Record** works with no network at all.
+- **Publish** needs a local network between your iPhone or iPad and the ROS 2 system (or a Zenoh router you can reach).
 
 **No internet is required** for either.
 

@@ -14,14 +14,14 @@ What Conduit says about the connection and about a topic's data (also in Setting
 
 | Word | Meaning |
 |---|---|
-| **Online** | Conduit's session is running. On Zenoh it has reached the router. On DDS it has joined the domain, which does not say that a host was found there. |
-| **Connecting** | Conduit is opening the connection. After a lost connection it tries again by itself. |
-| **Offline** | No session is running. On a Dashboard, a panel of a host's topic and the controls say it while there is no connection to the robot. |
+| **Online** | Conduit has its connection, whether or not it publishes. On Zenoh it has reached the router. On DDS it has joined the domain, which does not say that a host was found there. |
+| **Connecting** | Conduit is looking for the host. It keeps trying by itself, also after a lost connection. |
+| **Offline** | Conduit is not connected. Tap the tag in the corner of the screen for the reason and for **Connect**. On a Dashboard, a panel of a host's topic and the controls say it while there is no connection to the robot. |
 | **Live** | The sensor is publishing, or the panel is receiving its topic. |
-| **Idle** | Nothing asks for the topic, so nothing is produced. With **Publish only when subscribed** on, a sensor's row says **Idle · no subscriber** until a ROS 2 subscriber connects, a recording runs or its picture is opened. |
+| **Idle** | Nothing asks for the topic, so nothing is produced. With **Publish only when subscribed** on, a sensor's card says **Idle · no subscriber** until a ROS 2 subscriber connects, a recording runs or its picture is opened. |
 | **Stale** | Data arrived and then stopped. What was shown last stays on screen until new data arrives. |
 | **No data** | The host lists a publisher of the topic, but nothing arrived for 3 seconds. Check Distribution first, then the topic's QoS. |
-| **Not running** | A topic of this device that nothing publishes now: its sensor is off, or no session is running. |
+| **Not running** | A topic of this device that nothing publishes now. Turn its sensor on in Sensors, then publish or record. |
 
 ## Connection issues
 
@@ -91,9 +91,9 @@ What Conduit says about the connection and about a topic's data (also in Setting
 
 ### Connection drops and reconnects
 
-**Problem**: Data stops for a while during a session, then comes back on its own.
+**Problem**: Data stops for a while, then comes back on its own.
 
-**What Conduit does:** When a send fails (for example, the router restarts or Wi-Fi drops briefly), Conduit keeps running and reconnects in the background. It retries after 1, 2 and 4 seconds, then every 5 seconds, with no limit. Sends never block the app: while the network is stalled, Conduit drops the oldest queued messages instead of freezing. When the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**.
+**What Conduit does:** When a send fails (for example, the router restarts or Wi-Fi drops briefly), Conduit keeps running and reconnects in the background. It retries after 1, 2 and 4 seconds, then every 5 seconds, with no limit. Sends never block the app: while the network is stalled, Conduit drops the oldest queued messages instead of freezing. When the device loses its network entirely, Conduit stops publishing and shows **Connection Lost**. A recording goes on. Conduit is online again by itself once the network is back; tap **Publish** to send again.
 
 **Solutions:**
 
@@ -195,7 +195,7 @@ A router that the [pairing script](pair.md) starts has this setting, and so has 
    - Game Controller (`sensor_msgs/Joy`) is Reliable by default
    - Subscribe with `--qos-reliability best_effort`, or change the sensor's QoS in its settings
 
-4. **Restart app**: Stop and restart publishing
+4. **Restart publishing**: tap **Stop**, then **Publish**
 
 5. **Check the Distribution setting**:
    - Set Settings → Distribution to match your host (Humble vs Jazzy and later)
@@ -261,7 +261,7 @@ A router that the [pairing script](pair.md) starts has this setting, and so has 
 
 3. **Try different sensor**: Test if other sensors work
 
-4. **Restart publishing**: Stop and start again
+4. **Restart publishing**: tap **Stop**, then **Publish**
 
 5. **Check logs**: Look for error messages in app
 
@@ -465,7 +465,7 @@ Any time you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, `CYCLONEDDS_URI`, or 
 
 ### Disconnect takes several seconds (DDS)
 
-**Problem:** After you press Stop, it can take a few seconds before Conduit is **Offline** again.
+**Problem:** After you tap **Stop** or **Disconnect**, it can take a few seconds before publishing has ended.
 
 **Expected behavior:** Closing the DDS publishers and participant can take a moment. No action is needed. See [known-issues.md](known-issues.md).
 

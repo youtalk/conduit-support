@@ -143,12 +143,12 @@ marker moves with its frame.
 
 An iPhone Pro or an iPad Pro publishes its own point cloud, and Conduit shows it in 3D:
 
-- In **Sensors**, turn on **LiDAR** with **Output** set to **Point Cloud**. The cloud is a tile in
-  **This Device**, also before Start (**Tap to preview**).
-- While Conduit publishes or records it, `/conduit/points` is under **This Device** in Add to
-  Dashboard. Add it alone, or to the same panel as a robot's cloud: the two are drawn together where
+- In **Sensors**, turn on **LiDAR** with **Output** set to **Point Cloud**. Its card
+  shows the cloud, also before you publish or record (**Tap to preview**).
+- `/conduit/points` is under **Topics** in Add to Dashboard, with the mark "This iPhone" or "This
+  iPad", as soon as the sensor is on. Add it alone, or to the same panel as a robot's cloud: the two are drawn together where
   TF connects them.
-- With **Enable Compression** on, the topic is `/conduit/points/compressed`: add that one instead.
+- With **Compression** on, the topic is `/conduit/points/compressed`: add that one instead.
 - With **Device Pose** on, the cloud stays upright and still while you move. Without it, the cloud
   tilts with the device.
 

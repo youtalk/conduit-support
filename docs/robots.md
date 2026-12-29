@@ -85,8 +85,8 @@ Maker Arm that follows the iPhone through MoveIt Servo.
       `/joy` (the row says "Joy on /joy"); change the topic later in **Edit** (**Joy output**).
     - **Robot arm**: **HOLD, Align, gripper** ("Servo on /servo_node") is there once the host runs a
       MoveIt Servo node; until then the list says "Waiting for a MoveIt Servo node on the ROS 2
-      host…". Offline it offers **Go Online**. After the tap the list says "Reading the arm from the
-      robot…": Conduit takes the joint states, the Servo node's twist
+      host…". Offline it says that the arm's controls are added online. After the tap the list says
+      "Reading the arm from the robot…": Conduit takes the joint states, the Servo node's twist
       topic, command type service and status topic, and the gripper action from the host's topics
       (the one topic of each type, or among several the one with the usual name, such as
       `/joint_states` and `/servo_node/delta_twist_cmds`), and the base frame, the gripper joint and
@@ -104,11 +104,12 @@ Maker Arm that follows the iPhone through MoveIt Servo.
    **Point cloud**. The first panel of a Dashboard gets the most room, so begin with the one you look
    at most: the list has it at the top. A camera is suggested on its compressed topic
    (`/camera/image_raw/compressed`) where the host publishes one.
-   Nothing is added by itself: tap a row to add its panel. Every other topic that has a panel of
-   its own, such as the diagnostics and the log (`/rosout`), is under **ROS 2 topics**, and this
-   device's own topics are under **This Device**. From Conduit 3.2 the chips under the search field
-   list one kind of panel at a time, a topic without a panel of its own shows its newest message,
-   and a service such as "dock" can be a [button](panels.md#buttons). A map panel finds the robot's
+   Nothing is added by itself: tap a row to add its panel. Every other topic, such as the
+   diagnostics and the log (`/rosout`), is under **Topics**, and so are this device's own, with the
+   mark "This iPhone" ("This iPad", "This Mac"): the topics of every sensor that is on, sent or not.
+   The chips under the search field list one kind of panel at a time, or this device's topics
+   alone. A topic without a panel of its own shows its newest message, and a service such as "dock"
+   can be a [button](panels.md#buttons). A map panel finds the robot's
    LaserScan, frames and Nav2 plans by itself; its menu (**LaserScan: …**, **Frames…**,
    **Layers**) sets them by hand. [Dashboard panels](panels.md) tells what each panel shows and
    how to use it.
@@ -162,30 +163,40 @@ To delete a Dashboard, swipe its card to the left: a short swipe shows **Delete*
 deletes it without asking. **Delete** in a card's context menu or the Dashboard's options menu
 asks first.
 
-## Open and go online
+## The connection
 
-The Start button, at the top corner of the window, is the app's one online switch, and a
-Dashboard uses the same connection.
+Conduit connects by itself when it opens, once it knows your ROS 2 host from the
+[QR code](pair.md) or from Settings (Conduit 3.4). Connecting sends nothing: this device's sensors
+are sent only after you tap **Publish** in Sensors, and a robot's controls send only once you touch
+them.
 
-- Tap a card to open its Dashboard. A Dashboard that has controls or a panel on a host topic goes
-  online first, as Start would: Publish to ROS 2 with the sensors you switched on in Sensors (none
-  is fine). The Dashboard then says so for a few seconds, for example "Online · publishing 3
-  sensors". A Dashboard of this device's topics only opens at once, online or not.
-- If a recording is running offline, Conduit asks "Publish & Record?" first: going online switches
-  the recording to Publish & Record and starts a new recording file.
-- If this week's free time is used up, the Conduit Plus paywall opens and the Dashboard does not.
-- Inside a Dashboard, **Go Online** does the same: in Add to Dashboard, and under "Offline" in the
-  controls.
+The small tag in the corner of every screen says **Online** or **Offline**: at the top left on an
+iPhone, at the bottom left on an iPad and a Mac, and under the name of an open Dashboard, where it
+says how many panels are live ("4 of 4 live"). A turning ring means that Conduit is looking for the
+host. Tap the tag for the host's address, the reason when it is offline, and these buttons:
 
-A Dashboard stays open when Conduit goes offline or loses the robot: its panels and controls say
-"Offline", and while Conduit is online it reconnects by itself. Before the controls run, Conduit
-may ask "Pause Sensors While Driving?": Mobile robot controls pause the Game Controller sensor
-when both would send Joy on one topic, and Robot arm controls pause this device's cameras and
-Illuminance, because ARKit needs them. The answer holds for the Dashboard until Conduit goes
-offline. Cancel takes back controls you have just picked, and otherwise closes the Dashboard.
+- **Disconnect** takes Conduit offline until you tap **Connect** or **Publish**, also after you
+  close and open the app. It ends publishing too. A recording goes on.
+- **Stay Offline** does the same while Conduit is still looking for the host.
+- **Connection Settings…** and **Scan QR Code** change the host.
+
+Tap a card to open its Dashboard, online or not: opening one starts neither publishing nor
+recording. A Dashboard stays open when Conduit goes offline or loses the robot: its panels and
+controls say "Offline", and Conduit reconnects by itself. After a Disconnect, **Connect** is over
+the controls and in Add to Dashboard too. If this week's free time is used up, Conduit stays offline
+until the week starts over.
+
+!!! note "Conduit 3.3 and earlier"
+    The **Start** button was the app's one online switch: it connected, sent the sensors that were
+    on, and opening a robot's Dashboard did the same.
+
+Before the controls run, Conduit may ask "Pause Sensors While Driving?": Mobile robot controls pause
+the Game Controller sensor when both would send Joy on one topic, and Robot arm controls pause this
+device's cameras and Illuminance, because ARKit needs them. The answer holds for the Dashboard until
+Conduit goes offline. Cancel takes back controls you have just picked, and otherwise closes the Dashboard.
 
 Leaving or closing the Dashboard stops its controls and cancels a navigation goal that is still
-running. Conduit stays online until you tap Stop on the Start button.
+running. Conduit stays online.
 
 ## Free time and Conduit Plus
 
@@ -202,7 +213,7 @@ limit. Time counts while at least one of these runs, and only once when several 
 
 Being online uses no time by itself, and neither do the pictures and graphs of the device's own
 sensors, on a Dashboard or anywhere else. The count is kept on each device, and a new week starts on
-Monday at 00:00 in the device's time zone. The ticks around the Start button show how much is
+Monday at 00:00 in the device's time zone. The ring in the **Online** tag shows how much is
 left, and Settings → Conduit Plus says it in numbers. Conduit warns when 30 minutes are left, and
 again at 5 minutes.
 
@@ -214,7 +225,7 @@ When the time runs out:
 - Conduit then cancels the navigation goal, sends the controls' stop (Joy with the enable button
   released, zero twists), closes a running recording, goes offline and shows the Conduit Plus
   paywall. The Dashboard stays open, and its panels and controls say "Offline".
-- Start and Go Online work again in the new week, or with Conduit Plus.
+- Conduit connects again when the new week starts, or with Conduit Plus.
 
 See [Conduit Plus](plus.md) for the plans.
 
@@ -226,7 +237,8 @@ See [Conduit Plus](plus.md) for the plans.
     robot's own emergency stop within reach.
 
 - **Mobile robot**: letting go of the stick, the game controller or the keys sends Joy with the
-  enable button released; Conduit sends Joy at 50 Hz while the controls run. Driving also stops,
+  enable button released. Conduit sends no Joy before you first touch the controls, and from then
+  on 50 times a second until the Dashboard closes. Driving also stops,
   and needs a fresh touch afterwards ("Release and touch again to drive"), when something lies over
   the Dashboard (Add to Dashboard, Edit, an alert) or a panel other than a picture, a map or a
   3D panel fills the screen ("Paused while a panel is open"), when Conduit leaves the foreground
