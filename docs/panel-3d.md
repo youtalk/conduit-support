@@ -14,8 +14,8 @@ fingers, and it follows the robot.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/panel-3d-layers.png" alt="A 3D panel on an iPhone: a LiDAR's points on the walls, the map as the floor, the plan in green, the local plan in orange and the footprint as a red ring" loading="lazy">
-<figcaption><strong>Point cloud</strong>A LiDAR over the map, with Nav2's plans and the footprint.</figcaption>
+<img class="conduit-shot" src="../assets/img/panel-3d-layers.png" alt="A 3D panel on an iPhone in full screen: a TurtleBot3 on the map, its LiDAR's points on the walls and pillars, the plan in green, the local plan in orange, the footprint as a red ring, a camera's picture and the drive stick" loading="lazy">
+<figcaption><strong>Point cloud</strong>A LiDAR over the map, with the robot, Nav2's plans and the footprint.</figcaption>
 </figure>
 <figure>
 <img class="conduit-shot" src="../assets/img/panel-3d-robot.png" alt="A 3D panel on an iPhone with a robot arm drawn from its mesh files" loading="lazy">
