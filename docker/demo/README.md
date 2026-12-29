@@ -192,8 +192,8 @@ matters, with as little branching as possible:
 `.github/workflows/demo-image.yml` publishes the images to
 `ghcr.io/youtalk/conduit-demo`:
 
-- a pull request that touches the demo builds the Lyrical image for `linux/amd64`, without
-  pushing;
+- a pull request that touches the demo builds each distribution's image for `linux/amd64`,
+  without pushing, and runs both robots' smoke scripts on it;
 - a tag `demo-v<version>` (or a manual run with that version) builds every distribution
   for `linux/amd64` and `linux/arm64` on native runners and publishes
   `<distro>-<version>`, which pair.sh pins, and `<distro>`.

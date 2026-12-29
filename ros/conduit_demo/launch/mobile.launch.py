@@ -9,7 +9,8 @@ changed for the Conduit Robots demo:
 - robot_state_publisher, named turtlebot3_state_publisher, has its robot_description
   and joint_states renamed to /turtlebot3/robot_description and
   /turtlebot3/joint_states, because robot_state_publisher, /robot_description and
-  /joint_states belong to the demo arm.
+  /joint_states belong to the demo arm. Its description names the mesh files where they are
+  (mesh_addresses.py): Jazzy's release of nav2_minimal_tb3_sim names another directory.
 - initial_pose places the robot at tb3_sandbox's spawn point: the loopback simulator
   publishes no odometry, scan or transforms until it has an initial pose.
 - map_camera (/camera/image_raw, and JPEG on /camera/image_raw/compressed through
@@ -35,6 +36,7 @@ Distributions (ROS_DISTRO), as in each one's tb3_loopback_simulation launch:
 import os
 
 from ament_index_python.packages import get_package_share_directory
+from conduit_demo.mesh_addresses import with_found_meshes
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
@@ -62,7 +64,7 @@ def generate_launch_description():
     teleop_dir = get_package_share_directory('conduit_teleop')
     params_file = os.path.join(bringup_dir, 'params', 'nav2_params.yaml')
     with open(os.path.join(sim_dir, 'urdf', 'turtlebot3_waffle.urdf')) as urdf:
-        robot_description = urdf.read()
+        robot_description = with_found_meshes(urdf.read(), 'nav2_minimal_tb3_sim', sim_dir)
 
     robot_state_publisher = Node(
         package='robot_state_publisher',
