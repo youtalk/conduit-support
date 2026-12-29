@@ -63,7 +63,7 @@ These pictures and graphs, and a preview, use none of the free plan's weekly tim
 
 While nothing is published or recorded, a card says **Tap to preview** (**Click to preview** on a Mac). Tap it to run that sensor for the screen only: nothing is sent or recorded, and it uses no free time. Leaving Sensors stops the preview.
 
-A Dashboard has no preview: it shows this device's sensors only while they are published or recorded. Until then their panel says **Not publishing** over a **Publish** button, which sends every sensor that is on.
+A Dashboard has no preview: it shows this device's sensors only while they are published or recorded. Until then their panel has a **Publish** button, which sends every sensor that is on, and a corner window says **Not publishing**.
 
 ## Camera topics
 
