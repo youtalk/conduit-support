@@ -14,10 +14,10 @@ set -euo pipefail
 readonly PAIR_INSTALL_URL="https://docs.ros.org/en/lyrical/Get-Started/Installation.html"
 readonly PAIR_DEFAULT_CHECKIN_PORT=7449
 readonly PAIR_SUPPORTED_DISTROS="humble jazzy kilted lyrical rolling"
-# --demo: the version of the Robots demo images,
+# --demo: the version of the demo robots' images,
 # ghcr.io/youtalk/conduit-demo:<distro>-<version>. CONDUIT_DEMO_IMAGE, when set,
 # names the image for every distribution instead.
-readonly PAIR_DEMO_VERSION=0.3.1
+readonly PAIR_DEMO_VERSION=0.4.1
 # The container path: the version of the router images,
 # ghcr.io/youtalk/conduit-router:<distro>-<version>. CONDUIT_ROUTER_IMAGE, when
 # set, names the image for every distribution instead.
@@ -1275,6 +1275,12 @@ zenoh_router_listening() {
   bounded 2 tcp_open 127.0.0.1 "${1:-7447}"
 }
 
+# PAIR_ZENOH_SLOW_CLIENT: a setting of every router this script starts. A slow client
+# gets 60 s, not rmw_zenohd's 5, to take a message that must not be dropped. With 5 s the
+# router closes the link to a phone on a slow line while a large latched map is on its
+# way, each time the phone connects again and asks for the map.
+PAIR_ZENOH_SLOW_CLIENT='transport/link/tx/queue/congestion_control/block/wait_before_close=60000000'
+
 # zenoh_router_executable: the rmw_zenohd binary of the sourced ROS 2.
 zenoh_router_executable() {
   local prefix exe
@@ -1288,8 +1294,11 @@ zenoh_router_executable() {
 # keeps running after the script ends (the iPhone keeps using it). The binary
 # runs directly, not under `ros2 run`, so the PID shown is the router's own.
 # 0 once it listens on PORT.
+#
+# What the user's ZENOH_CONFIG_OVERRIDE sets comes after PAIR_ZENOH_SLOW_CLIENT and wins.
 start_zenoh_router() {
   local port="$1" exe log pid i
+  local -x ZENOH_CONFIG_OVERRIDE="$PAIR_ZENOH_SLOW_CLIENT${ZENOH_CONFIG_OVERRIDE:+;$ZENOH_CONFIG_OVERRIDE}"
   if ! exe="$(zenoh_router_executable)"; then
     say "rmw_zenohd was not found in the sourced ROS 2 (package rmw_zenoh_cpp)."
     return 1
@@ -1322,7 +1331,8 @@ start_zenoh_router() {
 }
 
 fastdds_warning() {
-  say "Fast DDS may drop or delay Conduit's high-rate topics (camera, LiDAR) over Wi-Fi. CycloneDDS is recommended:"
+  say "Fast DDS may drop or delay Conduit's high-rate topics (camera, LiDAR) over Wi-Fi, and Conduit's buttons,"
+  say "navigation goals and arm controls get no answer from Fast DDS nodes. CycloneDDS is recommended:"
   say "  $(install_command "ros-${PAIR_DISTRO}-rmw-cyclonedds-cpp")"
   say "  export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp"
 }
@@ -1600,7 +1610,7 @@ causes() {
 # The iPhone and the user's own ROS 2 containers both connect to it. Zenoh only:
 # Docker Desktop's NAT'd VM carries no DDS discovery.
 #
-# --demo adds the Robots demo. On the container path
+# --demo adds the demo robots. On the container path
 # the demo joins the router's graph (--network container:conduit-router). On a
 # Linux PC with ROS 2 the script pairs natively and the demo joins the PC's own
 # graph (host network), unless that graph already uses one of their names.
@@ -1906,7 +1916,7 @@ demo_next_steps() {
   say "Next, add the two demo robots in Conduit, each as a Dashboard with controls:"
   say "  1. In Dashboards, tap New Dashboard. Under Controls, pick Mobile robot, then tap the Suggested panels."
   say "  2. Tap New Dashboard again. Pick Robot arm (tap Go Online first if Conduit is offline), then tap the Suggested cameras."
-  say "  3. Open either Dashboard to drive its robot. Step by step: https://conduit.direct/robots-demo/"
+  say "  3. Open either Dashboard to drive its robot. Step by step: https://conduit.direct/demo/"
   if [[ "${PAIR_CONTAINER_PATH:-0}" == 1 ]]; then
     say "The demo keeps running after this script ends. To stop it, and the router after it:"
     say "  $PAIR_DEMO_STOP && $PAIR_ROUTER_STOP"
@@ -2001,7 +2011,8 @@ router_start() {
     checkin="$(free_port "$first_checkin" $((first_checkin + 10)) "$router")" ||
       die 1 "Ports $first_checkin-$((first_checkin + 10)) are all in use on this PC. Free one and run this script again."
     say "Starting the Zenoh router (container $PAIR_ROUTER_CONTAINER)..."
-    container_run "$PAIR_ROUTER_CONTAINER" --restart unless-stopped -p "$router:7447" -p "$checkin:7449" "$image" ||
+    container_run "$PAIR_ROUTER_CONTAINER" --restart unless-stopped -p "$router:7447" -p "$checkin:7449" \
+      -e "ZENOH_CONFIG_OVERRIDE=$PAIR_ZENOH_SLOW_CLIENT" "$image" ||
       die 1 "The router container did not start: $PAIR_RUN_ERROR"
     started=1
   fi
@@ -2298,7 +2309,7 @@ Options:
   --checkin-port N      TCP port for the iPhone's check-in (default 7449).
   --link-style S        https (default) or custom (conduit://pair links).
   --no-qr               Print the link only, without the QR code.
-  --demo                Also start the Robots demo in Docker: a simulated
+  --demo                Also start the demo robots in Docker: a simulated
                         mobile robot and robot arm to drive from Conduit.
   -h, --help            Show this help.
 

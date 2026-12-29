@@ -18,6 +18,9 @@
 #   arm         the router, then the Panda in Gazebo with the wrist camera, MoveIt Servo
 #               and move_group (arm.launch.py; arguments such as gpu:=true go to it)
 #
+# Every mode that starts a robot starts the mesh helper beside it (meshes.py, see
+# start_meshes), so Conduit shows the robots' real shape with nothing to run by hand.
+#
 # Anything else runs as a command with ROS 2 and the demo workspace sourced, for
 # example: docker run --rm -it conduit-demo:lyrical-dev bash
 #
@@ -45,6 +48,15 @@ start_router() {
   exit 1
 }
 
+# Starts the mesh helper in the background (/opt/conduit/meshes.py, this repository's
+# meshes/meshes.py). It reads every robot_description on the graph as the robots come
+# up, and publishes the mesh files they name, latched, under /conduit/meshes. Like the
+# router it is a child of ros2 launch after the exec below and ends with the container.
+# A helper that fails must not stop the demo: the robots then show as plain shapes.
+start_meshes() {
+  python3 /opt/conduit/meshes.py &
+}
+
 if [ $# -eq 0 ]; then
   echo "usage: entrypoint.sh standalone|join|all|mobile|arm [launch arguments...] | <command>" >&2
   exit 2
@@ -55,6 +67,7 @@ case "$mode" in
   standalone | all)
     shift
     start_router
+    start_meshes
     exec ros2 launch conduit_demo demo.launch.py "$@"
     ;;
   join)
@@ -64,16 +77,19 @@ case "$mode" in
     if [ "$status" -ne 0 ]; then
       exit "$status"
     fi
+    start_meshes
     exec ros2 launch conduit_demo demo.launch.py "$@"
     ;;
   mobile)
     shift
     start_router
+    start_meshes
     exec ros2 launch conduit_demo mobile.launch.py "$@"
     ;;
   arm)
     shift
     start_router
+    start_meshes
     exec ros2 launch conduit_demo arm.launch.py "$@"
     ;;
   *)
