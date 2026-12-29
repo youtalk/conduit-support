@@ -59,7 +59,7 @@ publishes and configures differently.
 
 3. **Robot descriptions (recommended).** The URDF on `/robot_description` (from
     `robot_state_publisher`) and the SRDF on `/robot_description_semantic` (from `move_group`;
-    see [Host side](#host-side)). When you pick Robot arm, Conduit reads the frame the arm moves
+    see [Host side](#host-side)). When you add the arm's controls, Conduit reads the frame the arm moves
     in, the gripper's joint and positions, and the robot's name from them.
 
 4. **Gripper (optional).** A `control_msgs/action/GripperCommand` server. The Dashboard holds its
@@ -82,36 +82,37 @@ Servo's status stops arriving for a second. HOLD stays off until Servo is ready.
 ## Make an arm Dashboard
 
 Make the Dashboard as [Make a robot Dashboard](robots.md#make-a-robot-dashboard) describes, and
-pick **Robot arm** under **Controls · optional** in Add to Dashboard. Start the arm's nodes first:
-Conduit reads the arm from the host.
+tap **Robot arm** under **Controls · optional** in Add to Dashboard to open its list. Start the arm's
+nodes first: Conduit reads the arm from the host.
 
-- Offline, the section says "The arm's topics and frames are read from the robot. Go online to
+- Offline, the list says "The arm's topics and frames are read from the robot. Go online to
   add its controls." over **Go Online**.
 - Online, while the host runs no MoveIt Servo node (a node that publishes
   `moveit_msgs/msg/ServoStatus`), it says "Waiting for a MoveIt Servo node on the ROS 2 host…"
-  and adds nothing: controls of the usual names would not move your arm.
-- Once a Servo node runs, it says "Reading the arm from the robot…" while Conduit reads the
-  host's topics and the robot's descriptions (at most 3 s for a description the host lists but
-  does not send).
-- Then it shows the Servo node, such as `/servo_node`, over what the controls give and the frame
-  they move the arm in: "HOLD, Align, gripper · panda_link0" ("HOLD, Align" without a gripper
-  action). Where the host has several Servo nodes, the row has a menu of them (**Servo node**):
-  pick the one for this arm, and Conduit reads the arm again for it.
-- A Dashboard that still has its automatic name takes the robot's name from its URDF
-  (`<robot name="panda">`), or "Robot Arm".
-- **Suggested** lists the arm's cameras where the host has them: "Wrist camera" (the host's one
-  image topic, or `/wrist_camera/image_raw` among several) and "Head camera" (only
-  `/head_camera/image_raw`), on the compressed topic where there is one. A tap adds the picture,
-  and its **Window** form puts it in a corner window.
+  and offers no controls: controls of the usual names would not move your arm.
+- Once a Servo node runs, the list has the arm's controls: "HOLD, Align, gripper" ("HOLD, Align"
+  without a gripper action) over the node they use, "Servo on /servo_node". The node can have any
+  name. Where the host has several Servo nodes, each has a row: tap the one of this arm.
+- After the tap the list says "Reading the arm from the robot…" while Conduit reads the host's
+  topics and the robot's descriptions (at most 3 s for a description the host lists but does not
+  send). Then the row names the frame the arm moves in too: "Servo on /servo_node · panda_link0".
+  Where the host has several Servo nodes, the row has a menu of them (**Servo node**) to change to
+  another one.
+- A Dashboard that still has its automatic name is named "Robot Arm".
+- **Suggested** lists the arm's panels where the host has their topics. "Robot model" (Conduit 3.3)
+  adds a [3D panel](panel-3d.md#the-robot-model) of the arm from its `robot_description`. "Wrist
+  camera" is the host's one image topic, or `/wrist_camera/image_raw` among several, and "Head
+  camera" only `/head_camera/image_raw`, on the compressed topic where there is one. A tap adds the
+  picture, and its **Window** form puts it in a corner window.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-arm.png" alt="Add to Dashboard with Controls · optional set to Robot arm: the /servo_node row with HOLD, Align, gripper · panda_link0, and the wrist and head cameras under Suggested" loading="lazy">
-<figcaption><strong>Add to Dashboard</strong>Robot arm finds the Servo node and the base frame; Suggested lists the arm's cameras.</figcaption>
+<img class="conduit-shot" src="../assets/img/robots-add-arm.png" alt="Add to Dashboard with the list of Robot arm open: HOLD, Align, gripper over Servo on /servo_node and panda_link0, and the robot model and the wrist and head cameras under Suggested" loading="lazy">
+<figcaption><strong>Add to Dashboard</strong>Robot arm finds the Servo node and the base frame; Suggested lists the arm's model and its cameras.</figcaption>
 </figure>
 </div>
 
-What Robot arm fills in, and what it uses where the host does not name it (also the name an empty
+What Conduit fills in for the arm, and what it uses where the host does not name it (also the name an empty
 field in Edit uses):
 
 | Field in Edit | Where it comes from | Without it |
@@ -131,10 +132,10 @@ and an empty Gripper action or Gripper joint is none. **Remove** at the end of t
 the arm controls out: the Dashboard keeps its panels and only watches. Edit adds nothing; another
 Servo node from the host's list is picked in Add to Dashboard.
 
-Picking **Mobile robot**, **Watch only** or another Servo node asks first when the arm's names
-were read on another day or typed in Edit: "Replace the robot arm controls?" or "Remove the robot
-arm controls?" ("The names set for this arm (its topics, its frame and its gripper) are not
-kept.").
+**Remove** on the arm's row, another Servo node, or the stick or a goal of **Mobile robot** (a
+Dashboard moves one robot) asks first when the arm's names were read on another day or typed in Edit:
+"Replace the robot arm controls?" or "Remove the robot arm controls?" ("The names set for this arm
+(its topics, its frame and its gripper) are not kept.").
 
 Robots saved in Conduit 3.0 are kept and open as Dashboards: the wrist camera, the head camera and
 the diagnostics are panels (the diagnostics as a chip, and on an iPhone the head camera as a
@@ -151,7 +152,8 @@ added, and otherwise closes the Dashboard. Leaving the Dashboard restarts what i
 stops Device Pose if the controls started it.
 
 Offline, HOLD, Align and the gripper arc are dimmed, and the status says "Offline" over
-**Go Online**. The controls stay over the grid and over a picture or a map that fills the screen.
+**Go Online**. The controls stay over the grid and over a picture, a map or a 3D panel that fills
+the screen.
 
 ### Where the controls are
 
@@ -199,9 +201,9 @@ held.
 ### What pauses the controls
 
 Add to Dashboard (as a sheet or as the column beside the Dashboard), Edit, an alert, the paywall,
-a chip's panel, and a plot or the diagnostics that fills the screen pause the arm controls. HOLD
-lets go, a gripper drag stops, a pose move is cancelled, and the status line says "Paused while a
-panel is open". When they close, press HOLD again.
+a chip's panel, and a panel other than a picture, a map or a 3D panel that fills the screen pause
+the arm controls. HOLD lets go, a gripper drag stops, a pose move is cancelled, and the status line says
+"Paused while a panel is open". When they close, press HOLD again.
 
 ## Move the arm
 
@@ -414,7 +416,7 @@ Conduit shares the screen with other apps (Split View or a window); the tracking
 "Camera paused: use Conduit full screen", and HOLD stops working until Conduit is full screen
 again.
 
-A Mac has no ARKit world tracking, so it does not move the arm. With Robot arm picked, Add to
+A Mac has no ARKit world tracking, so it does not move the arm. The list of Robot arm in Add to
 Dashboard says "Robot arm controls need an iPhone or iPad. On a Mac this Dashboard shows the arm's
 status." On the Dashboard, the status in the bottom leading corner shows Servo's state from the
 **Servo status** topic ("Servo status" until the first one arrives) and "Robot arm controls need
@@ -426,7 +428,7 @@ Device Pose.
 
 | What you see | What to check |
 | --- | --- |
-| "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node: Servo is not running yet, or Conduit is connected to another host, domain or Distribution. Start the Servo node ([Host setup](#host-setup)); the controls are added once it runs. |
+| "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node: Servo is not running yet, or Conduit is connected to another host, domain or Distribution. Start the Servo node ([Host setup](#host-setup)); the list offers the controls once it runs. |
 | "Servo not found" on the Servo chip | Nothing answers the **Servo command type** service: Servo is not running, or the Dashboard names another node. Pick the node in Add to Dashboard, or fix the name in Edit → Controls. |
 | "Servo refused TWIST" | Servo refused the switch. Check the Servo log on the host. |
 | "Servo not responding" | Servo's status stopped arriving: Servo stopped or hangs. |
@@ -436,7 +438,7 @@ Device Pose.
 | "Paused while a panel is open" | Something lies over the Dashboard ([What pauses the controls](#what-pauses-the-controls)). Close it and press HOLD again. |
 | "Device Pose: …" in red | Device Pose could not start, so HOLD, the gripper and Poses are unavailable. |
 | The arm moves the wrong way | You faced the robot when you tapped Align, or **Base frame** is not the frame Servo moves in. |
-| The Robot arm row shows `base_link` | The host published no SRDF or URDF when you picked Robot arm. Type **Base frame** in Edit, or start the nodes, pick **Watch only** and then **Robot arm** again. |
+| The Robot arm row shows `base_link` | The host published no SRDF or URDF when you added the arm's controls. Type **Base frame** in Edit, or start the nodes, tap **Remove** on the row and add the controls again. |
 | No **Poses** menu | No SRDF on `/robot_description_semantic`, a `move_group` in a namespace, or no states for the arm group ([Named poses](#named-poses)). |
 
 ## Servo overlay

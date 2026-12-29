@@ -84,7 +84,7 @@ docker_calls() { cat "$DOCKER_STUB/calls" 2> /dev/null || true; }
   no_ros
   run main --demo --no-qr
   [ "$status" -eq 0 ]
-  called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 $ROUTER_IMAGE"
+  called "run -d --name conduit-router --restart unless-stopped -p 7447:7447 -p 7449:7449 -e ZENOH_CONFIG_OVERRIDE=$PAIR_ZENOH_SLOW_CLIENT $ROUTER_IMAGE"
   called "pull $LYRICAL_IMAGE"
   # On the router's graph the mobile robot patrols.
   called "run -d --name conduit-demo --network container:conduit-router -e RMW_IMPLEMENTATION=rmw_zenoh_cpp -e ROS_DOMAIN_ID=0 -e $ZENOH_CLIENT $LYRICAL_IMAGE join patrol:=true"
