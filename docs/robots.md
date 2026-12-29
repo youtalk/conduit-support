@@ -64,6 +64,9 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 - A ROS 2 host (Humble, Jazzy, Kilted, Lyrical or Rolling) reachable over Zenoh or DDS with the
   same settings Conduit already uses for publishing: **Transport**, **Domain ID** and
   **Distribution** in Settings. One connection serves the whole app.
+- The robot's nodes on `rmw_zenoh_cpp` or `rmw_cyclonedds_cpp`. With Fast DDS, the default RMW,
+  topics arrive, but buttons, goals and the arm's controls
+  [get no answer](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds).
 - For a mobile robot: `conduit_teleop` on the host ([setup](teleop.md)), and Nav2 for navigation
   goals. Conduit sends a goal to a `nav2_msgs/action/NavigateToPose` action server, such as Nav2's
   `/navigate_to_pose`.
@@ -264,6 +267,7 @@ See [Conduit Plus](plus.md) for the plans.
 | --- | --- |
 | "No topics found on the ROS 2 host. Check:" in Add to Dashboard | The causes listed under it: Distribution (Humble vs Jazzy and later), Domain ID, the Zenoh router or the DDS peers, and the Dashboard's saved connection. Settings → Help → **Can't Connect?** goes through them |
 | "Dashboard expects DDS · domain 123 · Jazzy" (or another connection) on a card, in the controls or in Edit | The Dashboard was saved with another connection. **Stop & edit settings** on the card, or **Use the app settings for this Dashboard** in Edit |
+| Panels show data, but a button that calls a service says "No response", a goal ends with "Nav2 did not answer the goal" or the arm says "Servo not found" although Servo runs | The robot's nodes run Fast DDS, the default RMW, and Conduit is on DDS: services and actions do not cross between the two. Run the nodes with `rmw_cyclonedds_cpp` or `rmw_zenoh_cpp`: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds) |
 | "Offline" on a panel or in the controls, or "Connecting…" in the arm's status, while Conduit is online | The link to the robot is down; Conduit reconnects by itself. Afterwards, driving needs a fresh touch and HOLD a fresh press |
 | "No data — check Distribution / QoS" | The host lists a publisher, but nothing arrived for 3 s: check Distribution first, then the topic's QoS |
 | "Conduit can't read this type yet." in a Message panel | Conduit does not have the topic's message type, such as your robot's own: see [which types it can read](panels.md#which-message-types-conduit-can-read) |
