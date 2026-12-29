@@ -1,0 +1,28 @@
+Conduit 3.3 adds 3D: your robot, its map, its point clouds and its markers in one view that you turn with your fingers.
+
+THE 3D PANEL
+• Point clouds, also compressed ones (Draco, zstd and zlib), colored by intensity, by height or by any of their fields.
+• Your robot from its robot_description: its shapes at once, and its meshes after one line that you run on the robot.
+• Markers of every kind, with their labels and meshes.
+• The map, the laser scan and Nav2's plans around the robot, with nothing to set up.
+• One finger turns the view around what you touch, two fingers move and zoom it, and a double tap goes back. Top looks straight down, like a map.
+• The point cloud of your own iPhone or iPad Pro with LiDAR.
+
+ROBOT CONTROLS
+• Mobile robot and Robot arm are two buttons now. Each opens the list of what drives that robot: the stick, the navigation goal, the arm and its gripper.
+• A button shows what the Dashboard already has of its robot.
+• The first suggestion is the map for a mobile robot and the robot model for an arm.
+
+START BUTTON
+• While you publish or record, the button says so under Stop, on every tab: Online, or the length of the recording.
+
+RECORDINGS
+• A recording is written every two seconds, and one that was cut off is finished the next time you open Conduit.
+• The list shows the size of a recording while it runs.
+
+FIXED
+• When the connection comes back while you hold the stick, a controller or a key, the robot waits until you let go and press again.
+• Zooming a map keeps the place between your fingers where it is, and no longer sends a goal that you were placing.
+• With the sidebar open on an iPad or a Mac, a map stays in the middle of what you see.
+• A new Dashboard stays open when its name changes, and its Open Sensors button opens Sensors.
+• A sensor that does not start says why.
