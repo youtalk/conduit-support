@@ -42,13 +42,16 @@ too, and in the last 5 minutes the button says it ("4m left").
 - With 30 minutes and with 5 minutes left, Conduit warns once: "30 minutes of free time left this
   week" and "5 minutes left — the session stops when this week's free time is used up". While
   Conduit runs in the background, the warnings come as notifications, if you allow them.
-- When the time is used up, Conduit cancels a robot's navigation goal and sends its stop, closes
-  the recording (the file stays complete and indexed), stops publishing and shows Conduit Plus.
+- When the time is used up, Conduit cancels a robot's navigation goal, sends the controls' stop (Joy
+  with the enable button released, or zero twists for an arm), closes the recording (the file stays
+  complete and indexed), stops publishing, goes offline and shows Conduit Plus. A Dashboard stays
+  open, and its panels and controls say "Offline".
 - While you hold a robot's controls (the stick, a game controller's deadman button or HOLD), an
   arm is moving to a named pose, or a robot is driving to a navigation goal, Conduit waits until
   you let go or the move or the goal ends, for at most 5 more minutes ("Free time is up. The
   robot is finishing its goal (up to 5 min).").
-- Until the next Monday, Start opens Conduit Plus instead ("No free time left this week").
+- Until the next Monday, Start and **Go Online** open Conduit Plus instead ("No free time left this
+  week"), and so does a Dashboard with controls or a panel on a host topic.
 
 ## Plans
 

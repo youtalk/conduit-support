@@ -97,7 +97,7 @@ code appears: they start after the router does.
 5. On an iPhone, tap **Done**.
 
 Nothing is typed by hand: the demo uses the usual names of a real robot, so Conduit finds them.
-See [Make a robot Dashboard](dashboards.md#make-a-robot-dashboard). Both Dashboards are cards in
+See [Make a Dashboard](dashboards.md#make-a-dashboard). Both Dashboards are cards in
 **Dashboards** from now on: tap a card to open it.
 
 ## What each robot shows
@@ -121,7 +121,7 @@ See [Make a robot Dashboard](dashboards.md#make-a-robot-dashboard). Both Dashboa
   stops it. See [Drive a mobile robot](mobile-robot.md).
 - From Conduit 3.2, the map also shows the robot's footprint, and Nav2's plan while the robot drives
   to a goal. Under **Layers** in the map's menu, switch on **Global Costmap** and **Local Costmap** to see
-  what Nav2 keeps away from ([Nav2's layers](mobile-robot.md#nav2s-layers)). The demo robot always
+  what Nav2 keeps away from ([Nav2's layers](panel-map.md#nav2s-layers)). The demo robot always
   knows where it is, so it has no **Particles**; **Set Initial Pose…** moves the simulated robot to the
   place you drag.
 - The speed and battery plots and the diagnostics show live values. Pinch a plot for more time, and

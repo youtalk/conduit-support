@@ -70,7 +70,7 @@ On a Mac the commands are in the menu bar. On an iPad with a keyboard, hold ⌘ 
 
 No menu command starts or stops a session: use the Start button. With a keyboard, hold Space and use the arrow keys or WASD to drive a Dashboard with Mobile robot controls. Settings → Help → **Keyboard Shortcuts** lists the keys (see [Drive a mobile robot](mobile-robot.md#inputs)).
 
-On a Mac, a right-click opens the menus that touch and hold opens on iPhone and iPad, the Start button's menu included. **Picture in Picture** of a Dashboard's panel comes by itself on iPhone and iPad when you leave the app with the Dashboard open. On a Mac, choose **Enter Picture in Picture** in the panel's menu (see [Pictures and corner windows](mobile-robot.md#pictures-and-corner-windows)).
+On a Mac, a right-click opens the menus that touch and hold opens on iPhone and iPad, the Start button's menu included. **Picture in Picture** of a Dashboard's panel comes by itself on iPhone and iPad when you leave the app with the Dashboard open. On a Mac, choose **Enter Picture in Picture** in the panel's menu (see [Corner windows and Picture in Picture](panels.md#corner-windows-and-picture-in-picture)).
 
 ## Background publishing
 

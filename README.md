@@ -85,7 +85,7 @@ New in Conduit 3.3:
 
 New in Conduit 3.2:
 
-- Nav2 on the map: the plans, the footprint, the costmaps and AMCL's particles, with nothing to set up. [Set the robot's initial pose](docs/mobile-robot.md#set-the-robots-initial-pose) with one drag.
+- Nav2 on the map: the plans, the footprint, the costmaps and AMCL's particles, with nothing to set up. [Set the robot's initial pose](docs/panel-map.md#set-the-robots-initial-pose) with one drag.
 - Your robot's log (`/rosout`) as a panel, with a level, a node and a search.
 - Any topic's newest message, field by field, with its rate, its size and traffic, its QoS and the nodes that publish it.
 - [Buttons](docs/panels.md#buttons) that call your robot's services, such as "dock", or send to its topics, with **Hold to Send** for the ones that must not be pressed by accident.
@@ -331,7 +331,10 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 - [Game controller teleop](docs/teleop.md): drive a robot with a game controller through `teleop_twist_joy`
 - [Dashboards](docs/dashboards.md): watch a ROS 2 robot and drive it from the same screen
 - [Dashboard panels](docs/panels.md): pictures, maps, plots, logs, messages, diagnostics and buttons, and which message types Conduit can read
+- [The map panel](docs/panel-map.md): the robot on its map, Nav2's plans, costmaps and particles, and the initial pose
 - [The 3D panel](docs/panel-3d.md): point clouds, markers, the robot model, the map and Nav2's plans in one view
+- [Drive a mobile robot](docs/mobile-robot.md) and [Teleoperate a robot arm](docs/robot-arm.md): a Dashboard's controls and their host setup
+- [Try the demo robots](docs/demo.md): a simulated mobile robot and robot arm from one command
 - [Conduit Plus](docs/plus.md): weekly free time, plans and Founder
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Known issues](docs/known-issues.md)
 - [Privacy policy](docs/privacy.md)
