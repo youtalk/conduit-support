@@ -161,7 +161,7 @@ marker moves with its frame.
   files of the robot's own model. Conduit does not fetch other files.
 - A topic is drawn up to 20,000 markers, and a panel up to 1,000 texts, the nearest first. The topic's
   row under **Layers** says when some are left out ("20,000 of 31,400 markers").
-- Not drawn: image textures and interactive markers.
+- Not drawn: the picture in a marker's own `texture`, and interactive markers.
 - **Namespaces…** in the panel's menu (Conduit 3.4) has a switch for each namespace of the panel's
   marker topics, so you can hide what is in the way, such as the ids of a lane map. A namespace that
   appears later is on.
