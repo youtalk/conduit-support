@@ -111,6 +111,9 @@ cloud. It holds for every 3D panel on this device, and a shared Dashboard does n
   fewer by itself when the device is late. **Up to 1M**, **Up to 100K** and **Up to 10K** stay what
   they say, also when the picture gets slow.
 
+The clouds of one panel share that number. A small cloud is drawn whole and the large ones are thinned
+to what is left, so a large map does not make the scan of a LiDAR coarse.
+
 ## Compressed clouds
 
 A raw cloud can be too much for Wi-Fi: 100,000 points of 16 bytes at 10 Hz are 16 MB a second. Conduit
