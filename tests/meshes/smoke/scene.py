@@ -28,6 +28,7 @@ def make(work):
     meshes = os.path.join(share(work), "meshes")
     os.makedirs(meshes)
     os.makedirs(os.path.join(share(work), "urdf"))
+    os.makedirs(os.path.join(share(work), "textures"))
     os.makedirs(os.path.join(work, "outside"))
     marker = os.path.join(work, "prefix", "share", "ament_index", "resource_index", "packages")
     os.makedirs(marker)
@@ -35,7 +36,15 @@ def make(work):
     files = {
         # About 3 MB: larger than one datagram, so the message crosses the wire in fragments.
         os.path.join(meshes, "base.stl"): binary_stl(60000),
-        os.path.join(meshes, "wheel.dae"): b'<?xml version="1.0"?><COLLADA version="1.4.1"/>\n',
+        # Its one material is a picture, in another folder of the package.
+        os.path.join(meshes, "wheel.dae"): (
+            b'<?xml version="1.0"?><COLLADA version="1.4.1">'
+            b'<library_images><image id="rim"><init_from>../textures/rim.png</init_from></image></library_images>'
+            b'<library_effects><effect id="e"><profile_COMMON><technique sid="t"><lambert><diffuse>'
+            b'<texture texture="rim" texcoord="UV"/></diffuse></lambert></technique></profile_COMMON></effect>'
+            b'</library_effects></COLLADA>\n'),
+        os.path.join(share(work), "textures", "rim.png"): b"\x89PNG\r\n\x1a\nnot a whole picture: nobody here draws it",
+        os.path.join(share(work), "package.xml"): b"<package><name>smoke_robot</name></package>\n",
         os.path.join(meshes, "arm.obj"): b"mtllib arm.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl grey\nf 1 2 3\n",
         os.path.join(meshes, "arm.mtl"): b"newmtl grey\nKd 0.5 0.5 0.5\n",
         os.path.join(meshes, "lidar.dae"): b'<?xml version="1.0"?><COLLADA version="1.4.1"><asset/></COLLADA>\n',
@@ -95,6 +104,7 @@ def expected(work, phase):
     meshes = os.path.join(share(work), "meshes")
     files = {
         package + "/meshes/wheel.dae": os.path.join(meshes, "wheel.dae"),
+        package + "/textures/rim.png": os.path.join(share(work), "textures", "rim.png"),
         package + "/meshes/arm.obj": os.path.join(meshes, "arm.obj"),
         package + "/meshes/arm.mtl": os.path.join(meshes, "arm.mtl"),
         os.path.join(work, "outside", "hand.STL"): os.path.join(work, "outside", "hand.STL"),
@@ -112,6 +122,12 @@ def expected(work, phase):
         "file://" + os.path.join(work, "outside", "huge.dae"): "too_large",
     }
     return files, missing
+
+
+def expected_pictures():
+    """The pictures that the index must name with a mesh: address -> {the mesh's name for it: address}."""
+    package = "package://" + PACKAGE
+    return {package + "/meshes/wheel.dae": {"../textures/rim.png": package + "/textures/rim.png"}}
 
 
 def sha256(path):

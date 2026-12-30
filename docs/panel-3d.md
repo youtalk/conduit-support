@@ -122,7 +122,8 @@ curl -fsSL https://conduit.direct/meshes.py | python3 -
 ```
 
 **Show the Robot's Shape…** in the panel's menu has the command to copy. Conduit keeps the files, so
-you run it again only when the robot changes. See
+you run it again only when the robot changes. From Conduit 3.4 on a mesh has its pictures (textures)
+too: for a robot you showed before, run the command once more. See
 [Show the robot's shape](https://conduit.direct/robot-shape/).
 
 ## Markers
@@ -137,7 +138,7 @@ marker moves with its frame.
   files of the robot's own model. Conduit does not fetch other files.
 - A topic is drawn up to 20,000 markers, and a panel up to 1,000 texts, the nearest first. The topic's
   row under **Layers** says when some are left out ("20,000 of 31,400 markers").
-- Not drawn: image textures and interactive markers.
+- Not drawn: the picture in a marker's own `texture`, and interactive markers.
 
 ## This device's LiDAR
 
