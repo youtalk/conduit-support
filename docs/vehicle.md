@@ -30,7 +30,7 @@ sends the car. Tap a row to add it:
 **Suggested** then lists the lanes, route and objects in 3D, and **Mode**, **Route** and **Speed** as
 chips.
 
-**Remove** on a row takes that control out, and the panels stay. The car keeps the mode it is in
+The red minus on a row takes that control out, and the panels stay. The car keeps the mode it is in
 ([Safety](#safety)).
 
 ## Safety

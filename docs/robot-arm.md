@@ -132,7 +132,7 @@ and an empty Gripper action or Gripper joint is none. **Remove** at the end of t
 the arm controls out: the Dashboard keeps its panels and only watches. Edit adds nothing; another
 Servo node from the host's list is picked in Add to Dashboard.
 
-**Remove** on the arm's row, another Servo node, or the stick or a goal of **Mobile robot** (a
+The red minus on the arm's row, another Servo node, or the stick or a goal of **Mobile robot** (a
 Dashboard moves one robot) asks first when the arm's names were read on another day or typed in Edit:
 "Replace the robot arm controls?" or "Remove the robot arm controls?" ("The names set for this arm
 (its topics, its frame and its gripper) are not kept.").
@@ -437,7 +437,7 @@ Device Pose.
 | "Camera paused: use Conduit full screen" on an iPad | iPadOS pauses motion tracking while Conduit shares the screen with other apps. Use Conduit full screen ([iPad and Mac](#ipad-and-mac)). |
 | "Robot arm controls need an iPhone or iPad" | This is a Mac: the arm's Dashboard shows its status and does not move it. |
 | The arm moves the wrong way | You faced the robot when you tapped Align, or **Base frame** is not the frame Servo moves in. |
-| The Robot arm row shows `base_link` | The host published no SRDF or URDF when you added the arm's controls. Type **Base frame** in Edit, or start the nodes, tap **Remove** on the row and add the controls again. |
+| The Robot arm row shows `base_link` | The host published no SRDF or URDF when you added the arm's controls. Type **Base frame** in Edit, or start the nodes, tap the red minus on the row and add the controls again. |
 | No **Poses** menu | No SRDF on `/robot_description_semantic`, a `move_group` in a namespace, or no states for the arm group ([Named poses](#named-poses)). |
 
 ## Servo overlay

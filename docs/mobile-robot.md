@@ -48,7 +48,7 @@ Start as in [Make a Dashboard](dashboards.md#make-a-dashboard). Then, in
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal, both added, and the suggested map, camera, speed and battery panels" loading="lazy">
 <figcaption><strong>Add to Dashboard</strong>Mobile robot lists the stick, the navigation goal and the panels a mobile robot usually has.</figcaption>
 </figure>
 </div>
@@ -57,10 +57,10 @@ The next time Add to Dashboard opens, its lists are closed, and the button says 
 has: "Stick, goal, 2 panels". Tap it for the rows.
 
 To send Joy to another topic, open **Edit** and change **Joy output** under **Controls**. An empty
-field is saved as `/joy`. **Remove** on the **Stick, controller, keys** row takes out the stick
-alone, and asks first while the Joy output is not `/joy`; **Remove** on the **Navigation goal** row
-takes out the goal. **Remove** at the end of the **Controls** heading in Edit takes the controls out.
-The Dashboard keeps its panels.
+field is saved as `/joy`. In Add to Dashboard the red minus on the **Stick, controller, keys** row
+takes out the stick alone, and asks first while the Joy output is not `/joy`; the one on the
+**Navigation goal** row takes out the goal. **Remove** at the end of the **Controls** heading in Edit
+takes the controls out. The Dashboard keeps its panels.
 
 ## Drive
 
@@ -120,7 +120,7 @@ See [Joy layout](teleop.md#joy-layout) for every axis and button.
 
 A navigation goal sends the robot to a place you touch on its map, through Nav2's
 `nav2_msgs/action/NavigateToPose` action. It needs a [map panel](panel-map.md). From Conduit 3.3 it
-works without the stick too: leave **Stick, controller, keys** out, or tap **Remove** on it.
+works without the stick too: leave **Stick, controller, keys** out, or tap the red minus on it.
 
 In Add to Dashboard, under **Mobile robot**, each NavigateToPose action the host has is a
 **Navigation goal** row, such as "/navigate_to_pose · on the map of /map". Tap it: the goals go on
