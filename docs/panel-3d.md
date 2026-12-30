@@ -93,7 +93,8 @@ it to the cloud.
 
 **Color** in the panel's menu sets what colors the points:
 
-- **Auto**: the cloud's own `rgb`, else its `intensity`, else the height.
+- **Auto** (**Automatic** before Conduit 3.4): the cloud's own `rgb`, else its `intensity`, else the
+  height.
 - **RGB**, **Height**, or any other field of the cloud by its name, such as `ring`.
 
 The line at the bottom says how many points a cloud has ("/points · 10 fps · 11K points"). A cloud
@@ -101,8 +102,8 @@ with more points than are drawn is thinned evenly, near and far alike: "460K of 
 
 ## Quality
 
-**Quality** in the panel's menu is for a device that is slow, or for a very large cloud. It holds for
-every 3D panel on this device, and a shared Dashboard does not take it along.
+From Conduit 3.4, **Quality** in the panel's menu is for a device that is slow, or for a very large
+cloud. It holds for every 3D panel on this device, and a shared Dashboard does not take it along.
 
 - **Smooth Edges** is on at first. Off, the edges of a robot seen from afar are jagged, and the device
   has less to draw.
