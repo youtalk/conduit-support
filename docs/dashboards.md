@@ -88,7 +88,8 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 
 To take a topic out again from Conduit 3.4, tap **Remove** on its row: a panel with more topics keeps
 the others, and goes with its last one. A topic in several panels asks which one. The chip **Added**
-lists only what the Dashboard has, panel by panel. Before 3.4, use the panel's own menu.
+lists only what the Dashboard has, panel by panel, and marks what you take out there as **Removed**.
+Before 3.4, use the panel's own menu.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
