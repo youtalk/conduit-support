@@ -86,6 +86,10 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 
 4. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
+To take a topic out again from Conduit 3.4, tap **Remove** on its row: a panel with more topics keeps
+the others, and goes with its last one. A topic in several panels asks which one. The chip **Added**
+lists only what the Dashboard has, panel by panel. Before 3.4, use the panel's own menu.
+
 <div class="conduit-grid conduit-grid--shots">
 <figure>
 <img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">

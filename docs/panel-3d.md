@@ -37,8 +37,8 @@ In **Add to Dashboard**, tap a topic whose row says **3D**:
 - From Conduit 3.4, any type with [poses, boxes or polygons](#paths-objects-and-outlines) in it
 
 When the Dashboard already has a 3D panel, the row asks: **New 3D Panel**, or **Add to 3D** to draw
-the topic together with what is there. **Add Topic…** in the panel's menu does the same from the
-panel. Under **Controls · optional**, the lists of **Mobile robot** and **Robot arm** suggest the
+the topic together with what is there. **Topics…** in the panel's menu (**Add Topic…** before Conduit
+3.4) lists what the panel can draw: a tap adds a topic, and on a checked one takes it off. Under **Controls · optional**, the lists of **Mobile robot** and **Robot arm** suggest the
 robot's point cloud and the arm's robot model too. A robot's description (`robot_description`) opens
 a 3D panel of that robot alone, so the arm of a host with two robots has a panel of its own.
 

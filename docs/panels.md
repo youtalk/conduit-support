@@ -10,7 +10,8 @@ one, tap a topic in **Add to Dashboard**: the word at the end of its row says wh
 
 From Conduit 3.2 the chips under the search field list one kind at a time: **Pictures**, **Maps**,
 **3D** (Conduit 3.3), **Plots**, **Buttons**, **Diagnostics**, **Log** or **Messages**, each with how many
-rows it has. A tap on the picked chip goes back to **All**, which lists everything by name.
+rows it has. A tap on the picked chip goes back to **All**, which lists everything by name. **Added**
+(Conduit 3.4) lists what the Dashboard has, with **Remove** on each row.
 
 | Row | Panel | Topics |
 | --- | --- | --- |
