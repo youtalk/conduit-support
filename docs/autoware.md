@@ -44,14 +44,14 @@ not from Autoware's perception.
 5. Under **Suggested**, tap **Mode**, **Route** and **Speed**. Each becomes a chip at the top.
 6. On an iPhone, tap **Done**.
 
-**Clear Route** is a row of the same list, for when you want it. **Remove** on a row takes that
+**Clear Route** is a row of the same list, for when you want it. The red minus on a row takes that
 control out again, and the 3D panel stays. The button **Vehicle** itself only opens and closes the
 list, and says what your Dashboard has of it.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-vehicle.png" alt="Add to Dashboard on an iPhone with the list of Vehicle open under Controls: Navigation goal and Autonomous, Stop are added, Clear Route has a plus, and under Suggested the lanes in 3D have a check mark and Mode and Route a plus" loading="lazy">
-<figcaption><strong>Vehicle</strong>What the Dashboard has shows a check mark, the rest is a plus away.</figcaption>
+<img class="conduit-shot" src="../assets/img/robots-autoware-vehicle.png" alt="Add to Dashboard on an iPhone with the list of Vehicle open under Controls: Navigation goal and Autonomous, Stop are added and have a red minus, Clear Route has a plus, and under Suggested the lanes in 3D have a red minus and Mode and Route a plus" loading="lazy">
+<figcaption><strong>Vehicle</strong>What the Dashboard has shows a red minus, the rest a plus.</figcaption>
 </figure>
 </div>
 
@@ -86,7 +86,7 @@ chips in place:
 <figcaption><strong>On the way</strong>The chips show the mode, the route and the speed.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-3d.png" alt="The 3D panel full screen: the car at a crossing, its trajectory through the turn, the traffic lights of the map, and a pedestrian as a box with the way it is expected to take" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-autoware-3d.png" alt="The 3D panel full screen: the car at a crossing, its trajectory through the turn, the traffic lights of the map, and a pedestrian and a car as boxes, the pedestrian with the way it is expected to take" loading="lazy">
 <figcaption><strong>Full screen</strong>Tap the 3D panel. The buttons stay at the top.</figcaption>
 </figure>
 </div>
