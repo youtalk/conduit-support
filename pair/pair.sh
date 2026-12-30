@@ -1331,8 +1331,8 @@ start_zenoh_router() {
 }
 
 fastdds_warning() {
-  say "Fast DDS may drop or delay Conduit's high-rate topics (camera, LiDAR) over Wi-Fi, and Conduit's buttons,"
-  say "navigation goals and arm controls get no answer from Fast DDS nodes. CycloneDDS is recommended:"
+  say "Fast DDS may drop or delay Conduit's high-rate topics (camera, LiDAR) over Wi-Fi, and Conduit 3.3 or earlier"
+  say "gets no answer from Fast DDS nodes to buttons, navigation goals and arm controls. CycloneDDS is recommended:"
   say "  $(install_command "ros-${PAIR_DISTRO}-rmw-cyclonedds-cpp")"
   say "  export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp"
 }

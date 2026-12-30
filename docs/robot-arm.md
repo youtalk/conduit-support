@@ -425,7 +425,7 @@ Device Pose.
 | What you see | What to check |
 | --- | --- |
 | "Waiting for a MoveIt Servo node on the ROS 2 host…" under Robot arm | The host lists no Servo node: Servo is not running yet, or Conduit is connected to another host, domain or Distribution. Start the Servo node ([Host setup](#host-setup)); the list offers the controls once it runs. |
-| "Servo not found" on the Servo chip | Nothing answers the **Servo command type** service: Servo is not running, or the Dashboard names another node. Pick the node in Add to Dashboard, or fix the name in Edit → Controls. If Servo runs and is named right, the robot's nodes may run Fast DDS, whose services Conduit cannot call: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds). |
+| "Servo not found" on the Servo chip | Nothing answers the **Servo command type** service: Servo is not running, or the Dashboard names another node. Pick the node in Add to Dashboard, or fix the name in Edit → Controls. If Servo runs and is named right, the robot's nodes may run Fast DDS, whose services Conduit 3.3 and earlier cannot call over DDS: update Conduit, and see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds). |
 | "Servo refused TWIST" | Servo refused the switch. Check the Servo log on the host. |
 | "Servo not responding" | Servo's status stopped arriving: Servo stopped or hangs. |
 | "Starting…" | The arm controls have not started yet: "Pause Sensors While Driving?" waits for an answer, or Conduit is still starting them. |

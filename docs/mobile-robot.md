@@ -262,7 +262,7 @@ Odometry and Battery topics the bridge lists. If the map says "No TF map → bas
 | "Dashboard expects DDS · domain 123 · Jazzy" | The Dashboard was saved with another connection. **Edit** offers **Use the app settings for this Dashboard** |
 | You hold the stick but the robot does not move | `ros2 topic hz /joy` on the host (or the Joy output you set), and that `conduit_teleop` listens on that topic |
 | The flag is dimmed, or "This robot has no Nav2 NavigateToPose action" | No map has arrived yet, or the host does not list the goal's NavigateToPose action: Nav2 is not running, or **Navigation goal** in Edit names another action |
-| Every goal ends with "Nav2 did not answer the goal" | The robot's nodes run Fast DDS, the default RMW, whose actions Conduit cannot call: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds) |
+| Every goal ends with "Nav2 did not answer the goal" | The robot's nodes run Fast DDS, the default RMW, whose actions Conduit 3.3 and earlier cannot call over DDS. Update Conduit: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds) |
 | "Needs a map panel" on a Navigation goal row | The host lists no map: start the map's node, or add a map panel first |
 | "Pause Sensors While Driving?" | The Joy output is the Game Controller sensor's topic; see [Host setup](#host-setup) |
 

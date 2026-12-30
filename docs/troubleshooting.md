@@ -465,19 +465,20 @@ Any time you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, `CYCLONEDDS_URI`, or 
 
 ### Buttons, goals and arm controls get no answer (Fast DDS)
 
-**Problem:** The host's nodes run Fast DDS (`rmw_fastrtps_cpp`, the default RMW) and Conduit is on DDS. Pictures, maps and plots show data and the stick drives, but a button that calls a service says "No response", a navigation goal ends with "Nav2 did not answer the goal", and the arm's status says "Servo not found" although MoveIt Servo runs.
+**Problem:** The host's nodes run Fast DDS (`rmw_fastrtps_cpp`, the default RMW) and Conduit is 3.3 or earlier, on DDS. Pictures, maps and plots show data and the stick drives, but a button that calls a service says "No response", a navigation goal ends with "Nav2 did not answer the goal", and the arm's status says "Servo not found" although MoveIt Servo runs.
 
-**Cause:** Conduit's DDS is CycloneDDS. Topics cross between CycloneDDS and Fast DDS; services and actions do not, because the two put the identity of a request in different places: CycloneDDS in front of the request's data, Fast DDS beside it. This is the same between ROS 2's own `rmw_cyclonedds_cpp` and `rmw_fastrtps_cpp`. A Fast DDS service that gets such a request refuses it or drops it, and never answers. Depending on the request's type it can also read the request with wrong values, so do not try a service this way to see what happens.
+**Cause:** Conduit's DDS is CycloneDDS. Topics cross between CycloneDDS and Fast DDS. Services and actions do not by themselves, because the two put the identity of a request in different places: CycloneDDS in front of the request's data, Fast DDS beside it. From version 3.4 on, Conduit writes each request the way the service it calls reads it. Earlier versions write it the CycloneDDS way only, as ROS 2's own `rmw_cyclonedds_cpp` does. A Fast DDS service that gets such a request refuses it or drops it, and never answers. Depending on the request's type it can also read the request with wrong values, so do not try a service this way to see what happens.
 
 **Solutions:**
 
-- Run the robot's nodes with CycloneDDS and keep Conduit on DDS. Set this in every terminal that starts a node or a `ros2` command, restart the nodes, then stop the ros2 daemon:
+- Update Conduit to 3.4 or later. Nothing on the host needs to change.
+- Or run the robot's nodes with CycloneDDS and keep Conduit on DDS. Set this in every terminal that starts a node or a `ros2` command, restart the nodes, then stop the ros2 daemon:
   ```bash
   export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
   ros2 daemon stop
   ```
 - Or run them with Zenoh (`rmw_zenoh_cpp`, with a router) and set Conduit's **Transport** to Zenoh. See [Zenoh or DDS](transports.md).
-- A Dashboard that only watches topics, or only drives with the stick, works with Fast DDS as it is.
+- A Dashboard that only watches topics, or only drives with the stick, works with Fast DDS on every version.
 
 ### Disconnect takes several seconds (DDS)
 

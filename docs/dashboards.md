@@ -56,9 +56,9 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 - A ROS 2 host (Humble, Jazzy, Kilted, Lyrical or Rolling) reachable over Zenoh or DDS with the
   same settings Conduit already uses for publishing: **Transport**, **Domain ID** and
   **Distribution** in Settings. One connection serves the whole app.
-- The robot's nodes on `rmw_zenoh_cpp` or `rmw_cyclonedds_cpp`. With Fast DDS, the default RMW,
-  topics arrive, but buttons, goals and the arm's controls
-  [get no answer](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds).
+- The robot's nodes on `rmw_zenoh_cpp` or, for DDS, on `rmw_cyclonedds_cpp` or Fast DDS, the
+  default RMW. Fast DDS may drop or delay high-rate topics such as pictures and point clouds, and
+  its services and actions need [Conduit 3.4 or later](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds).
 - To drive, a few nodes on the host: `conduit_teleop` for a
   [mobile robot](mobile-robot.md#host-setup), MoveIt Servo for a [robot arm](robot-arm.md#host-setup).
   To watch, nothing.
@@ -170,7 +170,7 @@ Read what stops the robot, and what does not, before you drive:
 | "No topics found on the ROS 2 host. Check:" in Add to Dashboard | The causes listed under it: Distribution (Humble vs Jazzy and later), Domain ID, the Zenoh router or the DDS peers, and the Dashboard's saved connection. Settings → Help → **Can't Connect?** goes through them |
 | "Dashboard expects DDS · domain 123 · Jazzy" (or another connection) on a card, in the controls or in Edit | The Dashboard was saved with another connection. **Stop & edit settings** on the card, or **Use the app settings for this Dashboard** in Edit |
 | "Offline" on a panel or in the controls, while Conduit is online | The link to the robot is down; Conduit reconnects by itself. Afterwards, driving needs a fresh touch and HOLD a fresh press |
-| Panels show data, but a button that calls a service says "No response", a goal ends with "Nav2 did not answer the goal" or the arm says "Servo not found" although Servo runs | The robot's nodes run Fast DDS, the default RMW, and Conduit is on DDS: services and actions do not cross between the two. Run the nodes with `rmw_cyclonedds_cpp` or `rmw_zenoh_cpp`: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds) |
+| Panels show data, but a button that calls a service says "No response", a goal ends with "Nav2 did not answer the goal" or the arm says "Servo not found" although Servo runs | The robot's nodes run Fast DDS, the default RMW, and Conduit is 3.3 or earlier on DDS, which cannot call their services and actions. Update Conduit: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds) |
 | "Could not load" under the cards | These Dashboard files are damaged or were saved by a newer Conduit. They are kept until you delete them |
 
 What a panel says: [Dashboard panels](panels.md#when-something-is-wrong),
