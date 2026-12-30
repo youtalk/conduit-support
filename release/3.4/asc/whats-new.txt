@@ -1,0 +1,32 @@
+Conduit 3.4 connects by itself, reads your robot's own message types, and has Publish and Record in place of Start.
+
+PUBLISH AND RECORD
+• Conduit connects to your ROS 2 computer when it opens. A small tag says Online, and tapping it tells why when it is not.
+• Publish sends this device's sensors. Record writes them to a file. Each starts and stops by itself.
+• Opening a Dashboard no longer sends your sensors, and a robot's controls send nothing until you touch them.
+• Sensors shows every sensor that is on as a card with its picture or graph. Turn sensors on and off at any time, also while you publish or record.
+
+YOUR ROBOT'S OWN TYPES
+• Messages, plots and 3D panels work with types that Conduit does not know: it asks your robot how they are defined. Where the robot cannot tell, as on Humble, Conduit shows the one line to run on it.
+• Buttons call any service. A form asks for its fields, and the button shows the answer.
+• Names beside numbers: a message says "2: AUTONOMOUS", and a plot can show the names over time.
+
+3D
+• Paths, detected objects with their classes, and outlines.
+• Set a navigation goal or the initial pose right in the 3D panel.
+• The textures of your robot's meshes, smoother edges and steadier motion.
+• Quality sets how many points are drawn, and Namespaces hides the markers you do not need.
+
+CARS WITH AUTOWARE
+• When your ROS 2 computer runs Autoware, Controls has a third button, Vehicle: set a goal on a lane, hold Autonomous to start, and tap Stop to stop.
+
+DASHBOARDS
+• Share a Dashboard as a file, and open one that somebody gave you.
+• Take a topic out where you added it, with the red minus on its row.
+• Send navigation goals to a topic, for robots without Nav2.
+
+FIXED
+• Over DDS, buttons, navigation goals and arm controls now also work with robots that run Fast DDS.
+• A map that is too large for a slow connection no longer cuts the connection.
+• A page no longer stays blank when you leave a text field for another page on an iPad.
+• On iPhone Duo, Dashboards reach the edge of the screen below the clock.
