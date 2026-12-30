@@ -86,7 +86,7 @@ chips in place:
 <figcaption><strong>On the way</strong>The chips show the mode, the route and the speed.</figcaption>
 </figure>
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-autoware-3d.png" alt="The 3D panel full screen: the car at a crossing, its trajectory through the turn, the traffic lights of the map, and a pedestrian as a box with the way it is expected to take" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-autoware-3d.png" alt="The 3D panel full screen: the car at a crossing, its trajectory through the turn, the traffic lights of the map, and a pedestrian and a car as boxes, the pedestrian with the way it is expected to take" loading="lazy">
 <figcaption><strong>Full screen</strong>Tap the 3D panel. The buttons stay at the top.</figcaption>
 </figure>
 </div>
