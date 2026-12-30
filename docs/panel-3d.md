@@ -93,11 +93,22 @@ it to the cloud.
 
 **Color** in the panel's menu sets what colors the points:
 
-- **Automatic**: the cloud's own `rgb`, else its `intensity`, else the height.
+- **Auto**: the cloud's own `rgb`, else its `intensity`, else the height.
 - **RGB**, **Height**, or any other field of the cloud by its name, such as `ring`.
 
-The line at the bottom says how many points a cloud has ("/points · 10 fps · 11,520 points"). A cloud
-with more points than the device can draw smoothly is thinned: "460,800 of 921,600 points".
+The line at the bottom says how many points a cloud has ("/points · 10 fps · 11K points"). A cloud
+with more points than are drawn is thinned evenly, near and far alike: "460K of 921K points".
+
+## Quality
+
+**Quality** in the panel's menu is for a device that is slow, or for a very large cloud. It holds for
+every 3D panel on this device, and a shared Dashboard does not take it along.
+
+- **Smooth Edges** is on at first. Off, the edges of a robot seen from afar are jagged, and the device
+  has less to draw.
+- **Points** is the most points a panel draws. **Auto**, the first setting, draws up to a million and
+  fewer by itself when the device is late. **Up to 1M**, **Up to 100K** and **Up to 10K** stay what
+  they say, also when the picture gets slow.
 
 ## Compressed clouds
 
