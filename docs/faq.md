@@ -126,7 +126,7 @@ Supported RMW implementations:
 
 Set Settings → Distribution to match the host for either transport.
 
-The default RMW on every one of these distros is Fast DDS (`rmw_fastrtps_cpp`), so set `RMW_IMPLEMENTATION` explicitly. A Fast DDS host can discover Conduit over DDS and topics arrive, but it may drop or delay high-rate topics such as the camera and LiDAR, and services and actions do not work with it: a button that calls a service, a navigation goal and the arm's controls get no answer (see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds)).
+The default RMW on every one of these distros is Fast DDS (`rmw_fastrtps_cpp`), so set `RMW_IMPLEMENTATION` explicitly. A Fast DDS host can discover Conduit over DDS and topics arrive, but it may drop or delay high-rate topics such as the camera and LiDAR, and its services and actions, which a button, a navigation goal and the arm's controls call, need Conduit 3.4 or later (see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds)).
 
 ### Why can't I see my topics in `ros2 topic list`?
 
