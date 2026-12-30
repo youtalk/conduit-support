@@ -1,6 +1,6 @@
 ---
 title: The 3D panel
-description: Point clouds, markers, the robot model, the map and Nav2's plans in one 3D view on an iPhone, iPad or Mac, with nothing to set up on the robot.
+description: Point clouds, markers, paths, detected objects, the robot model, the map and Nav2's plans in one 3D view on an iPhone, iPad or Mac, with nothing to set up on the robot.
 ---
 
 # The 3D panel
@@ -34,10 +34,11 @@ In **Add to Dashboard**, tap a topic whose row says **3D**:
 - `sensor_msgs/PointCloud2`
 - `point_cloud_interfaces/CompressedPointCloud2` ([compressed clouds](#compressed-clouds))
 - `visualization_msgs/Marker` and `visualization_msgs/MarkerArray`
+- From Conduit 3.4, any type with [poses, boxes or polygons](#paths-objects-and-outlines) in it
 
 When the Dashboard already has a 3D panel, the row asks: **New 3D Panel**, or **Add to 3D** to draw
-the topic together with what is there. **Add Topic…** in the panel's menu does the same from the
-panel. Under **Controls · optional**, the lists of **Mobile robot** and **Robot arm** suggest the
+the topic together with what is there. **Topics…** in the panel's menu (**Add Topic…** before Conduit
+3.4) lists what the panel can draw: a tap adds a topic, and on a checked one takes it off. Under **Controls · optional**, the lists of **Mobile robot** and **Robot arm** suggest the
 robot's point cloud and the arm's robot model too. A robot's description (`robot_description`) opens
 a 3D panel of that robot alone, so the arm of a host with two robots has a panel of its own.
 
@@ -58,6 +59,17 @@ screen, as you can with a picture or a map.
 - **3D** and **Top** in the panel's menu are the two ways to look. **Top** is from straight above,
   without perspective, as a map is drawn.
 - The view is kept on this device.
+
+From Conduit 3.4 a [navigation goal](mobile-robot.md#navigation-goals) and the
+[initial pose](panel-map.md#set-the-robots-initial-pose) can be set in a 3D panel too. The panel goes
+to **Top** for it: one finger places the pose, and two fingers move the picture.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-3d-goal.png" alt="A 3D panel full screen on an iPhone in the view from above: the map, a route graph in green, the robot, and a blue arrow where the goal is being set" loading="lazy">
+<figcaption><strong>A goal in 3D</strong>Seen from above while the goal is set, with the stick in reach.</figcaption>
+</figure>
+</div>
 
 ## What the panel finds by itself
 
@@ -81,11 +93,26 @@ it to the cloud.
 
 **Color** in the panel's menu sets what colors the points:
 
-- **Automatic**: the cloud's own `rgb`, else its `intensity`, else the height.
+- **Auto** (**Automatic** before Conduit 3.4): the cloud's own `rgb`, else its `intensity`, else the
+  height.
 - **RGB**, **Height**, or any other field of the cloud by its name, such as `ring`.
 
-The line at the bottom says how many points a cloud has ("/points · 10 fps · 11,520 points"). A cloud
-with more points than the device can draw smoothly is thinned: "460,800 of 921,600 points".
+The line at the bottom says how many points a cloud has ("/points · 10 fps · 11K points"). A cloud
+with more points than are drawn is thinned evenly, near and far alike: "460K of 921K points".
+
+## Quality
+
+From Conduit 3.4, **Quality** in the panel's menu is for a device that is slow, or for a very large
+cloud. It holds for every 3D panel on this device, and a shared Dashboard does not take it along.
+
+- **Smooth Edges** is on at first. Off, the edges of a robot seen from afar are jagged, and the device
+  has less to draw.
+- **Points** is the most points a panel draws. **Auto**, the first setting, draws up to a million and
+  fewer by itself when the device is late. **Up to 1M**, **Up to 100K** and **Up to 10K** stay what
+  they say, also when the picture gets slow.
+
+The clouds of one panel share that number. A small cloud is drawn whole and the large ones are thinned
+to what is left, so a large map does not make the scan of a LiDAR coarse.
 
 ## Compressed clouds
 
@@ -137,7 +164,31 @@ marker moves with its frame.
   files of the robot's own model. Conduit does not fetch other files.
 - A topic is drawn up to 20,000 markers, and a panel up to 1,000 texts, the nearest first. The topic's
   row under **Layers** says when some are left out ("20,000 of 31,400 markers").
-- Not drawn: image textures and interactive markers.
+- Not drawn: the picture in a marker's own `texture`, and interactive markers.
+- **Namespaces…** in the panel's menu (Conduit 3.4) has a switch for each namespace of the panel's
+  marker topics, so you can hide what is in the way, such as the ids of a lane map. A namespace that
+  appears later is on.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-3d-namespaces.png" alt="The page Namespaces over a 3D panel on an iPhone: the ids of a route graph's edges are switched off, its edges, nodes and node ids are on" loading="lazy">
+<figcaption><strong>Namespaces</strong>The ids of a route graph's edges are hidden.</figcaption>
+</figure>
+</div>
+
+## Paths, objects and outlines
+
+From Conduit 3.4 the panel draws messages that are not markers, by what they hold. The type may be a
+standard one or your robot's own ([which types](panels.md#which-message-types-conduit-can-read)).
+
+| The message holds | It is drawn as | Example |
+| --- | --- | --- |
+| A list of poses, in a type named Path, Trajectory, Route or Plan | A line. Where each pose has a number beside it, such as a speed, red is low and green is high | `nav_msgs/Path` |
+| Any other list of poses | An arrow at each pose | `geometry_msgs/PoseArray` |
+| A list of things with a pose and a size | See-through boxes in the color of their class, with the class as a label ("person", "1 CAR") and the ways they may go as thin lines | `vision_msgs/Detection3DArray` |
+| Polygons | Outlines | `geometry_msgs/PolygonStamped` |
+
+The message needs a header, which says in which frame they are. The line at the bottom counts them: "/plan · 172 poses", "/objects · 12 objects".
 
 ## This device's LiDAR
 
@@ -166,4 +217,7 @@ it count as usual (see [Conduit Plus](plus.md)).
 | "This cloud has no x, y and z" | The message has no fields of these names |
 | "waffle · shapes only" or "panda · frames only" under **Robot Model** | The robot's mesh files are not on this device: [send them](#the-robot-model) |
 | "2 files missing" under **Robot Model** | The helper did not find these files on the robot. It prints the reason |
+| "Conduit can't read this type yet" | Nobody on the robot described the type: see [which types Conduit can read](panels.md#which-message-types-conduit-can-read) |
+| "This type has nothing to draw in 3D" | The robot's version of the type holds no poses, boxes or polygons |
+| "Too large for this connection" | A large message, such as a map of points, did not arrive within the time the Zenoh router waits. See [Troubleshooting](troubleshooting.md), then choose **Try Again** in the panel's menu |
 | "None found" under **Map** or **Plan** | The host lists no such topic. Nav2's topics are looked for in the namespaces of the cloud and of the map |

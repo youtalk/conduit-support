@@ -14,6 +14,8 @@ same screen:
   hardware keyboard, and send the robot to a place on its map with a **Navigation goal**.
 - **[Robot arm](robot-arm.md)**: hold **HOLD** and move your iPhone or iPad, and a MoveIt Servo arm
   follows. On a Mac, these controls only show the arm's status.
+- **[Vehicle](vehicle.md)** (Conduit 3.4): send a car that runs the open-source stack Autoware. It has
+  no stick: you set a goal in 3D and hold **Autonomous**.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
@@ -69,11 +71,12 @@ Maker Arm that follows the iPhone through MoveIt Servo.
    with **Add to Dashboard**.
 
 2. To drive a robot, tap **Mobile robot** or **Robot arm** under **Controls · optional**. The button
-   opens the robot's list and adds nothing by itself: tap a row to add it, and **Remove** on the row
-   to take it out. The list has the controls, and under **Suggested** the panels such a robot usually
-   has, each on the topic the host offers for it. What each control needs is in
+   opens the robot's list and adds nothing by itself: tap a row to add it, and the red minus on
+   the row to take it out. The list has the controls, and under **Suggested** the panels such a robot
+   usually has, each on the topic the host offers for it. What each control needs is in
    [Drive a mobile robot](mobile-robot.md#make-a-mobile-robot-dashboard) and
-   [Teleoperate a robot arm](robot-arm.md#make-an-arm-dashboard).
+   [Teleoperate a robot arm](robot-arm.md#make-an-arm-dashboard). **Vehicle** (Conduit 3.4) is a third
+   button here while the host runs Autoware: see [Send a vehicle](vehicle.md).
 
 3. Add panels: tap a topic, and the word at the end of its row says what the tap adds. The robot's
    topics are under **ROS 2 topics**, and this device's own under **This Device**. The first panel of
@@ -83,9 +86,14 @@ Maker Arm that follows the iPhone through MoveIt Servo.
 
 4. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
+To take a topic out again from Conduit 3.4, tap the red minus on its row, where the plus was: a panel
+with more topics keeps the others, and goes with its last one. A topic in several panels asks which
+one. The chip **Added** lists only what the Dashboard has, panel by panel. Before 3.4, use the
+panel's own menu, and on a robot's row the word **Remove**.
+
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal, both added, and the suggested map, camera, speed and battery panels" loading="lazy">
 <figcaption><strong>Add to Dashboard</strong>Mobile robot lists the stick, the navigation goal and the panels a mobile robot usually has.</figcaption>
 </figure>
 </div>
@@ -101,7 +109,7 @@ robot (read from it earlier, or typed in Edit), Conduit asks before it takes the
 
 Before Conduit 3.3 the button itself adds the controls, and a tap on the picked one takes them out.
 
-### Edit, rename and delete
+### Edit and rename {: #edit-rename-and-delete }
 
 The pencil on a card, or **Edit** in the Dashboard's options menu (**…**), opens **Edit**:
 
@@ -120,6 +128,30 @@ The pencil on a card, or **Edit** in the Dashboard's options menu (**…**), ope
 
 Edit adds nothing: panels and controls are added in Add to Dashboard. Tap **Save** to keep the
 changes.
+
+### Give a Dashboard to somebody
+
+From Conduit 3.4 **Share…** in the Dashboard's options menu (**…**) and in a card's context menu makes
+a file of it (`.conduitdashboard`) and opens the share sheet. The file holds the panels, the buttons
+with their values and the controls. It holds no address of your robot and no connection settings.
+
+To open such a file, tap **Open File…** beside **New Dashboard** on the Dashboards tab and pick it. A
+tap on the file in the Files app opens it too, and on a Mac there is **File → Open File…** (⌘O).
+
+Whoever opens the file in Conduit sees the page **Add Dashboard**: what the Dashboard shows, what its
+controls send and what each of its buttons sends. **Add** saves it as a new Dashboard. Opening a file
+sends nothing and presses nothing. Read **Its controls send** before you add a Dashboard you did not
+make: controls send from your first touch until the Dashboard closes, as zeros while nothing is
+touched.
+
+<div class="conduit-grid conduit-grid--shots">
+<figure>
+<img class="conduit-shot" src="../assets/img/robots-share-dashboard.png" alt="The page Add Dashboard on an iPhone: a Dashboard named TurtleBot3 with four panels and four buttons, the topics it shows, Joy on /joy under Its controls send, and its buttons" loading="lazy">
+<figcaption><strong>Add Dashboard</strong>What a file shows and sends, before it is added.</figcaption>
+</figure>
+</div>
+
+### Delete a Dashboard
 
 To delete a Dashboard, swipe its card to the left: a short swipe shows **Delete**, a long one
 deletes it without asking. **Delete** in a card's context menu or the Dashboard's options menu
@@ -161,7 +193,8 @@ does not. See [Conduit Plus](plus.md).
     robot's own emergency stop within reach.
 
 Read what stops the robot, and what does not, before you drive:
-[Mobile robot](mobile-robot.md#what-stops-the-robot), [Robot arm](robot-arm.md#safety).
+[Mobile robot](mobile-robot.md#what-stops-the-robot), [Robot arm](robot-arm.md#safety),
+[Vehicle](vehicle.md#safety).
 
 ## When something is wrong
 

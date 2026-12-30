@@ -1,6 +1,6 @@
 ---
 title: Conduit Plus
-description: Conduit 3's weekly free time and Conduit Plus, with what counts as use, what happens when the time runs out, the plans, Founder, and managing a subscription.
+description: Conduit 3's weekly free time and Conduit Plus: what counts as use, what happens when the time runs out, the plans, Founder, and managing a subscription.
 ---
 
 # Conduit Plus

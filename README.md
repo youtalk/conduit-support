@@ -77,6 +77,13 @@ Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMA
 
 Conduit subscribes as well as publishes. A **Dashboard** shows a robot's ROS 2 topics as camera and depth pictures, maps with the robot and its laser scan, point clouds and the robot model in 3D, plots of any numeric field, logs, messages, diagnostics and buttons. Give it controls, and it drives a mobile robot or moves a robot arm from the same screen. See [Dashboards](docs/dashboards.md) and [Dashboard panels](docs/panels.md).
 
+New in Conduit 3.4:
+
+- [Any message type](docs/panels.md#which-message-types-conduit-can-read) of your robot, also its own: Conduit asks the robot how the type is defined, then plots it, draws its paths and objects in 3D, and calls its services.
+- [Goals](docs/mobile-robot.md#navigation-goals) and the initial pose set in 3D, and goals for robots without Nav2.
+- [Vehicle](docs/vehicle.md), the controls of a car that runs Autoware: a goal in 3D, and buttons to start and stop it.
+- [A file of a Dashboard](docs/dashboards.md#give-a-dashboard-to-somebody) to give to somebody else.
+
 New in Conduit 3.3:
 
 - [A 3D panel](docs/panel-3d.md): point clouds (raw, zstd, zlib or Draco) and markers, with the map as the floor, the laser scan and Nav2's plans found for you.
@@ -333,7 +340,7 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 - [Dashboard panels](docs/panels.md): pictures, maps, plots, logs, messages, diagnostics and buttons, and which message types Conduit can read
 - [The map panel](docs/panel-map.md): the robot on its map, Nav2's plans, costmaps and particles, and the initial pose
 - [The 3D panel](docs/panel-3d.md): point clouds, markers, the robot model, the map and Nav2's plans in one view
-- [Drive a mobile robot](docs/mobile-robot.md) and [Teleoperate a robot arm](docs/robot-arm.md): a Dashboard's controls and their host setup
+- [Drive a mobile robot](docs/mobile-robot.md), [Teleoperate a robot arm](docs/robot-arm.md) and [Send a vehicle](docs/vehicle.md): a Dashboard's controls
 - [Try the demo robots](docs/demo.md): a simulated mobile robot and robot arm from one command
 - [Conduit Plus](docs/plus.md): weekly free time, plans and Founder
 - [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Known issues](docs/known-issues.md)

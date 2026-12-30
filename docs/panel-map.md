@@ -82,7 +82,8 @@ of the map's topic. Nothing moves, so a Dashboard that only watches can do it to
 </div>
 
 The menu has the item while a node of the host listens to `/initialpose` beside the map's topic, as
-AMCL and slam_toolbox do, or while the host lists AMCL's `/amcl_pose`.
+AMCL and slam_toolbox do, or while the host lists AMCL's `/amcl_pose`. From Conduit 3.4 a
+[3D panel](panel-3d.md) has it too.
 
 ## When something is wrong
 

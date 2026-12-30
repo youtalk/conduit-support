@@ -69,6 +69,7 @@ nav:
       - Controls:
           - Mobile robot: mobile-robot.md
           - Robot arm: robot-arm.md
+          - Vehicle: vehicle.md
       - Try it:
           - Demo robots: demo.md
   - Conduit Plus: plus.md

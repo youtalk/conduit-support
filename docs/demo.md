@@ -142,7 +142,8 @@ See [Make a Dashboard](dashboards.md#make-a-dashboard). Both Dashboards are card
 - Three small cubes (red, green and blue) and a tray are on a table within reach: try to pick one
   up and put it in the tray.
 - The cubes and the tray are markers as well (`/object_markers`), where the simulator has them.
-  With Conduit 3.3, open the menu of the arm's 3D panel, tap **Add Topic…** and pick the topic:
+  With Conduit 3.3, open the menu of the arm's 3D panel, tap **Add Topic…** (**Topics…** from
+  Conduit 3.4) and pick the topic:
   you see the arm and what it can pick up in one view, from any side, without a camera.
 
 Both robots report to `/diagnostics`, so a diagnostics panel on it lists both.
@@ -203,4 +204,4 @@ On a computer without ROS 2 the router container keeps running too; stop it afte
 - **Robot arm says "Waiting for a MoveIt Servo node on the ROS 2 host…".** The arm is still
   starting. Wait: the list offers the controls once its Servo node runs.
 - **The arm's row says "HOLD, Align" and `base_link`.** The arm's descriptions were not up yet when
-  Conduit read them. Tap **Remove** on the row, then add the controls again.
+  Conduit read them. Tap the red minus on the row, then add the controls again.
