@@ -50,7 +50,7 @@ Start as in [Make a Dashboard](dashboards.md#make-a-dashboard). Then, in
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal, both added, and the suggested map, camera, speed and battery panels" loading="lazy">
 <figcaption><strong>Add to Dashboard</strong>Mobile robot lists the stick, the navigation goal and the panels a mobile robot usually has.</figcaption>
 </figure>
 </div>

@@ -107,7 +107,7 @@ nodes first: Conduit reads the arm from the host.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-arm.png" alt="Add to Dashboard with the list of Robot arm open: HOLD, Align, gripper over Servo on /servo_node and panda_link0, and the robot model and the wrist and head cameras under Suggested" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-add-arm.png" alt="Add to Dashboard with the list of Robot arm open: HOLD, Align, gripper over Servo on /servo_node and panda_link0, and the robot model, the wrist and head cameras and a point cloud under Suggested" loading="lazy">
 <figcaption><strong>Add to Dashboard</strong>Robot arm finds the Servo node and the base frame; Suggested lists the arm's model and its cameras.</figcaption>
 </figure>
 </div>
