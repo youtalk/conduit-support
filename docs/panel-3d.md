@@ -53,6 +53,9 @@ screen, as you can with a picture or a map.
 | Come closer or go away | Pinch | Pinch on the trackpad, or turn the mouse's wheel |
 | Go back to the starting view | Double-tap | Double-click |
 
+- What is under your fingers stays under them: a pinch comes closer to it, two fingers take it along,
+  and one finger turns the view around it. That is a part of the robot, a marker, the points of a
+  cloud or the floor.
 - The view follows the robot. After you move it away, **Follow** brings it back to the robot, at the
   distance you set.
 - **3D** and **Top** in the panel's menu are the two ways to look. **Top** is from straight above,
@@ -143,12 +146,13 @@ marker moves with its frame.
 
 An iPhone Pro or an iPad Pro publishes its own point cloud, and Conduit shows it in 3D:
 
-- In **Sensors**, turn on **LiDAR** with **Output** set to **Point Cloud**. The cloud is a tile in
-  **This Device**, also before Start (**Tap to preview**).
-- While Conduit publishes or records it, `/conduit/points` is under **This Device** in Add to
-  Dashboard. Add it alone, or to the same panel as a robot's cloud: the two are drawn together where
+- In **Sensors**, turn on **LiDAR** with **Output** set to **Point Cloud**. Its card
+  shows the cloud, also before you publish or record (**Tap to preview**).
+- `/conduit/points` is under **Topics** in Add to Dashboard, with the mark "This iPhone" or "This
+  iPad", as soon as the sensor is on. Its panel shows the cloud once you
+  publish or record. Add it alone, or to the same panel as a robot's cloud: the two are drawn together where
   TF connects them.
-- With **Enable Compression** on, the topic is `/conduit/points/compressed`: add that one instead.
+- With **Compression** on, the topic is `/conduit/points/compressed`: add that one instead.
 - With **Device Pose** on, the cloud stays upright and still while you move. Without it, the cloud
   tilts with the device.
 

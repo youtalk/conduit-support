@@ -66,7 +66,8 @@ code appears: they start after the router does.
 1. In Conduit, open **Dashboards** and tap **New Dashboard**. **Add to Dashboard** opens.
 2. Under **Controls · optional**, tap **Mobile robot** to open its list, then **Stick, controller,
    keys**. The Dashboard is named "Mobile Robot".
-3. If Conduit is offline, tap **Go Online**.
+3. The QR code has connected Conduit to the demo. If the tag under the Dashboard's name says
+   **Offline**, tap it for the reason.
 4. Under **Suggested**, tap the rows of the map (`/map`), the camera (`/camera/image_raw/compressed`,
    its JPEG topic), the speed (`/odom`) and the battery (`/battery_state`). The first one gets the
    largest part of the Dashboard. The speed
@@ -75,17 +76,16 @@ code appears: they start after the router does.
    (`/points`) too.
 5. The **Navigation goal** row (`/navigate_to_pose`) is checked by itself, now that the Dashboard has
    the stick and a map. If it still has a plus, tap it.
-6. For the diagnostics, tap `/diagnostics` under **ROS 2 topics**, and for the log of the robots'
+6. For the diagnostics, tap `/diagnostics` under **Topics**, and for the log of the robots'
    nodes `/rosout` (Conduit 3.2).
 7. On an iPhone, tap **Done**.
 
 ### Add the robot arm
 
 1. Back in **Dashboards**, tap **New Dashboard** again.
-2. Under **Controls · optional**, tap **Robot arm** to open its list (if Conduit is offline, tap the
-   **Go Online** the list offers), then **HOLD, Align, gripper**. Conduit reads the arm from the
-   demo: its Servo node, its joint states, its gripper and, from its SRDF and URDF, its base frame
-   and the gripper's positions. The row then says "Servo on /servo_node · panda_link0", and the
+2. Under **Controls · optional**, tap **Robot arm** to open its list, then **HOLD, Align,
+   gripper**. Conduit reads the arm from the demo: its Servo node, its joint states, its gripper and,
+   from its SRDF and URDF, its base frame and the gripper's positions. The row then says "Servo on /servo_node · panda_link0", and the
    Dashboard is named "Robot Arm".
 3. If Conduit asks "Pause Sensors While Driving?", tap **Pause and Drive**: the arm's controls
    use ARKit, which needs the camera to itself, so this device's camera sensors (and Illuminance)
@@ -106,8 +106,9 @@ See [Make a Dashboard](dashboards.md#make-a-dashboard). Both Dashboards are card
 
 - The camera view is drawn from the map, as if seen from the robot, so you see the walls ahead.
 - While nobody drives it, the robot drives laps around the pillars by itself, so the camera,
-  the scan and the pose keep moving. It stops while its Dashboard is open, because the Dashboard
-  sends Joy the whole time, and while a navigation goal runs; it starts again 5 s after. On a PC
+  the scan and the pose keep moving. It goes on while its Dashboard is only open. It stops
+  from your first touch of the stick, because the Dashboard then sends Joy until it closes, and while
+  a navigation goal runs; it starts again 5 s after. On a PC
   with ROS 2 it stands still until you drive it, because there the demo shares the PC's own ROS 2
   graph.
 - The map shows the robot's pose and the laser scan.
@@ -152,8 +153,8 @@ Both robots show their real shape in a 3D panel with nothing to run: the demo st
 
 Every camera also publishes a JPEG copy next to its raw image: `/camera/image_raw/compressed`
 on the mobile robot, `/wrist_camera/image_raw/compressed` and `/head_camera/image_raw/compressed`
-on the arm. **Suggested** offers the JPEG copies; the raw images are under **ROS 2 topics** if you
-want to try them.
+on the arm. **Suggested** offers the JPEG copies; the raw images are under **Topics** if you want to
+try them.
 
 ## With ROS 2 on the PC
 

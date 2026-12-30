@@ -85,8 +85,8 @@ Make the Dashboard as [Make a Dashboard](dashboards.md#make-a-dashboard) describ
 tap **Robot arm** under **Controls · optional** in Add to Dashboard to open its list. Start the arm's
 nodes first: Conduit reads the arm from the host.
 
-- Offline, the list says "The arm's topics and frames are read from the robot. Go online to
-  add its controls." over **Go Online**.
+- Offline, the list says "The arm's topics and frames are read from the robot: its controls are
+  added online."
 - Online, while the host runs no MoveIt Servo node (a node that publishes
   `moveit_msgs/msg/ServoStatus`), it says "Waiting for a MoveIt Servo node on the ROS 2 host…"
   and offers no controls: controls of the usual names would not move your arm.
@@ -107,7 +107,7 @@ nodes first: Conduit reads the arm from the host.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-arm.png" alt="Add to Dashboard with the list of Robot arm open: HOLD, Align, gripper over Servo on /servo_node and panda_link0, and the robot model and the wrist and head cameras under Suggested" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-add-arm.png" alt="Add to Dashboard with the list of Robot arm open: HOLD, Align, gripper over Servo on /servo_node and panda_link0, and the robot model, the wrist and head cameras and a point cloud under Suggested" loading="lazy">
 <figcaption><strong>Add to Dashboard</strong>Robot arm finds the Servo node and the base frame; Suggested lists the arm's model and its cameras.</figcaption>
 </figure>
 </div>
@@ -139,16 +139,16 @@ Dashboard moves one robot) asks first when the arm's names were read on another 
 
 ## On the Dashboard
 
-The arm controls start when the Dashboard opens while the app is online; the status says
-"Starting…" until they run. They use the Device Pose sensor, whose ARKit needs the camera to
+The arm controls start when the Dashboard is open and Conduit is online; the status says
+"Starting…" until they run. The arm does not move before you press HOLD or pick a pose. They use the Device Pose sensor, whose ARKit needs the camera to
 itself, so they pause the enabled cameras (except the wide back camera while LiDAR is on) and
 Illuminance. When any of them is on, Conduit asks first: "Pause Sensors While Driving?"
 (**Pause and Drive** or **Cancel**). The answer holds for the Dashboard until the app goes offline. Cancel takes out controls you have just
 added, and otherwise closes the Dashboard. Leaving the Dashboard restarts what it paused, and
 stops Device Pose if the controls started it.
 
-Offline, HOLD, Align and the gripper arc are dimmed, and the status says "Offline" over
-**Go Online**. The controls stay over the grid and over a picture, a map or a 3D panel that fills
+Offline, HOLD, Align and the gripper arc are dimmed, and the status says "Offline"; after a
+Disconnect, "You are offline" has **Connect** beside it. The controls stay over the grid and over a picture, a map or a 3D panel that fills
 the screen.
 
 ### Where the controls are
@@ -239,8 +239,8 @@ stop. The gripper is the adjustable "Gripper opening": double-tap to open or clo
 or down to open or close it by 10 %, with Open and Close as actions.
 
 While the arm controls run, Conduit also publishes the raw pose (`<namespace>/pose` and `/tf`,
-from the Device Pose sensor) and `<namespace>/teleop/clutch` (`std_msgs/Bool`, true while the
-clutch is held, false on any pose discontinuity), so a custom consumer can move relative to the
+from the Device Pose sensor) and, from the first HOLD on, `<namespace>/teleop/clutch`
+(`std_msgs/Bool`, true while the clutch is held, false on any pose discontinuity), so a custom consumer can move relative to the
 pose at engage time. The namespace is `conduit` unless you changed it in Settings.
 
 ## Named poses
@@ -264,11 +264,11 @@ the SRDF has them and with the names exactly as the SRDF writes them (`work`, `s
   another pose while the arm moves cancels that move and starts the new one once the cancel has
   ended.
 - **The menu is off** (dimmed, and it does not open) while HOLD is pressed or held, while the link
-  is down, while the controls are paused, after the session stopped or the controls failed to set
+  is down, while the controls are paused, after Conduit went offline or the controls failed to set
   up, and for 1 s after the set of poses changes (the SRDF arrived late, or a changed SRDF dropped
   or reordered a pose). That pause keeps a tap meant for Align from moving the arm. VoiceOver says
   why: "Off while HOLD is held.", "Off while the robot link is down.", "Off while a panel is
-  open.", "Off: the session stopped.", "The pose list just changed.".
+  open.", "Off: Conduit went offline.", "The pose list just changed.".
 - **No menu** appears without an SRDF that has states for the arm group. The menu appears as soon
   as the SRDF arrives. A Mac has no menu.
 
@@ -293,7 +293,7 @@ Conduit finds no poses and shows no menu.
   is cancelled. Conduit uses Servo's `std_srvs/srv/SetBool` pause service next to the Dashboard's
   **Servo command type** service: `/servo_node/pause_servo` by default. While the move runs, the
   Servo chip reads "Servo paused for the pose move". Without the pause service, the move still
-  runs. When the arm controls connect, Conduit also resumes Servo, in case an earlier session left
+  runs. When the arm controls connect, Conduit also resumes Servo, in case an earlier one left
   it paused.
 - **The status line** reads "Moving to stand…" while the move runs. The checkmark comes from
   the Dashboard's Joint states topic: the arm is at a pose when every joint of the state is within
@@ -316,7 +316,7 @@ Conduit finds no poses and shows no menu.
     the joint states show the arm still for a second (counted from 6 s after the pick, while
     `move_group` may still be planning), or 30 s after the pick. Then Conduit resumes Servo.
 
-    New arm controls (the app opened again, the Dashboard opened again, or the next go-online)
+    New arm controls (the app opened again, the Dashboard opened again, or Conduit connected again)
     know nothing about a move that earlier ones lost: they resume Servo when they connect and
     allow HOLD while the arm may still be moving. Keep the arm's own emergency stop within reach.
 

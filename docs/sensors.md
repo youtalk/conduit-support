@@ -25,7 +25,7 @@ This page lists what Conduit publishes. Topic names use the default namespace `c
 | Thermal | `/conduit/temperature` | `sensor_msgs/msg/Temperature` | 1 Hz | 10 Hz | iPhone, iPad, Mac |
 | Game Controller | `/conduit/joy` | `sensor_msgs/msg/Joy` | 50 Hz | 60 Hz | iPhone, iPad, Mac |
 
-Every sensor is off until you turn it on. To change a sensor's rate or QoS, stop publishing and tap the settings button under its toggle. See [Platform notes](platform-notes.md) for which devices have which sensors.
+Every sensor is off until you turn it on. To change a sensor's rate or QoS, tap **…** on its card, also while it is published (see [The Sensors tab](#the-sensors-tab)). See [Platform notes](platform-notes.md) for which devices have which sensors.
 
 Notes on some sensors:
 
@@ -39,20 +39,31 @@ Notes on some sensors:
 
 ## The Sensors tab
 
-The **Sensors** tab lists the sensors under the headings **Motion**, **Perception** and **Status**. A sensor the platform can never have is not listed (see [Platform notes](platform-notes.md#sensors-by-platform)).
+The **Sensors** tab has two parts (Conduit 3.4):
 
-### Pictures and graphs (Conduit 3.1)
+- **On** has a card for every sensor that is on, with its picture or graph, its rate and its switch. These are the sensors that **Publish** sends and **Record** writes.
+- **Off** has the other sensors by name, each with the same switch. A sensor the platform can never have is not listed (see [Platform notes](platform-notes.md#sensors-by-platform)).
 
-While a sensor runs, the Sensors tab shows what it measures. A camera, and LiDAR while it publishes its depth image, shows a live picture. IMU, Magnetic Field, Device Pose, Barometer, Illuminance, Proximity, Thermal, Battery and Game Controller show a small graph. GPS and Microphone have neither.
+Two buttons are in the top right corner:
 
-- **iPhone**: the picture or graph is at the end of the sensor's row. Tap it to open **This Device** with that picture or graph full screen. While the pictures are off (Low Power Mode, or a hot device), the row shows a gray **View** mark instead; tap it to open the sensor in This Device.
-- **iPad and Mac**: **This Device** is beside the list, with a picture per image topic and a plot per numeric sensor. **Expand** gives it the whole tab, and **Show Sensor List** brings the list back.
+- **Publish** sends the sensors that are on to ROS 2, and says how many there are ("Publish / 3 sensors"). While it sends, it is blue and says **Stop**. Offline, it connects first.
+- **Record**, the round red one, writes the same sensors to a file. See [Recording](recording.md).
+
+A sensor's switch works at any time. Turned on, the sensor joins what runs: it is sent, recorded or both. Turned off, only this sensor stops; turning off the last one ends publishing and recording. If a sensor cannot start, Conduit says why and its switch goes back.
+
+**…** on a card opens the sensor's page: its topic, type and message count, **Add to Dashboard**, and its settings (rate, QoS, and what the sensor has of its own, such as a camera's resolution). They can be changed at any time too: the sensor starts again with them, and the others go on.
+
+### Pictures and graphs
+
+While a sensor runs, its card shows what it measures. A camera shows a live picture, and LiDAR its point cloud or depth image. IMU, Magnetic Field, Device Pose, Barometer, Illuminance, Proximity, Thermal, Battery and Game Controller show a small graph. GPS and Microphone have neither. Under its name the card says the rate the sensor runs at, such as **30.0 Hz**: in green while the sensor is published or recorded, in grey in a preview. The picture or graph on a card changes only twice a second, to save power. Tap it to see it full screen at the sensor's own rate. In Low Power Mode and on a hot device the cards' pictures pause: tap one to see it full screen.
 
 These pictures and graphs, and a preview, use none of the free plan's weekly time. Sending a sensor's topics to a subscriber or recording them counts as usual (see [Conduit Plus](plus.md#what-counts-as-use)).
 
-### Previewing a sensor before Start (Conduit 3.1)
+### Previewing a sensor
 
-Before Start, every sensor that is on has a tile in **This Device** that waits with **Tap to preview** (**Click to preview** on a Mac). Tap it to run that sensor for This Device only: nothing is sent or recorded, and it uses no free time. On iPhone, tap the gray **Preview** mark in the sensor's row to open This Device with that tile. Leaving This Device stops the preview. **Start** runs every sensor as before.
+While nothing is published or recorded, a card says **Tap to preview** (**Click to preview** on a Mac). Tap it to run that sensor for the screen only: nothing is sent or recorded, and it uses no free time. Leaving Sensors stops the preview.
+
+A Dashboard has no preview: it shows this device's sensors only while they are published or recorded. Until then their panel has a **Publish** button, which sends every sensor that is on, and a corner window says **Not publishing**.
 
 ## Camera topics
 
@@ -99,11 +110,11 @@ Messages from the same ARKit frame carry the same `header.stamp`, the time ARKit
 
 The depth topics use the LiDAR sensor's QoS, which is best effort by default. Nodes that subscribe reliably, such as `depth_image_proc`, need the LiDAR QoS set to **Reliable**, or a best-effort QoS override on the subscriber.
 
-From Conduit 3.3, **This Device** and Dashboards show the point cloud in 3D: see [The 3D panel → This device's LiDAR](panel-3d.md#this-devices-lidar).
+From Conduit 3.3, Conduit shows the point cloud in 3D, in Sensors and on a Dashboard: see [The 3D panel → This device's LiDAR](panel-3d.md#this-devices-lidar).
 
 ### Point cloud compression
 
-With **Enable Compression** on, Conduit publishes `/conduit/points/compressed` (`point_cloud_interfaces/msg/CompressedPointCloud2`) **instead of** `/conduit/points`. Formats:
+With **Compression** on, Conduit publishes `/conduit/points/compressed` (`point_cloud_interfaces/msg/CompressedPointCloud2`) **instead of** `/conduit/points`. Formats:
 
 - **Draco**: lossy, best compression ratio.
 - **Zstd** (default): lossless, good balance of speed and ratio.

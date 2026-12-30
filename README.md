@@ -27,8 +27,8 @@ Conduit has been downloaded over 10,000 times and has ranked as high as **#4 in 
     ```
     The script checks the setup and shows a QR code. On a Mac, or a Linux PC whose ROS 2 runs only
     in Docker, the same command starts a Zenoh router in Docker for the iPhone and your containers.
-3. **Scan the QR code** with the iPhone's Camera app. Conduit opens and fills in the connection settings.
-4. **Turn on sensors and tap Start**, then check on the PC:
+3. **Scan the QR code** with the iPhone's Camera app. Conduit opens, fills in the connection settings and connects.
+4. **Turn on sensors and tap Publish**, then check on the PC:
     ```bash
     ros2 topic echo /conduit/imu
     ```
@@ -46,7 +46,7 @@ QR pairing needs Conduit 2.6.0 or later. See [Connect with a QR code](docs/pair.
     ros2 run rmw_zenoh_cpp rmw_zenohd
     ```
 2. In Conduit, open Settings: **Transport** Zenoh, **Router Address** the PC's IP, **Router Port** `7447`, **Domain ID** the same as the PC, and **Distribution** your ROS 2 release (Lyrical for new installs). Settings are saved as you change them.
-3. Turn on sensors and tap Start.
+3. Turn on sensors and tap Publish.
 4. Check: `ros2 topic echo /conduit/imu`
 
 </details>
@@ -64,7 +64,7 @@ QR pairing needs Conduit 2.6.0 or later. See [Connect with a QR code](docs/pair.
     ```
     Settings → Discovery → **This Device** in Conduit shows the iPhone's address.
 2. In Conduit, open Settings: **Transport** DDS, **Domain ID** the same as the PC, **Distribution** your ROS 2 release. In **Discovery**, add the PC's IP under **Peers** and pick **en0 (WiFi)** as the **Network Interface**.
-3. Turn on sensors and tap Start.
+3. Turn on sensors and tap Publish.
 4. Check: `ros2 topic echo /conduit/imu --qos-reliability best_effort`
 
 Run `ros2 daemon stop` again whenever you change `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID` or `CYCLONEDDS_URI`: the daemon keeps its first settings. See [Troubleshooting](docs/troubleshooting.md#ros2-cli-shows-stale-topics-after-changing-rmw_implementation-or-cyclonedds_uri).
@@ -201,7 +201,7 @@ See [Zenoh or DDS](docs/transports.md).
 
 ### MCAP recording
 
-Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: tap **Record to File** at the top of the **Recordings** tab, or choose it in the Start button's menu. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md).
+Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: tap **Record** at the top right of the **Sensors** or the **Recordings** tab. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md).
 
 ### Conduit Plus
 
@@ -219,31 +219,31 @@ Every feature is free for 5 hours of use every week. **Conduit Plus** (monthly, 
 <sub>Run one line on your ROS 2 PC and scan the QR code it shows</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/start.png" width="180" alt="Touch and hold Start to choose a mode"><br>
-<b>Start</b><br>
-<sub>Tap Start to publish, or touch and hold it to record or do both</sub>
+<img src="images/sensors.png" width="180" alt="The Sensors tab with LiDAR, IMU and Magnetic Field on, each with a live preview, and the Publish and Record buttons"><br>
+<b>Sensors</b><br>
+<sub>Turn on what you need, and tap a card to preview it</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/motion.png" width="180" alt="The Sensors tab's Motion section while recording: IMU, GPS and Magnetic Field with live graphs and rates"><br>
-<b>Motion</b><br>
-<sub>IMU, GPS, Magnetic Field, Proximity and Device Pose with live rates</sub>
+<img src="images/publishing.png" width="180" alt="The Sensors tab while it publishes and records: a blue Stop, the red recording time, and each sensor's rate in green"><br>
+<b>Publish and Record</b><br>
+<sub>Send the sensors to ROS 2, write them to a file, or both</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/perception.png" width="180" alt="The Sensors tab's Perception section: Microphone and the Wide Camera on, with a live picture"><br>
-<b>Perception</b><br>
-<sub>Microphone, cameras and LiDAR</sub>
+<img src="images/sensor-page.png" width="180" alt="The page of the IMU: its live graph, Add to Dashboard, its switch, its topic and type, and its rate"><br>
+<b>One sensor</b><br>
+<sub>Its graph or picture, topic, rate and QoS</sub>
 </td>
 </tr>
 <tr>
 <td align="center" width="25%">
-<img src="images/status.png" width="180" alt="The Sensors tab's Status section: Battery, Thermal and Barometer with live graphs"><br>
-<b>Status</b><br>
-<sub>Battery, Thermal, Barometer, Illuminance and Game Controller</sub>
+<img src="images/connection.png" width="180" alt="The sheet of the Online tag: the ROS 2 host, the distribution, the free time left this week, Connection Settings and Disconnect"><br>
+<b>Connection</b><br>
+<sub>Conduit connects by itself; tap the tag to see the host or to disconnect</sub>
 </td>
 <td align="center" width="25%">
-<img src="images/recordings.png" width="180" alt="The Recordings tab: Record to File and the MCAP files on the device"><br>
+<img src="images/recordings.png" width="180" alt="The Recordings tab: the Record button and the MCAP files on the device"><br>
 <b>Recordings</b><br>
-<sub>Record to File, and the MCAP files on the device</sub>
+<sub>The MCAP files on the device, and the Record button</sub>
 </td>
 <td align="center" width="25%">
 <img src="images/settings.png" width="180" alt="The Settings tab: Connect with a QR code, Transport, router, Domain ID and Distribution"><br>
@@ -323,6 +323,7 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 
 - [Connect with a QR code](docs/pair.md): the fastest way to connect
 - [Zenoh or DDS](docs/transports.md): which transport to use
+- [The connection](docs/connection.md): how Conduit connects by itself, and how to stay offline
 - [Zenoh router on a Mac](docs/mac-router.md): let Conduit for Mac be the Zenoh router
 - [Platform notes](docs/platform-notes.md): what each device supports
 - [Sensors and topics](docs/sensors.md): every topic, message type, rate and frame

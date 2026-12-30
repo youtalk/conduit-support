@@ -9,8 +9,10 @@ A [Dashboard](dashboards.md) with **Mobile robot** controls drives a mobile robo
 the robot's camera, its [map](panel-map.md) with the robot and its LaserScan, its speed, battery and
 diagnostics, and the stick, a game controller or a keyboard drive it.
 
-Conduit sends `sensor_msgs/Joy` at 50 Hz while the Dashboard is open and the robot link is up,
-reliable with KEEP_LAST 1, on the Dashboard's **Joy output** topic (`/joy` unless you change it).
+Conduit sends `sensor_msgs/Joy` at 50 Hz from your first touch of the controls until the Dashboard
+closes, reliable with KEEP_LAST 1, on the Dashboard's **Joy output** topic (`/joy` unless you change
+it). A Dashboard that is only open sends nothing (Conduit 3.4; before, it sent released Joy from the
+moment it opened).
 The layout is that of the ROS 2 `joy` package's `game_controller_node`, so `teleop_twist_joy`
 reads it as it reads a gamepad. On the host, [`conduit_teleop`](#host-setup) turns it into
 velocity commands.
@@ -43,12 +45,12 @@ Start as in [Make a Dashboard](dashboards.md#make-a-dashboard). Then, in
    host's topics only while the app is online.
 3. To send the robot to a place on its map, tap the robot's **Navigation goal** row (see
    [Navigation goals](#navigation-goals)).
-4. Add anything else from **ROS 2 topics**, such as the robot's `DiagnosticArray` topic, which
+4. Add anything else from **Topics**, such as the robot's `DiagnosticArray` topic, which
    is not suggested.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal, both added, and the suggested map, camera, speed and battery panels" loading="lazy">
 <figcaption><strong>Add to Dashboard</strong>Mobile robot lists the stick, the navigation goal and the panels a mobile robot usually has.</figcaption>
 </figure>
 </div>
@@ -76,7 +78,7 @@ The Dashboard keeps its panels.
 - Beside the stick (above it on an upright iPhone) Conduit says what stops it from driving
   ("Offline", "Paused while a panel is open", "Release and touch again to drive"), the goal's
   status, and on an iPad or a Mac with a keyboard connected "Space + arrows or WASD to drive".
-  While the app is offline there is a **Go Online** button under "Offline".
+  After a Disconnect it says "You are offline" with **Connect** beside it.
 - The "Controller connected" chip is next to the stick while a game controller is connected.
 
 You drive over the grid, and over a picture, a map or a 3D panel that fills the screen. While any
@@ -253,7 +255,8 @@ Odometry and Battery topics the bridge lists. If the map says "No TF map → bas
 
 | What you see | What to check |
 | --- | --- |
-| "Offline" with **Go Online** beside the stick | The app is offline. Tap **Go Online** |
+| "You are offline" above the stick | Conduit was disconnected. Tap **Connect** |
+| "Looking for the host" above the stick | Conduit does not reach the ROS 2 host yet and keeps trying. Tap the tag under the Dashboard's name for the reason |
 | "Offline" while the app is online | The link to the robot is lost. Driving needs a fresh press once it is back |
 | "Connecting…" beside the stick | The controls wait for the robot link |
 | "Release and touch again to drive" | Let go of the stick, the keys and the controller, then press again |

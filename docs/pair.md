@@ -168,7 +168,7 @@ If nothing happens after you scan the QR code, the script prints what to check. 
 
 **Conduit checked in but did not appear in the ROS 2 graph**
 
-- Did you tap Start in Conduit?
+- Does the tag in the corner of Conduit say **Online**? If not, tap it: it says why.
 - For Zenoh, the router must keep running.
 - If the iPhone's address changed, run the script again.
 

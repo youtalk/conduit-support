@@ -26,7 +26,7 @@ Where it goes:
 
 - **Live publishing**: Conduit sends sensor data **only to the Zenoh router or DDS peers you configure**, usually on your own network. It is not sent to us or to any third party.
 - **Recordings**: when you record, Conduit writes the same sensor messages to an `.mcap` file on the device. Recordings stay on the device unless you share them (for example through the share sheet, Files or AirDrop). Conduit never uploads them.
-- **Background publishing** (Conduit 3.0): if you turn on Background Publishing, Conduit keeps publishing while it is in the background as long as the GPS or Microphone sensor is on. Camera and LiDAR stop while Conduit is in the background. iOS shows that Conduit is using your location or microphone, and on iPhone a Live Activity on the Lock Screen shows the running session.
+- **Background publishing** (Conduit 3.0): if you turn on Background Publishing, Conduit keeps publishing while it is in the background as long as the GPS or Microphone sensor is on. Camera and LiDAR stop while Conduit is in the background. iOS shows that Conduit is using your location or microphone, and on iPhone a Live Activity on the Lock Screen shows that Conduit is publishing.
 - **Location** access is "While Using the App" only. Conduit reads your location only while the GPS sensor is on, including in the background when Background Publishing is on.
 
 ## Dashboards and robots (Conduit 3.0 and later)

@@ -11,37 +11,30 @@ or replay it into a ROS 2 graph with `ros2 bag play`.
 
 ## Record
 
-Turn on the sensors you want, then start in one of two ways:
+1. Turn on the sensors you want in the **Sensors** tab.
+2. Tap **Record**, the round red button in the top right corner of **Sensors** and **Recordings**.
+   No network or ROS 2 host is needed.
+3. To stop, tap the same button. While a recording runs it is red with the time ("2:14"), and it
+   is on every screen, a Dashboard included. The stop closes the file.
 
-- **Recordings tab** (Conduit 3.1): tap **Record to File** on the card at the top.
-- **Start button**: open its menu and pick what to do. On an iPhone, touch and hold the Start
-  button. On an iPad or a Mac, tap or click the **▾** at its end; touch and hold (a right-click on
-  a Mac) works there too.
+**Record** and **Publish** are two buttons (Conduit 3.4), and neither starts or stops the other:
 
-| Choice | What happens |
+| Button | What it does |
 | --- | --- |
-| **Publish to ROS 2** | Sends the topics to ROS 2. Nothing is recorded |
-| **Record to File** | Writes the topics to an MCAP file. No network or ROS 2 host is needed |
-| **Publish & Record** | Sends the topics to ROS 2 and records them |
+| **Publish** | Sends the sensors that are on to ROS 2. Nothing is recorded |
+| **Record** | Writes the sensors that are on to an MCAP file. Nothing is sent |
 
-The Start button remembers the choice: its icon shows it, and a tap starts it again. **Record to
-File** on the Recordings tab sets it too.
+Tap both to do both, in any order: publishing that starts or stops while a recording runs leaves the
+recording in its one file. A sensor you turn on while recording joins the same file, and one you
+turn off ends there. Turning off the last sensor ends the recording.
 
-While a recording runs, the card at the top of the Recordings tab shows **Recording** with its
-time and a **Stop** button. **Stop** there, or a tap on the Start button, closes the file and ends
-the session, publishing included.
+While a recording runs, the card at the top of the Recordings tab says **Recording Sensors**, with
+the sensors it writes and its time. A recording goes on when the network is lost and when you
+disconnect.
 
-While a session runs, the Start button's menu offers:
-
-| While | The menu offers |
-| --- | --- |
-| Publishing | **Also Start Recording**, **Stop Publishing** |
-| Recording only | **Also Start Publishing**, **Stop Recording** |
-| Publishing and recording | **Stop Recording Only**, **Stop Publishing Only**, **Stop All** |
-
-While publishing, the card on the Recordings tab offers **Also Start Recording** too.
-**Also Start Publishing** starts publishing and goes on recording into a new file. **Stop
-Recording Only** closes the file and keeps publishing.
+!!! note "Conduit 3.3 and earlier"
+    One **Start** button did both. **Record to File** and **Publish & Record** were in its menu
+    (touch and hold it, or the **▾** at its end) and on the card of the Recordings tab.
 
 A recording holds the same messages, with the same stamps, as the live topics, plus
 `/tf_static`, so viewers can place point clouds and camera images in 3D. Each file carries the

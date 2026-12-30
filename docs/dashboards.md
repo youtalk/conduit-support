@@ -75,17 +75,18 @@ Maker Arm that follows the iPhone through MoveIt Servo.
    [Drive a mobile robot](mobile-robot.md#make-a-mobile-robot-dashboard) and
    [Teleoperate a robot arm](robot-arm.md#make-an-arm-dashboard).
 
-3. Add panels: tap a topic, and the word at the end of its row says what the tap adds. The robot's
-   topics are under **ROS 2 topics**, and this device's own under **This Device**. The first panel of
-   a Dashboard gets the most room, so begin with the one you look at most. From Conduit 3.2 the chips
-   under the search field list one kind of panel at a time. [Dashboard panels](panels.md) tells what
-   each panel shows and how to use it.
+3. Add panels: tap a topic, and the word at the end of its row says what the tap adds. All are under
+   **Topics**: the robot's, and this device's own with the mark "This iPhone" ("This iPad", "This
+   Mac"), those of every sensor that is on, sent or not. The first panel of a Dashboard gets the most
+   room, so begin with the one you look at most. The chips under the search field list one kind of
+   panel at a time, or this device's topics alone. [Dashboard panels](panels.md) tells what each panel
+   shows and how to use it.
 
 4. On an iPhone, tap **Done**. The **+** in the Dashboard's bar opens Add to Dashboard again.
 
 <div class="conduit-grid conduit-grid--shots">
 <figure>
-<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal with Remove, and the suggested map, camera, speed and battery panels" loading="lazy">
+<img class="conduit-shot" src="../assets/img/robots-add-mobile.png" alt="Add to Dashboard with the list of Mobile robot open: the stick and the Navigation goal, both added, and the suggested map, camera, speed and battery panels" loading="lazy">
 <figcaption><strong>Add to Dashboard</strong>Mobile robot lists the stick, the navigation goal and the panels a mobile robot usually has.</figcaption>
 </figure>
 </div>
@@ -125,30 +126,21 @@ To delete a Dashboard, swipe its card to the left: a short swipe shows **Delete*
 deletes it without asking. **Delete** in a card's context menu or the Dashboard's options menu
 asks first.
 
-## Open and go online
+## Open a Dashboard {: #open-and-go-online }
 
-The Start button, at the top corner of the window, is the app's one online switch, and a
-Dashboard uses the same connection.
+Tap a card to open its Dashboard, online or not: opening one starts neither publishing nor
+recording. The tag under its name says how many panels are live ("4 of 4 live"). A Dashboard stays
+open when Conduit goes offline or loses the robot: its panels and controls say "Offline", and Conduit
+reconnects by itself. After a Disconnect, **Connect** is over the controls and in Add to Dashboard
+too. See [The connection](connection.md).
 
-- Tap a card to open its Dashboard. A Dashboard that has controls or a panel on a host topic goes
-  online first, as Start would: Publish to ROS 2 with the sensors you switched on in Sensors (none
-  is fine). The Dashboard then says so for a few seconds, for example "Online · publishing 3
-  sensors". A Dashboard of this device's topics only opens at once, online or not.
-- If a recording is running offline, Conduit asks "Publish & Record?" first: going online switches
-  the recording to Publish & Record and starts a new recording file.
-- If this week's free time is used up, the Conduit Plus paywall opens and the Dashboard does not.
-- Inside a Dashboard, **Go Online** does the same: in Add to Dashboard, and under "Offline" in the
-  controls.
-
-A Dashboard stays open when Conduit goes offline or loses the robot: its panels and controls say
-"Offline", and while Conduit is online it reconnects by itself. Before the controls run, Conduit
-may ask "Pause Sensors While Driving?": Mobile robot controls pause the Game Controller sensor
-when both would send Joy on one topic, and Robot arm controls pause this device's cameras and
-Illuminance, because ARKit needs them. The answer holds for the Dashboard until Conduit goes
-offline. Cancel takes back controls you have just picked, and otherwise closes the Dashboard.
+Before the controls run, Conduit may ask "Pause Sensors While Driving?": Mobile robot controls pause
+the Game Controller sensor when both would send Joy on one topic, and Robot arm controls pause this
+device's cameras and Illuminance, because ARKit needs them. The answer holds for the Dashboard until
+Conduit goes offline. Cancel takes back controls you have just picked, and otherwise closes the Dashboard.
 
 Leaving or closing the Dashboard stops its controls and cancels a navigation goal that is still
-running. Conduit stays online until you tap Stop on the Start button.
+running. Conduit stays online.
 
 Live data from the ROS 2 host on screen and running controls use the week's free time; being online
 does not. See [Conduit Plus](plus.md).

@@ -34,7 +34,7 @@ Conduit embeds CycloneDDS 11.0.1. Use the `rmw_cyclonedds_cpp` that ships with y
 
 ## Settings
 
-Open the **Settings** tab in Conduit. Changes are saved as you make them. You cannot change the connection while publishing.
+Open the **Settings** tab in Conduit. Changes are saved as you make them, and Conduit connects again with them by itself. You cannot change the connection while publishing or recording.
 
 **Zenoh:**
 
@@ -63,8 +63,6 @@ Or let Conduit for Mac be the router: see [Zenoh router on a Mac](mac-router.md)
 
 - **Domain ID**: the host's `ROS_DOMAIN_ID`
 - **Distribution**: your host's ROS 2 release (Lyrical by default)
-
-Discovery changes apply the next time you tap Start.
 
 On the host, add the device's address (**This Device**) as a peer too:
 
