@@ -36,8 +36,9 @@ start.
 
 `docker stop` ends it (the image's stop signal is SIGINT).
 
-The image is 1.2 GB to download and about 4 GB unpacked. On a GitHub runner with four
-processors the demo takes about a quarter of one and 1 GB of memory while the car stands.
+The image is 1.2 GB to download and about 4 GB unpacked. On a machine with four processors
+the demo takes about two thirds of one and 1 GB of memory while the car stands. More than
+half of that is the LiDAR.
 
 ## What the car takes
 
