@@ -1,8 +1,10 @@
 # Privacy Policy
 
-**Last Updated: December 29, 2026**
+**Last Updated: December 31, 2026**
 
 Conduit is a developer tool that publishes sensor data from iPhone, iPad and Mac to ROS 2 (Robot Operating System 2) networks. It is built on the open-source [swift-ros2](https://github.com/swift-ros2/swift-ros2) library, which speaks the ROS 2 wire formats directly over Zenoh or DDS. There is no Conduit-operated server in between. This policy explains what data the app uses, where it goes, and your choices.
+
+The Android app of Conduit has [a section of its own](#android). The other sections describe the app for iPhone, iPad and Mac.
 
 **Developer**: Yutaka Kondo (youtalk) · [LinkedIn](https://www.linkedin.com/in/youtalk) · [Website](https://youtalk.jp)
 
@@ -118,6 +120,47 @@ Apple handles payment, receipts, refunds and subscriptions. Conduit learns from 
 - **Settings and Dashboards**: kept until you delete the app.
 - **Weekly free time and Founder status** (Conduit 3.0): kept in the Keychain on the device; the free time starts again every week.
 - **Usage statistics**: kept by Firebase under [its retention policy](https://support.google.com/firebase/answer/7029846).
+
+## Conduit for Android {: #android }
+
+This section is the privacy policy of the Android app of Conduit (`jp.youtalk.conduit`), also of its test versions on Google Play.
+
+**What it does not do.** The app has no account, no ads, no purchases, no usage statistics and no crash reporter of its own. We operate no server for it, and it sends nothing to us.
+
+**What it reads.** Conduit reads a sensor only after you turn that sensor on, and all sensors are off by default:
+
+- **Motion and surroundings**: accelerometer, gyroscope, magnetometer, air pressure, light and proximity
+- **Location**: precise or approximate, whichever you allow, while the GPS sensor is on
+- **Camera**: images from the camera you turn on
+- **Audio**: microphone samples while the Microphone sensor is on
+- **Device state**: battery and temperature
+
+**Where it goes:**
+
+- **Publishing**: to the Zenoh router whose address you enter in Settings, usually a computer on your own network, and from there to the ROS 2 programs connected to it. That computer is yours to choose; Conduit sends the data nowhere else. **The connection is not encrypted**, so use it on a network you trust or through a VPN.
+- **Recording**: to an `.mcap` file in the app's own storage on the device. It stays there until you delete it, and leaves the device only when you share it.
+- **Dashboards**: Conduit receives the topics you add to a Dashboard and shows them on screen. When a Dashboard has controls, it sends your commands to your robot. It keeps the files of the robot's shape on the device, so that the robot has to send them only once.
+
+**While the app is not on screen.** A session that you started goes on publishing or recording with the sensors you turned on, location, camera and microphone included, also when you switch to another app or turn the screen off. A notification is there for as long as that lasts, with buttons to stop it. Without a running session Conduit reads no sensor in the background. It does not ask for the "Allow all the time" location permission.
+
+**Permissions:**
+
+| Permission | Purpose | Required |
+|---|---|---|
+| Location (while using the app) | GPS sensor | Optional |
+| Camera | Camera sensors | Optional |
+| Microphone | Microphone sensor | Optional |
+| Notifications | The notification of a running session, with its stop buttons | Optional |
+
+Android asks when you first use the feature. You can change each one at any time in Android's Settings → Apps → Conduit → Permissions.
+
+**Weekly free time.** The public version counts how much of the weekly free time you have used. That count is kept on the device only and is never sent anywhere. Test versions have no limit.
+
+**Keeping and deleting.** Settings, Dashboards, recordings and the count of the free time are kept on the device only, and Android's cloud backup is off for them. Delete recordings in the **Recordings** tab. Uninstall the app to delete everything. Data that has reached your ROS 2 computer is under your control there.
+
+**Google Play.** Google tells developers how often an app is installed and, from devices whose owners share such data with Google, how it crashes or slows down. These reports do not contain your sensor data or your settings. See [Google's Privacy Policy](https://policies.google.com/privacy).
+
+**Questions** about privacy: see [Contact](#contact).
 
 ## Policy updates
 
