@@ -112,9 +112,9 @@ Good to know:
 
 ## See what the LiDAR sees
 
-1. In the 3D panel's menu, pick **Add Topic…**.
-2. Tap `/perception/obstacle_segmentation/pointcloud`. The points appear around the car and move with
-   it: walls, trees and road users.
+1. In the 3D panel's menu, pick **Topics…**.
+2. Tap `/perception/obstacle_segmentation/pointcloud`, then **Done**. The points are around the car
+   and move with it: walls, trees and road users.
 
 | Points | Name | Each second over Wi-Fi |
 |---|---|---|
