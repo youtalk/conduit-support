@@ -154,7 +154,9 @@ This section is the privacy policy of the Android app of Conduit (`jp.youtalk.co
 
 Android asks when you first use the feature. You can change each one at any time in Android's Settings → Apps → Conduit → Permissions.
 
-**Keeping and deleting.** Settings, Dashboards and recordings are kept on the device only, and Android's cloud backup is off for them. Delete recordings in the **Recordings** tab. Uninstall the app to delete everything. Data that has reached your ROS 2 computer is under your control there.
+**Weekly free time.** The public version counts how much of the weekly free time you have used. That count is kept on the device only and is never sent anywhere. Test versions have no limit.
+
+**Keeping and deleting.** Settings, Dashboards, recordings and the count of the free time are kept on the device only, and Android's cloud backup is off for them. Delete recordings in the **Recordings** tab. Uninstall the app to delete everything. Data that has reached your ROS 2 computer is under your control there.
 
 **Google Play.** Google tells developers how often an app is installed and, from devices whose owners share such data with Google, how it crashes or slows down. These reports do not contain your sensor data or your settings. See [Google's Privacy Policy](https://policies.google.com/privacy).
 
