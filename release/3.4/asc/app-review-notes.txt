@@ -3,7 +3,7 @@ Conduit is a developer tool for ROS 2, the robotics framework. It needs a ROS 2 
 NEW IN 3.4
 - Publish and Record replace the Start button. The app connects by itself to the ROS 2 computer that the user has set. Sensors are sent only after a tap on Publish, and written to a file on the device only after a tap on Record. After an update, one page says so.
 - Panels and buttons work with the message and service types that the user's own robot describes. These are definitions of data fields, read as text; no code is downloaded or run.
-- A Dashboard can be shared as a file (.conduitdashboard: panels, buttons, topic names; no address, no personal data). Opening one lists what it shows and sends, and adds it only when the user taps Add. For this the Mac app can read files that the user selects.
+- A Dashboard can be shared as a file (.conduitdashboard: panels, buttons, topic names; no address, no personal data). Opening one lists what it shows and sends, and adds it only when the user taps Add. For this the Mac app has the read-write entitlement for files that the user selects. It only reads them, but with the read-only one the system's file picker returns no file.
 - Vehicle: when the ROS 2 computer runs Autoware, an open-source stack for self-driving cars, a Dashboard can send the car or its simulator a goal, and call its services to start (press and hold) and to stop. The car's own software drives.
 There are no new permissions, no new purchases and no new data collection.
 
@@ -17,9 +17,8 @@ A robot is a Dashboard, in the Dashboards tab (iPhone, iPad and Mac):
 TRYING IT WITHOUT A ROBOT
 Without a ROS 2 computer, Dashboards shows "Try the demo robots": one command, run on a Mac or Linux computer with Docker, starts a simulated mobile robot and robot arm and shows a QR code that connects the device. A demo video is at https://conduit.direct/demo/#demo-video. All sensor and recording features work without a robot.
 
-CONDUIT FOR MAC: ROUTER AND FILES
+CONDUIT FOR MAC: ZENOH ROUTER
 Settings > Zenoh Router has a switch, off by default, that runs a Zenoh router inside the Mac app, so phones and ROS 2 computers on the local network can connect to the Mac (TCP port 7447 by default). This is why the Mac app uses the incoming network connections entitlement.
-File > Open File... reads a Dashboard file the user picks. The app only reads it, but the system's file picker returns no file here with the read-only entitlement, so the app uses the read-write one for user-selected files.
 
 PERMISSIONS
 The camera is used for the camera sensors and live pictures and, with ARKit, for the Device Pose sensor and arm teleoperation (motion tracking). Sensor and robot data go only to the ROS 2 computer or router the user configures.
