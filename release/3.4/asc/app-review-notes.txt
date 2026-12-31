@@ -17,8 +17,9 @@ A robot is a Dashboard, in the Dashboards tab (iPhone, iPad and Mac):
 TRYING IT WITHOUT A ROBOT
 Without a ROS 2 computer, Dashboards shows "Try the demo robots": one command, run on a Mac or Linux computer with Docker, starts a simulated mobile robot and robot arm and shows a QR code that connects the device. A demo video is at https://conduit.direct/demo/#demo-video. All sensor and recording features work without a robot.
 
-CONDUIT FOR MAC: ZENOH ROUTER
+CONDUIT FOR MAC: ROUTER AND FILES
 Settings > Zenoh Router has a switch, off by default, that runs a Zenoh router inside the Mac app, so phones and ROS 2 computers on the local network can connect to the Mac (TCP port 7447 by default). This is why the Mac app uses the incoming network connections entitlement.
+File > Open File... reads a Dashboard file the user picks. The app only reads it, but the system's file picker returns no file here with the read-only entitlement, so the app uses the read-write one for user-selected files.
 
 PERMISSIONS
 The camera is used for the camera sensors and live pictures and, with ARKit, for the Device Pose sensor and arm teleoperation (motion tracking). Sensor and robot data go only to the ROS 2 computer or router the user configures.
