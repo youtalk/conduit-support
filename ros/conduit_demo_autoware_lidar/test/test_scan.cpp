@@ -1,7 +1,7 @@
 // The simulated LiDAR's core, without ROS:
 //
-//   c++ -std=c++17 -Wall -Wextra -Isrc -o /tmp/test_scan \\
-//     test/test_scan.cpp src/scan.cpp src/surface.cpp && /tmp/test_scan
+//   c++ -std=c++17 -Isrc -o /tmp/test_scan test/test_scan.cpp src/scan.cpp src/surface.cpp
+//   /tmp/test_scan
 //
 // Prints what fails; exit 1 when anything does.
 
