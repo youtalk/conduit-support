@@ -146,9 +146,10 @@ Anything else is a tap in **Add to Dashboard**: any topic a panel can show, such
 your LiDARs, and any service as a button. A service that takes values, such as a mode, asks for
 them once, and the button sends them from then on.
 
-The Dashboard from the file has the names of Autoware Core 1.9. With other names its 3D panel
-waits for its markers, a chip shows "—", the flag says that nothing listens to the goal's topic,
-and a button says "Not found".
+The Dashboard from the file has the names of Autoware Core 1.9, and in 3D the points of
+`/perception/obstacle_segmentation/pointcloud` too. With other names its 3D panel waits for its
+markers, a chip shows "—", the flag says that nothing listens to the goal's topic, and a button
+says "Not found".
 
 - **On Humble, and over DDS on Jazzy and Kilted**, those setups do not describe their types.
   Conduit knows the ones Vehicle needs. For the others, and for the car's shape, run the
