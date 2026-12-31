@@ -9,13 +9,14 @@ A Dashboard is made of panels. Each one shows a topic of your robot, or of this 
 one, tap a topic in **Add to Dashboard**: the word at the end of its row says what the tap adds.
 
 From Conduit 3.2 the chips under the search field list one kind at a time: **Pictures**, **Maps**,
-**3D** (Conduit 3.3), **Plots**, **Buttons**, **Diagnostics**, **Log** or **Messages**, each with how many
+**GPS** (Conduit 3.5), **3D** (Conduit 3.3), **Plots**, **Buttons**, **Diagnostics**, **Log** or **Messages**, each with how many
 rows it has. A tap on the picked chip goes back to **All**, which lists everything by name.
 
 | Row | Panel | Topics |
 | --- | --- | --- |
 | **Picture** | A [picture](#pictures) | `sensor_msgs/Image`, `sensor_msgs/CompressedImage` |
 | **Map**, **Scan** | A [map](#maps) with the robot on it | `nav_msgs/OccupancyGrid`, `sensor_msgs/LaserScan` |
+| **GPS** | A [street map](#gps) with the position on it (Conduit 3.5) | `sensor_msgs/NavSatFix` |
 | **3D** | A [3D view](#3d) of clouds and markers (Conduit 3.3) | `sensor_msgs/PointCloud2`, `point_cloud_interfaces/CompressedPointCloud2`, `visualization_msgs/Marker`, `visualization_msgs/MarkerArray` |
 | **Diagnostics** | The [statuses](#diagnostics), worst first | `diagnostic_msgs/DiagnosticArray` |
 | **Log** | The [log](#logs) of the robot's nodes (Conduit 3.2) | `rcl_interfaces/Log`, such as `/rosout` |
@@ -68,6 +69,24 @@ A map draws an `OccupancyGrid`, the robot and its LaserScan. From Conduit 3.2 it
 Nav2 publishes around the map: the plans, the footprint, the costmaps and the localizer's
 particles. You can also tell the robot where it is. See
 [The map panel](panel-map.md).
+
+## GPS
+
+From Conduit 3.5 a `NavSatFix` topic has a panel of its own: the position in the middle of a street
+map, a circle for its accuracy, and the way it went as a line. While a [recording plays](playback.md)
+the line is the way of the whole file.
+
+- **Pinch** to zoom, and **double-tap** to go back to what the map showed at first. The panel keeps its
+  zoom.
+- At the lower right it says how accurate the position is and what corrects it ("±0.6 m · GBAS"). Over
+  the map it says "No position yet" before the first message, and "No fix" over the last position while
+  the receiver has none.
+- The streets are Apple's map and need the internet. Without it the position and the way are drawn all
+  the same. What Apple gets to know is in the [Privacy policy](privacy.md#maps).
+- For a graph of a value of the receiver, such as the altitude, touch and hold the topic's row
+  (right-click on a Mac) and choose **Add as Plot…**.
+
+A Dashboard file with a GPS panel opens in Conduit 3.5 and later.
 
 ## 3D
 

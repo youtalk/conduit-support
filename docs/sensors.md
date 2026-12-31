@@ -55,9 +55,12 @@ A sensor's switch works at any time. Turned on, the sensor joins what runs: it i
 
 ### Pictures and graphs
 
-While a sensor runs, its card shows what it measures. A camera shows a live picture, and LiDAR its point cloud or depth image. IMU, Magnetic Field, Device Pose, Barometer, Illuminance, Proximity, Thermal, Battery and Game Controller show a small graph. GPS and Microphone have neither. Under its name the card says the rate the sensor runs at, such as **30.0 Hz**: in green while the sensor is published or recorded, in grey in a preview. The picture or graph on a card changes only twice a second, to save power. Tap it to see it full screen at the sensor's own rate. In Low Power Mode and on a hot device the cards' pictures pause: tap one to see it full screen.
+While a sensor runs, its card shows what it measures. A camera shows a live picture, and LiDAR its point cloud or depth image. IMU, Magnetic Field, Device Pose, Barometer, Illuminance, Proximity, Thermal, Battery and Game Controller show a small graph. From Conduit 3.5 GPS shows a map and Microphone the level of the sound, so every sensor has a picture of its own. Under its name the card says the rate the sensor runs at, such as **30.0 Hz**: in green while the sensor is published or recorded, in grey in a preview. The picture or graph on a card changes only twice a second, to save power. Tap it to see it full screen at the sensor's own rate. In Low Power Mode and on a hot device the cards' pictures pause: tap one to see it full screen.
 
 These pictures and graphs, and a preview, use none of the free plan's weekly time. Sending a sensor's topics to a subscriber or recording them counts as usual (see [Conduit Plus](plus.md#what-counts-as-use)).
+
+- **GPS** (Conduit 3.5): the position in the middle of a street map, a circle for its accuracy, and the way it went since the picture began. Pinch to zoom, and double-tap to go back. The streets are Apple's map and need the internet; without it the position and the way are drawn all the same.
+- **Microphone** (Conduit 3.5): how loud the sound was over the last 15 seconds, from −60 dB (a quiet room) to 0 dB (the loudest it can record). Conduit does not play the sound.
 
 ### Previewing a sensor
 

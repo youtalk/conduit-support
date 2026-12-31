@@ -38,6 +38,10 @@ When you open a Dashboard that shows topics of your ROS 2 computer or drives a r
 
 Arm teleoperation follows the device's motion from ARKit (Device Pose), which uses the camera. Dashboards (their names, topics, panels and controls) are stored on the device. Robots saved in Conduit 3.0 are kept as Dashboards.
 
+## Maps (Conduit 3.5) {: #maps }
+
+The map on the GPS sensor's card and in a GPS panel is drawn by Apple's MapKit. To draw it, the system asks Apple for the map of the area on screen, which is around the position it shows: the device's while the GPS sensor is on, or that of your robot or of a recording. Apple handles these requests under its [privacy policy](https://www.apple.com/legal/privacy/). Conduit sends the positions to nobody else, and when no such map is on screen, nothing is asked for.
+
 ## Zenoh router of Conduit for Mac (Conduit 3.1)
 
 Conduit for Mac can run a Zenoh router itself. It is off until you turn on **Run a Zenoh router on this Mac** under Settings → **Zenoh Router**. While it runs, the Mac accepts connections from phones and ROS 2 computers on your network (TCP port 7447 unless you change it) and passes ROS 2 messages between them. Anyone on the network can reach the router, so turn it off on networks you do not trust. Conduit does not store the messages it passes and does not send them anywhere else.
