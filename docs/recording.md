@@ -1,11 +1,12 @@
 ---
 title: Recording (MCAP)
-description: Record Conduit's topics to an MCAP file on the device, then open it in Foxglove or replay it with ros2 bag.
+description: Record a robot's topics and the device's sensors to an MCAP file, then play it in a Dashboard, open it in Foxglove or replay it with ros2 bag.
 ---
 
 # Recording (MCAP)
 
-Conduit can write every topic it publishes to an **MCAP** file on the device. Open the file in
+Conduit can write the sensors of the device and, from Conduit 3.5, the topics of the robot that a
+Dashboard shows to one **MCAP** file on the device. [Play it in a Dashboard](playback.md), open it in
 [Foxglove](https://foxglove.dev/) or [Lichtblick](https://github.com/lichtblick-suite/lichtblick),
 or replay it into a ROS 2 graph with `ros2 bag play`.
 
@@ -40,24 +41,55 @@ A recording holds the same messages, with the same stamps, as the live topics, p
 `/tf_static`, so viewers can place point clouds and camera images in 3D. Each file carries the
 message definitions it uses, so it opens without your `.msg` files.
 
+## Record a Dashboard
+
+From Conduit 3.5, **Record** is in the top row of every Dashboard too. A recording that begins there
+has everything that the Dashboard shows of the robot:
+
+| What | Which |
+| --- | --- |
+| The panels' topics | Every topic of a panel on screen, at the rate the robot sends it. A red dot marks each panel that is written |
+| What a panel reads besides | `/tf` and `/tf_static`, the robot's description, a camera's `camera_info`, a costmap's updates |
+| What the controls send | The stick, goals, initial poses and buttons, as Conduit sends them |
+| Service calls and goals | Each call that this device sends, with its answer, and each goal, with its result, its feedback and its status |
+| The sensors that are on | As in a recording that begins in **Sensors** |
+| The Dashboard itself | Its panels and their places, so that another device can show the recording the same way |
+
+- A panel that you add, and another Dashboard that you open, join the same file from that moment.
+  Nothing leaves it before you stop: a Dashboard that you close is recorded on.
+- A topic that is sent once, such as a map, is in the file although it was sent long before.
+- When the connection is lost, the recording goes on, and the robot's topics are written again once
+  Conduit is back online.
+- When the storage is too slow, the oldest waiting messages are left out. The recording's page says how
+  many ("The storage was too slow for 12 messages.").
+
+**Calls of other nodes**: ROS 2 sends the calls of a service only to its client and its server. A node
+publishes them as events when its introspection is on (services from Jazzy, actions from Kilted). Then
+the topic `<service>/_service_event` is in Add to Dashboard when you search for it, and a panel on it
+records the calls. Conduit does not turn introspection on.
+
 ## Find your recordings
 
-Open the **Recordings** tab. Under the card that records, the list shows each recording's file
-name, size and date, with the number of recordings and their total size at the top. Swipe a
-recording to delete it, or touch and hold it (right-click on a Mac) for **Export** and
-**Delete**. The trash button beside the total size deletes every recording, after asking.
+Open the **Recordings** tab. Under the card that records, each recording has the name of the Dashboard
+it began in, or **Sensors**, when it began, how long it is and its size. Tap it to see
+[what is in it and to play it](playback.md). Swipe it to delete it, or touch and hold it
+(right-click on a Mac) for **Export** and **Delete**. The trash button beside the total size deletes
+every recording, after asking.
 
-Files are named `conduit_<yyyy-MM-dd>_<HH-mm-ss>.mcap`, in the device's local time.
+Files are named after the same: `TurtleBot3_2026-11-05_09-30-00.mcap`, or `Sensors_…`, with the
+device's local time. Conduit 3.4 and earlier names them `conduit_<date>_<time>.mcap`.
 
 ## Share a recording
 
-- The share button on a recording opens the share sheet: AirDrop, Files, Mail and so on. On a
+- The share button on a recording's page, and **Export** in its menu, open the share sheet: AirDrop, Files, Mail and so on. On a
   Mac this is the way to get a recording out of Conduit.
 - On iPhone and iPad, the recordings are also in the Files app, under **On My iPhone** (or **On
   My iPad**) → **Conduit** → **Recordings**, and in Finder on a Mac with the iPhone or iPad
   connected.
 
 ## Open a recording
+
+**Conduit**: tap the recording, then **Play**. See [Play a recording](playback.md).
 
 **Foxglove or Lichtblick**: open the `.mcap` file. The file is indexed, so the timeline and
 seeking work right away.
@@ -69,8 +101,21 @@ storage plugin first.
 # Humble only
 sudo apt install ros-humble-rosbag2-storage-mcap
 
-ros2 bag info conduit_2026-11-05_09-30-00.mcap
-ros2 bag play conduit_2026-11-05_09-30-00.mcap
+ros2 bag info Sensors_2026-11-05_09-30-00.mcap
+ros2 bag play Sensors_2026-11-05_09-30-00.mcap
+```
+
+`ros2 bag info` also counts the service calls of a recording (from Jazzy) and its goals (from Kilted).
+`ros2 bag play` leaves them alone unless you ask for them. It then calls the robot's services and
+sends the goals **again**, so mind what the robot does:
+
+```bash
+# Service calls, from Jazzy
+ros2 bag play TurtleBot3_2026-11-05_09-30-00.mcap --publish-service-requests \
+  --service-requests-source client_introspection
+# Goals, from Kilted
+ros2 bag play TurtleBot3_2026-11-05_09-30-00.mcap --send-actions-as-client \
+  --service-requests-source client_introspection
 ```
 
 `audio_common_msgs/AudioData` and `point_cloud_interfaces/CompressedPointCloud2` are not in a

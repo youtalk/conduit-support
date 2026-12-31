@@ -58,6 +58,7 @@ nav:
   - Guides:
       - Sensors and topics: sensors.md
       - Recording (MCAP): recording.md
+      - Play a recording: playback.md
       - On-demand capture: on-demand-capture.md
       - Game controller teleop: teleop.md
   - Dashboards:
