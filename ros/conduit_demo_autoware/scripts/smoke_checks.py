@@ -4,7 +4,8 @@ fails.
 
   python3 smoke_checks.py [<seconds to wait for the start> [<check>...]]
 
-The checks are start, road_users, drive, stop and place, in this order; without names, all.
+The checks are start, road_users, lidar, drive, stop and place, in this order; without
+names, all.
 """
 
 import math
@@ -19,8 +20,9 @@ from autoware_system_msgs.srv import ChangeOperationMode
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 import rclpy
-from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile
 from sensor_msgs.msg import PointCloud2
+from sensor_msgs_py.point_cloud2 import read_points
 from std_msgs.msg import String
 from visualization_msgs.msg import MarkerArray
 
@@ -53,7 +55,11 @@ class Checks:
                 ('route', RouteState, '/api/routing/state', LATCHED),
                 ('car', Odometry, '/localization/kinematic_state', 1),
                 ('objects', PredictedObjects, '/perception/object_recognition/objects', 1),
-                ('trajectory', Trajectory, '/planning/trajectory', 1)):
+                ('trajectory', Trajectory, '/planning/trajectory', 1),
+                ('lidar', PointCloud2, '/sensing/lidar/concatenated/pointcloud',
+                 qos_profile_sensor_data),
+                ('obstacles', PointCloud2, '/perception/obstacle_segmentation/pointcloud',
+                 qos_profile_sensor_data)):
             self.node.create_subscription(kind, topic, self._keep(name), qos)
         self.goal = self.node.create_publisher(
             PoseStamped, '/planning/mission_planning/goal', 1)
@@ -133,6 +139,29 @@ class Checks:
             raise Failed(f'road users at {rate:.1f} Hz moved {moved} m in 6 s')
         return f'{rate:.1f} Hz, moved {min(moved):.0f} to {max(moved):.0f} m in 6 s'
 
+    def lidar(self):
+        """The LiDAR sees the street, and the ground filter leaves the lane empty."""
+        clouds = ('lidar', 'obstacles')
+        self.until('no cloud of the LiDAR, or none without the ground',
+                   lambda: all(name in self.last for name in clouds), 20.0)
+        before = [self.count[name] for name in clouds]
+        self.spin(6.0)
+        rates = [(self.count[name] - seen) / 6.0 for name, seen in zip(clouds, before)]
+        points = [self.last[name].width * self.last[name].height for name in clouds]
+        if min(rates) < 5.0:
+            raise Failed(f'the clouds come at {rates[0]:.1f} and {rates[1]:.1f} Hz')
+        if points[0] < 30000 or not 5000 < points[1] < points[0] / 2:
+            raise Failed(f'{points[0]} points, and {points[1]} without the ground')
+        # The lane before the bumper, in the car's frame: the road, and nothing on it.
+        ahead = []
+        for name in clouds:
+            at = read_points(self.last[name], ('x', 'y'))
+            ahead.append(int(((at['x'] > 6) & (at['x'] < 20) & (abs(at['y']) < 1)).sum()))
+        if ahead[0] < 200 or ahead[1] > ahead[0] / 50:
+            raise Failed(f'the lane ahead has {ahead[0]} points, and {ahead[1]} without the ground')
+        return (f'{points[0]} points at {rates[0]:.1f} Hz, {points[1]} without the ground; '
+                f'the lane ahead {ahead[0]} and {ahead[1]}')
+
     def drive(self):
         x, y, z, yaw = GOAL
         goal = PoseStamped()
@@ -184,7 +213,7 @@ class Checks:
 def main():
     rclpy.init()
     checks = Checks(float(sys.argv[1]) if len(sys.argv) > 1 else 120.0)
-    names = sys.argv[2:] or ('start', 'road_users', 'drive', 'stop', 'place')
+    names = sys.argv[2:] or ('start', 'road_users', 'lidar', 'drive', 'stop', 'place')
     try:
         for check in (getattr(checks, name) for name in names):
             began = time.monotonic()

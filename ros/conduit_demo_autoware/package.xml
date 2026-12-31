@@ -3,7 +3,7 @@
 <package format="3">
   <name>conduit_demo_autoware</name>
   <version>0.1.0</version>
-  <description>The Conduit Autoware demo: Autoware Core's map, planning, control and API with its planning simulator on the sample map, and four road users in the place of perception.</description>
+  <description>The Conduit Autoware demo: Autoware Core's map, planning, control and API with its planning simulator on the sample map, four road users and a simulated LiDAR.</description>
   <maintainer email="yutaka.kondo@youtalk.jp">Yutaka Kondo</maintainer>
   <license>Apache-2.0</license>
 
@@ -14,6 +14,7 @@
   <exec_depend>autoware_core_planning</exec_depend>
   <exec_depend>autoware_core_vehicle</exec_depend>
   <exec_depend>autoware_global_parameter_loader</exec_depend>
+  <exec_depend>autoware_ground_filter</exec_depend>
   <exec_depend>autoware_perception_msgs</exec_depend>
   <exec_depend>autoware_pose_initializer</exec_depend>
   <exec_depend>autoware_sample_sensor_kit_description</exec_depend>
@@ -21,12 +22,12 @@
   <exec_depend>autoware_simple_planning_simulator</exec_depend>
   <exec_depend>autoware_system_msgs</exec_depend>
   <exec_depend>conduit_demo</exec_depend>
+  <exec_depend>conduit_demo_autoware_lidar</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>launch_xml</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>rclpy</exec_depend>
-  <exec_depend>sensor_msgs</exec_depend>
 
   <test_depend>python3-pytest</test_depend>
 

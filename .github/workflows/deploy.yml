@@ -50,6 +50,12 @@ jobs:
         run: |
           pip install pyyaml
           PYTHONPATH=.:../conduit_demo python -m pytest test -v
+      - name: Test conduit_demo_autoware_lidar (pure C++, no ROS)
+        working-directory: ros/conduit_demo_autoware_lidar
+        run: |
+          c++ -std=c++17 -O1 -fsanitize=address,undefined -Wall -Wextra -Wpedantic -Werror -Isrc \
+            -o /tmp/test_scan test/test_scan.cpp src/scan.cpp src/surface.cpp
+          /tmp/test_scan
       - name: Copy the pairing script and the mesh helper into docs/ so MkDocs publishes them
         run: cp pair/pair.sh docs/pair.sh && cp meshes/meshes.py docs/meshes.py
       - run: mkdocs build --strict

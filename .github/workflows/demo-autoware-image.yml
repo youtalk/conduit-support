@@ -18,6 +18,7 @@ on:
     paths:
       - "docker/demo-autoware/**"
       - "ros/conduit_demo_autoware/**"
+      - "ros/conduit_demo_autoware_lidar/**"
       - "ros/conduit_demo/conduit_demo/check_conflicts.py"
       - "ros/conduit_demo/conduit_demo/names.py"
       - "meshes/meshes.py"

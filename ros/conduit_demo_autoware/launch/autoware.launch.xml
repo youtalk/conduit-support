@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Autoware Core driving the sample vehicle in the planning simulator: what
-  autoware_core.launch.xml starts, without sensing, localization, perception and RViz.
-  The simulator says where the car is, and road_users says who else is on the road.
+  autoware_core.launch.xml starts, without localization and RViz. The simulator says where
+  the car is, road_users says who else is on the road, and simulated_lidar what a LiDAR on
+  the car would see of them and of the map. Of perception only the ground filter runs.
   `map` is the directory of the sample map (sample_map).
 -->
 <launch>
@@ -69,6 +70,15 @@
     <param name="map" value="$(var map)"/>
     <param name="road_users" value="$(find-pkg-share conduit_demo_autoware)/config/road_users.yaml"/>
   </node>
+
+  <!-- The LiDAR's cloud, and Autoware's own filter that takes the ground out of it. -->
+  <node pkg="conduit_demo_autoware_lidar" exec="simulated_lidar" output="screen"/>
+  <include file="$(find-pkg-share autoware_ground_filter)/launch/ground_filter.launch.xml">
+    <arg name="vehicle_info_param_file" value="$(var vehicle_config)/vehicle_info.param.yaml"/>
+    <arg name="input/pointcloud" value="/sensing/lidar/concatenated/pointcloud"/>
+    <arg name="output/pointcloud" value="/perception/obstacle_segmentation/pointcloud"/>
+  </include>
+
   <node pkg="conduit_demo_autoware" exec="start" output="screen">
     <param name="x" value="$(var x)"/>
     <param name="y" value="$(var y)"/>

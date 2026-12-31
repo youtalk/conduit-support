@@ -1,7 +1,7 @@
 # Conduit Autoware demo: Autoware Core's map, planning, control and API from the ROS
 # packages, the planning simulator built from its source (it has no package), and four road
-# users of our own in the place of perception, behind their own Zenoh router or on the
-# graph of the router pair.sh starts. No LiDAR, no perception, no GPU. Jazzy only: the
+# users and a simulated LiDAR of our own, behind their own Zenoh router or on the graph of
+# the router pair.sh starts. No localization, no detection, no GPU. Jazzy only: the
 # newest distribution Autoware Core is released for. Built from the repository root
 # (docker/demo-autoware/README.md):
 #   docker build -f docker/demo-autoware/Dockerfile -t conduit-demo-autoware:dev .
@@ -19,6 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-autoware-core-planning \
     ros-jazzy-autoware-core-vehicle \
     ros-jazzy-autoware-global-parameter-loader \
+    ros-jazzy-autoware-ground-filter \
     ros-jazzy-autoware-pose-initializer \
     ros-jazzy-autoware-sample-sensor-kit-description \
     ros-jazzy-autoware-sample-vehicle-description \
@@ -48,8 +49,10 @@ RUN mkdir -p src/simulator \
 # conduit_demo for its name check; its own robots are not in this image.
 COPY ros/conduit_demo src/conduit_demo
 COPY ros/conduit_demo_autoware src/conduit_demo_autoware
+COPY ros/conduit_demo_autoware_lidar src/conduit_demo_autoware_lidar
 RUN . /opt/ros/jazzy/setup.sh \
     && colcon build --event-handlers console_direct- \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release \
     && rm -rf build log
 
 # The mesh helper, as the site serves it.

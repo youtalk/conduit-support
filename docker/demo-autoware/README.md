@@ -1,8 +1,9 @@
 # Conduit Autoware demo image
 
 For maintainers. A car that drives itself, for one command and no car: Autoware Core with
-its planning simulator on the sample map of the Autoware documentation, and four road
-users that share the roads with it. The ROS 2 package is `ros/conduit_demo_autoware`.
+its planning simulator on the sample map of the Autoware documentation, four road users that
+share the roads with it, and a LiDAR that sees them and the map. The ROS 2 packages are
+`ros/conduit_demo_autoware` and `ros/conduit_demo_autoware_lidar`.
 
 | Part | From |
 |---|---|
@@ -10,9 +11,12 @@ users that share the roads with it. The ROS 2 package is `ros/conduit_demo_autow
 | Planning simulator: the car's motion | built into the image from its source at a fixed commit (`SIMULATOR` in the `Dockerfile`), because it has no package |
 | Sample map: 183 lanes and a point cloud of 1.76 million points | downloaded by the container at its first start (16 MB), with the address and the checksum of Autoware's own setup. The image does not carry it |
 | Road users: a pedestrian, a bicycle, a car and a truck | `road_users`, a small node of ours in the place of perception |
+| LiDAR | `simulated_lidar`, a node of ours that looks at the point cloud map from the car's place |
+| The LiDAR's cloud without the ground | `autoware_ground_filter` of Autoware Core, as in a car |
 | The car's shape and the types | the mesh helper (`meshes/meshes.py`), as in the Robots demo |
 
-There is no LiDAR, no localization and no perception: the simulator says where the car is.
+There is no localization and no detection: the simulator says where the car is, and the road
+users say where they are.
 ROS 2 Jazzy only, the newest distribution Autoware Core is released for, on amd64 and arm64.
 
 ## Modes
@@ -67,8 +71,25 @@ pedestrian goes round the four crosswalks of the crossing in the middle. They st
 is on their way and give way to the car, and the car's planner stops for them.
 
 They are published as `/perception/object_recognition/objects`
-(`autoware_perception_msgs/msg/PredictedObjects`) at 10 Hz. The planner also waits for the
-points of other obstacles, `/perception/obstacle_segmentation/pointcloud`, which are none.
+(`autoware_perception_msgs/msg/PredictedObjects`) at 10 Hz.
+
+## The LiDAR
+
+The planning simulator has no sensors, so `simulated_lidar` casts the beams of a LiDAR on
+the car's roof into the sample map's point cloud and at the road users, ten times a second.
+What stands in the way hides what is behind it, as on a road.
+
+| What | Name | Points a turn |
+|---|---|---|
+| The LiDAR's cloud: 64 rings of 1,200 beams, as far as 100 m, in `base_link` | `/sensing/lidar/concatenated/pointcloud` | about 60,000, 1 MB |
+| The same without the ground | `/perception/obstacle_segmentation/pointcloud` | about 20,000, 0.3 MB |
+| The map, sent once | `/map/pointcloud_map` | 1.76 million, 28 MB |
+
+Names, frame and point layout are those of a car with Autoware. The planner reads the
+second one, and with Autoware Core's own parameters its points do not stop the car
+(`check_inside` of `obstacle_stop`): it stops for the road users as objects. The cloud
+between the map's points is a surface of planes, one for each 0.4 m (`src/surface.hpp`). The
+parameters `rings`, `columns`, `farthest` and `rate_hz` of the node change the LiDAR.
 
 ## Local build and checks
 
@@ -82,7 +103,8 @@ bash ros/conduit_demo_autoware/scripts/smoke_autoware.sh conduit-demo-autoware:d
 `smoke_autoware.sh` starts the demo five times (`SMOKE_STARTS`) and looks each time that the
 car stands on the road. Then it drives the car from a second container, as a phone would:
 goal, Autonomous, Stop, clear the route, initial pose. The unit tests run without ROS:
-`PYTHONPATH=.:../conduit_demo python3 -m pytest test` in `ros/conduit_demo_autoware`.
+`PYTHONPATH=.:../conduit_demo python3 -m pytest test` in `ros/conduit_demo_autoware`, and the
+command at the top of `ros/conduit_demo_autoware_lidar/test/test_scan.cpp`.
 
 ## Release
 

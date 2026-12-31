@@ -1,14 +1,12 @@
 """road_users: four road users that go round the sample map, in the place of perception.
 
-The planning simulator moves the car and has no sensors, so nothing perceives and the
-planner would wait for ever. This node publishes what it waits for:
-
-- /perception/object_recognition/objects (autoware_perception_msgs/PredictedObjects,
-  10 Hz): the road users of config/road_users.yaml with their size, class, speed and the
-  way of their next five seconds. They follow lanes of the map and give way to the car
-  (conduit_demo_autoware.traffic), and the car's planner stops behind them.
-- /perception/obstacle_segmentation/pointcloud (sensor_msgs/PointCloud2, 10 Hz): the
-  points of obstacles that are no road user, always none.
+The planning simulator moves the car and sees nobody, so nothing finds objects and the
+planner would wait for ever. This node publishes what it waits for,
+/perception/object_recognition/objects (autoware_perception_msgs/PredictedObjects, 10 Hz):
+the road users of config/road_users.yaml with their size, class, speed and the way of their
+next five seconds. They follow lanes of the map and give way to the car
+(conduit_demo_autoware.traffic), and the car's planner stops behind them. The simulated
+LiDAR (conduit_demo_autoware_lidar) sees them too.
 
 Parameters: `map` (the directory of the map) and `road_users` (the YAML file).
 """
@@ -54,8 +52,6 @@ def main():
     import rclpy
     from rclpy.executors import ExternalShutdownException
     from rclpy.node import Node
-    from rclpy.qos import qos_profile_sensor_data
-    from sensor_msgs.msg import PointCloud2, PointField
 
     def ros_pose(x, y, z, heading):
         pose = Pose()
@@ -73,9 +69,6 @@ def main():
             self._car = ()
             self._objects = self.create_publisher(
                 PredictedObjects, '/perception/object_recognition/objects', 1)
-            self._points = self.create_publisher(
-                PointCloud2, '/perception/obstacle_segmentation/pointcloud',
-                qos_profile_sensor_data)
             self.create_subscription(
                 Odometry, '/localization/kinematic_state', self._on_car, 1)
             self._stepped = self.get_clock().now()
@@ -103,13 +96,6 @@ def main():
             objects.header.frame_id = 'map'
             objects.objects = [self._object(user) for user in self._users]
             self._objects.publish(objects)
-            points = PointCloud2(height=1, point_step=12, is_dense=True)
-            points.header.stamp = now.to_msg()
-            points.header.frame_id = 'base_link'
-            points.fields = [
-                PointField(name=name, offset=4 * index, datatype=PointField.FLOAT32, count=1)
-                for index, name in enumerate('xyz')]
-            self._points.publish(points)
 
         def _object(self, user):
             def body(ahead_s):
