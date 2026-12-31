@@ -22,6 +22,7 @@ CARS WITH AUTOWARE
 
 DASHBOARDS
 • Share a Dashboard as a file, and open one that somebody gave you.
+• On a Mac, Export… saves a Dashboard or a recording where you choose.
 • Take a topic out where you added it, with the red minus on its row.
 • Send navigation goals to a topic, for robots without Nav2.
 

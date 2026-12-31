@@ -5,7 +5,7 @@ NEW IN 3.4
 • Conduit connects by itself. Publish sends the sensors, and Record writes them to a file.
 • Paths, detected objects and navigation goals in 3D.
 • Vehicle controls for a car that runs Autoware.
-• Share a Dashboard as a file.
+• Share a Dashboard, or export it as a file.
 
 DASHBOARDS AND ROUTER
 • Zenoh router built in: turn it on in Settings, and iPhones, iPads and ROS 2 computers on your network connect to this Mac, with no separate router to start. Phones pair with its QR code.
