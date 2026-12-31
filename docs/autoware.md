@@ -30,8 +30,9 @@ in [Connect with a QR code](pair.md). The first start also downloads the
 
 What runs is Autoware Core 1.9 on ROS 2 Jazzy: its map, planning, control and API, with its
 planning simulator in the place of the car. A pedestrian, a bicycle, a car and a truck share the
-roads with it. There is no LiDAR in the simulator, so they come from a small program of the demo,
-not from Autoware's perception.
+roads with it, and a LiDAR on the car's roof sees them and the streets. The LiDAR and the road users
+are small programs of the demo. Autoware's detection, which finds road users in such points, does
+not run.
 
 ## Make the Dashboard
 
@@ -57,8 +58,8 @@ list, and says what your Dashboard has of it.
 
 ### Or add it from a file
 
-The same Dashboard is also a file, with **Local** and **Clear Route** as buttons and the three
-chips in place:
+The same Dashboard is also a file, with **Local** and **Clear Route** as buttons, the three chips
+in place, and [what the LiDAR sees](#see-what-the-lidar-sees) in the 3D panel:
 
 1. On the iPhone, tap [Autoware Core](dashboards/autoware-core.conduitdashboard){: download="Autoware Core.conduitdashboard" }
    and download the file.
@@ -109,6 +110,21 @@ Good to know:
   middle of a lane and drag toward the heading. This one is not moved to the middle for you.
 - To see it from behind again, pick **3D** in the panel's menu.
 
+## See what the LiDAR sees
+
+1. In the 3D panel's menu, pick **Add Topic…**.
+2. Tap `/perception/obstacle_segmentation/pointcloud`. The points appear around the car and move with
+   it: walls, trees and road users.
+
+| Points | Name | Each second over Wi-Fi |
+|---|---|---|
+| Without the ground, as Autoware's planner gets them | `/perception/obstacle_segmentation/pointcloud` | 10 times 20,000 points, about 25 Mbit |
+| All that the LiDAR sees | `/sensing/lidar/concatenated/pointcloud` | 10 times 60,000 points, about 80 Mbit |
+| The map of the streets | `/map/pointcloud_map` | once, 1.76 million points, 28 MB |
+
+Conduit colors the LiDAR's points by the strength of their echo. **Color** in the panel's menu has
+**Height** too, see [Colors of a cloud](panel-3d.md#colors-of-a-cloud).
+
 ## With your own Autoware
 
 **Vehicle** is in the list while a node publishes a topic of the type
@@ -126,9 +142,9 @@ is left out:
 | **Clear Route** | `/api/routing/clear_route` |
 | Mode, route, speed | `/api/operation_mode/state`, `/api/routing/state`, `/localization/kinematic_state` |
 
-Anything else is a tap in **Add to Dashboard**: any topic a panel can show, and any service as a
-button. A service that takes values, such as a mode, asks for them once, and the button sends them
-from then on.
+Anything else is a tap in **Add to Dashboard**: any topic a panel can show, such as the points of
+your LiDARs, and any service as a button. A service that takes values, such as a mode, asks for
+them once, and the button sends them from then on.
 
 The Dashboard from the file has the names of Autoware Core 1.9. With other names its 3D panel
 waits for its markers, a chip shows "—", the flag says that nothing listens to the goal's topic,

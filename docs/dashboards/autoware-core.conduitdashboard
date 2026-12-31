@@ -49,6 +49,11 @@
               "name" : "/perception/object_recognition/objects",
               "origin" : "host",
               "typeName" : "autoware_perception_msgs/msg/PredictedObjects"
+            },
+            {
+              "name" : "/perception/obstacle_segmentation/pointcloud",
+              "origin" : "host",
+              "typeName" : "sensor_msgs/msg/PointCloud2"
             }
           ]
         }
