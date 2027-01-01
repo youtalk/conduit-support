@@ -9,6 +9,7 @@
       {
         "kind" : "scene",
         "scene" : {
+          "color" : "height",
           "goalTopic" : "/planning/mission_planning/goal",
           "namespaces" : {
             "/map/vector_map_marker" : {
@@ -51,7 +52,7 @@
               "typeName" : "autoware_perception_msgs/msg/PredictedObjects"
             },
             {
-              "name" : "/perception/obstacle_segmentation/pointcloud",
+              "name" : "/map/pointcloud_map",
               "origin" : "host",
               "typeName" : "sensor_msgs/msg/PointCloud2"
             }

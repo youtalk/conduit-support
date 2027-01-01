@@ -30,9 +30,8 @@ in [Connect with a QR code](pair.md). The first start also downloads the
 
 What runs is Autoware Core 1.9 on ROS 2 Jazzy: its map, planning, control and API, with its
 planning simulator in the place of the car. A pedestrian, a bicycle, a car and a truck share the
-roads with it, and a LiDAR on the car's roof sees them and the streets. The LiDAR and the road users
-are small programs of the demo. Autoware's detection, which finds road users in such points, does
-not run.
+roads with it. There is no LiDAR in the simulator, so they come from a small program of the demo,
+not from Autoware's perception.
 
 ## Make the Dashboard
 
@@ -59,7 +58,7 @@ list, and says what your Dashboard has of it.
 ### Or add it from a file
 
 The same Dashboard is also a file, with **Local** and **Clear Route** as buttons, the three chips
-in place, and [what the LiDAR sees](#see-what-the-lidar-sees) in the 3D panel:
+in place, and [the streets as points](#see-the-streets-as-points) in the 3D panel:
 
 1. On the iPhone, tap [Autoware Core](dashboards/autoware-core.conduitdashboard){: download="Autoware Core.conduitdashboard" }
    and download the file.
@@ -110,20 +109,15 @@ Good to know:
   middle of a lane and drag toward the heading. This one is not moved to the middle for you.
 - To see it from behind again, pick **3D** in the panel's menu.
 
-## See what the LiDAR sees
+## See the streets as points
+
+The demo's map has a point cloud of its streets: 1.76 million points with houses, trees and the road.
 
 1. In the 3D panel's menu, pick **Topics…**.
-2. Tap `/perception/obstacle_segmentation/pointcloud`, then **Done**. The points are around the car
-   and move with it: walls, trees and road users.
-
-| Points | Name | Each second over Wi-Fi |
-|---|---|---|
-| Without the ground, as Autoware's planner gets them | `/perception/obstacle_segmentation/pointcloud` | 10 times 20,000 points, about 25 Mbit |
-| All that the LiDAR sees | `/sensing/lidar/concatenated/pointcloud` | 10 times 60,000 points, about 80 Mbit |
-| The map of the streets | `/map/pointcloud_map` | once, 1.76 million points, 28 MB |
-
-Conduit colors the LiDAR's points by the strength of their echo. **Color** in the panel's menu has
-**Height** too, see [Colors of a cloud](panel-3d.md#colors-of-a-cloud).
+2. Tap `/map/pointcloud_map`, then **Done**. The cloud comes once. It is 28 MB, which takes a few
+   seconds over Wi-Fi.
+3. In the same menu, set **Color** to **Height**. The road is blue, and the tops of the houses are
+   red. On **Auto** the points have the map's own colors, which are shades of gray.
 
 ## With your own Autoware
 
@@ -146,10 +140,9 @@ Anything else is a tap in **Add to Dashboard**: any topic a panel can show, such
 your LiDARs, and any service as a button. A service that takes values, such as a mode, asks for
 them once, and the button sends them from then on.
 
-The Dashboard from the file has the names of Autoware Core 1.9, and in 3D the points of
-`/perception/obstacle_segmentation/pointcloud` too. With other names its 3D panel waits for its
-markers, a chip shows "—", the flag says that nothing listens to the goal's topic, and a button
-says "Not found".
+The Dashboard from the file has the names of Autoware Core 1.9, and in 3D the points of the map,
+`/map/pointcloud_map`, too. With other names its 3D panel waits for its markers, a chip shows "—",
+the flag says that nothing listens to the goal's topic, and a button says "Not found".
 
 - **On Humble, and over DDS on Jazzy and Kilted**, those setups do not describe their types.
   Conduit knows the ones Vehicle needs. For the others, and for the car's shape, run the
