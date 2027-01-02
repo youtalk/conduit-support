@@ -222,7 +222,7 @@ A phone call or Siri pauses the Microphone. After Siri, the Microphone resumes o
 
 ### Is Conduit free? What is Conduit Plus?
 
-Every feature of Conduit is free for **5 hours of use every week**: every sensor and camera, LiDAR, the game controller, background publishing, recording and sharing recordings, Dashboards and driving robots. **Conduit Plus** (monthly, yearly or a one-time Lifetime purchase) removes the weekly limit; no feature is for Conduit Plus only. Time counts only while a subscriber receives a topic, a recording runs, a Dashboard's controls run on a connected robot, or live data from a ROS 2 host is on screen. The device's own sensor pictures and graphs never count.
+Every feature of Conduit is free for **5 hours of use every week**: every sensor and camera, LiDAR, the game controller, background publishing, recording and sharing recordings, Dashboards and driving robots. **Conduit Plus** (monthly, yearly or a one-time Lifetime purchase) removes the weekly limit; no feature is for Conduit Plus only. Time counts only while a subscriber receives a topic, a recording runs or plays, a Dashboard's controls run on a connected robot, or live data from a ROS 2 host is on screen. The device's own sensor pictures and graphs never count.
 
 If you bought any of the one-time features of Conduit 2 (Back Cameras, LiDAR, Game Controller, Background Mode or Recording Export) before Conduit 3.0, you have Conduit Plus at no charge, for good (**Founder**).
 
@@ -417,13 +417,17 @@ Yes, with Settings → Publishing → **Background Publishing** on: the Micropho
 
 ### How does MCAP recording work?
 
-Tap **Record**, the round red button at the top right of **Sensors** and **Recordings**. While it records, the button is red with the time and is on every screen; tap it to stop. It needs no network and no ROS 2 system. Conduit writes every topic it produces to an `.mcap` file on the device, as the same XCDR v1 bytes it sends to ROS 2. The schemas are embedded in the file, so any MCAP reader (Foxglove, Lichtblick, `ros2 bag play`, the `mcap` CLI) opens it without external `.msg` files.
+Tap **Record**, the round red button at the top right of **Sensors** and **Recordings**. While it records, the button is red with the time and is on every screen; tap it to stop. It needs no network and no ROS 2 system. Conduit writes every topic it produces to an `.mcap` file on the device, as the same XCDR v1 bytes it sends to ROS 2. From Conduit 3.5 a recording that begins in a Dashboard also has the robot's topics that its panels show (see [Record a Dashboard](recording.md#record-a-dashboard)). The schemas are embedded in the file, so any MCAP reader (Foxglove, Lichtblick, `ros2 bag play`, the `mcap` CLI) opens it without external `.msg` files.
 
 Recordings stay on the device; Conduit never uploads them. Open them in the **Recordings** tab, where you can share them through the share sheet (Files, AirDrop, Mail, …) or delete them. On iPhone and iPad they are also in the Files app, under On My iPhone (or On My iPad) → Conduit → Recordings. Recording counts toward the weekly free time on the free plan ([Conduit Plus](plus.md)).
 
 ### Can I record while publishing live to ROS 2?
 
 Yes. Tap **Publish** and **Record**, in any order. Each starts and stops on its own, and the recording stays one file. Recording is a sink on the same publish path, not a separate pipeline — every message you send to ROS 2 is also written to the file.
+
+### Can Conduit play a recording or a rosbag?
+
+Yes, from Conduit 3.5: open **Recordings**, tap a recording and then **Play**, and a Dashboard shows it. MCAP files of `ros2 bag record` open the same way, with **Add a rosbag File…**; a bag in the `.db3` format has to be converted first. See [Play a recording](playback.md).
 
 ### How do I replay an MCAP file?
 

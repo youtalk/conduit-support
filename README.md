@@ -201,7 +201,7 @@ See [Zenoh or DDS](docs/transports.md).
 
 ### MCAP recording
 
-Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: tap **Record** at the top right of the **Sensors** or the **Recordings** tab. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md).
+Record every topic to an **MCAP** file and open it in [Foxglove](https://foxglove.dev/) or replay it with `ros2 bag play`. Recording works without a network: tap **Record** at the top right of the **Sensors** or the **Recordings** tab. The message schemas are written into the file, so it opens without your `.msg` files. See [Recording (MCAP)](docs/recording.md). From Conduit 3.5 a Dashboard also records the robot's topics and plays recordings and rosbags: see [Play a recording](docs/playback.md).
 
 ### Conduit Plus
 
@@ -328,6 +328,7 @@ All of Conduit's ROS 2 work (Zenoh and DDS transports, the CDR codec, the Humble
 - [Platform notes](docs/platform-notes.md): what each device supports
 - [Sensors and topics](docs/sensors.md): every topic, message type, rate and frame
 - [Recording (MCAP)](docs/recording.md): record, open and share MCAP files
+- [Play a recording](docs/playback.md): play a recording or a rosbag in a Dashboard (Conduit 3.5)
 - [On-demand capture](docs/on-demand-capture.md): publish only when subscribed
 - [Game controller teleop](docs/teleop.md): drive a robot with a game controller through `teleop_twist_joy`
 - [Dashboards](docs/dashboards.md): watch a ROS 2 robot and drive it from the same screen

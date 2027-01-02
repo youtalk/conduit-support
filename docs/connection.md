@@ -12,8 +12,9 @@ once you touch them. Being online uses none of the week's free time.
 
 The small tag in the corner of every screen says **Online** or **Offline**: at the top left on an
 iPhone, at the bottom left on an iPad and a Mac, and under the name of an open Dashboard, where it
-says how many panels are live ("4 of 4 live"). A turning ring means that Conduit is looking for the
-host. Tap the tag for the host's address, the reason when it is offline, and these buttons:
+says how many panels are live ("4 of 4 live"). Without a host Conduit goes on looking for it by itself.
+A turning ring says so while sensors publish or a Dashboard with the host's topics is open. Tap the
+tag for the host's address, the reason when it is offline, and these buttons:
 
 - **Disconnect** takes Conduit offline until you tap **Connect** or **Publish**, also after you
   close and open the app. It ends publishing too. A recording goes on.

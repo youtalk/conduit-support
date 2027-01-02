@@ -139,6 +139,10 @@ the Game Controller sensor when both would send Joy on one topic, and Robot arm 
 device's cameras and Illuminance, because ARKit needs them. The answer holds for the Dashboard until
 Conduit goes offline. Cancel takes back controls you have just picked, and otherwise closes the Dashboard.
 
+From Conduit 3.5 the round red button at the top records what the Dashboard shows to a file (see
+[Recording](recording.md#record-a-dashboard)), and a Dashboard also [plays a recording](playback.md),
+a rosbag included, with no robot around.
+
 Leaving or closing the Dashboard stops its controls and cancels a navigation goal that is still
 running. Conduit stays online.
 
@@ -163,6 +167,7 @@ Read what stops the robot, and what does not, before you drive:
 | "Dashboard expects DDS · domain 123 · Jazzy" (or another connection) on a card, in the controls or in Edit | The Dashboard was saved with another connection. **Stop & edit settings** on the card, or **Use the app settings for this Dashboard** in Edit |
 | "Offline" on a panel or in the controls, while Conduit is online | The link to the robot is down; Conduit reconnects by itself. Afterwards, driving needs a fresh touch and HOLD a fresh press |
 | Panels show data, but a button that calls a service says "No response", a goal ends with "Nav2 did not answer the goal" or the arm says "Servo not found" although Servo runs | The robot's nodes run Fast DDS, the default RMW, and Conduit is on DDS: services and actions do not cross between the two. Run the nodes with `rmw_cyclonedds_cpp` or `rmw_zenoh_cpp`: see [Troubleshooting](troubleshooting.md#buttons-goals-and-arm-controls-get-no-answer-fast-dds) |
+| "Not in the recording" on a panel | A [recording plays](playback.md) that does not have the panel's topic. A recording has the topics that the panels showed while it ran |
 | "Could not load" under the cards | These Dashboard files are damaged or were saved by a newer Conduit. They are kept until you delete them |
 
 What a panel says: [Dashboard panels](panels.md#when-something-is-wrong),

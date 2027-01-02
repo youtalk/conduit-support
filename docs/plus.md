@@ -18,7 +18,9 @@ same time:
   count);
 - records an MCAP file, with or without publishing;
 - runs a Dashboard's controls on a connected robot, whether or not the robot moves;
-- shows a live picture or live data from a ROS 2 host: on a Dashboard or in Picture in Picture.
+- shows a live picture or live data from a ROS 2 host: on a Dashboard or in Picture in Picture;
+- [plays a recording](playback.md) (Conduit 3.5). A paused one uses no time, also when you move
+  through it.
 
 Being online uses no time by itself, and neither does the Zenoh router of Conduit for Mac. The
 pictures and graphs of the device's own sensors never count, wherever they are shown: on a
@@ -46,12 +48,12 @@ it in red ("4m left").
 - When the time is used up, Conduit cancels a robot's navigation goal, sends the controls' stop (Joy
   with the enable button released, or zero twists for an arm), closes the recording (the file stays
   complete and indexed), stops publishing, goes offline and shows Conduit Plus. A Dashboard stays
-  open, and its panels and controls say "Offline".
+  open, and its panels and controls say "Offline". A recording that plays pauses.
 - While you hold a robot's controls (the stick, a game controller's deadman button or HOLD), an
   arm is moving to a named pose, or a robot is driving to a navigation goal, Conduit waits until
   you let go or the move or the goal ends, for at most 5 more minutes ("Free time is up. The
   robot is finishing its goal (up to 5 min).").
-- Until the next Monday Conduit stays offline, and **Publish** and **Record** open Conduit Plus
+- Until the next Monday Conduit stays offline, and **Publish**, **Record** and **Play** open Conduit Plus
   instead ("No free time left this week"). When the new week starts, it connects again by itself.
 
 ## Plans
