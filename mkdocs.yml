@@ -71,6 +71,7 @@ nav:
           - Robot arm: robot-arm.md
       - Try it:
           - Demo robots: demo.md
+          - Autoware car: autoware.md
   - Conduit Plus: plus.md
   - Help:
       - FAQ: faq.md
