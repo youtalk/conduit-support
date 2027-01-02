@@ -144,9 +144,13 @@ The Dashboard from the file has the names of Autoware Core 1.9, and in 3D the po
 `/map/pointcloud_map`, too. With other names its 3D panel waits for its markers, a chip shows "—",
 the flag says that nothing listens to the goal's topic, and a button says "Not found".
 
-- **On Humble, and over DDS on Jazzy and Kilted**, those setups do not describe their types.
-  Conduit knows the ones Vehicle needs. For the others, and for the car's shape, run the
-  [mesh helper](robot-shape.md) on the computer with Autoware.
+- **Over DDS**, the `cyclonedds.xml` of Autoware's setup guide keeps all topics on the computer
+  itself (the interface `lo`), and your iPhone finds no car. Name the interface of your network in
+  it, as Autoware describes for
+  [several computers](https://docs.autoware.org/main/installation/additional-settings-for-developers/network-configuration/multiple-computers/).
+- **Types of messages and services**: Conduit knows the ones Vehicle needs. The nodes describe the
+  others, but not on Humble, and over DDS on Jazzy and Kilted not those of services. For these, and
+  for the car's shape, run the [mesh helper](robot-shape.md) on the computer with Autoware.
 - **A large point cloud map over Wi-Fi** may need a longer wait in your Zenoh router, see
   [Troubleshooting](troubleshooting.md).
 
