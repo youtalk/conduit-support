@@ -71,9 +71,12 @@ def main():
                 sys.exit("topic of %s" % entry["uri"])
         if dict((entry["uri"], entry["reason"]) for entry in index["missing"]) != missing:
             sys.exit("missing: %r" % index["missing"])
-        if len(start) != 5 or stop:
+        pictures = dict((entry["uri"], entry["pictures"]) for entry in index["files"] if "pictures" in entry)
+        if pictures != scene.expected_pictures():
+            sys.exit("pictures: %r" % pictures)
+        if len(start) != 6 or stop:
             sys.exit("topics to start and stop: %d, %r" % (len(start), stop))
-        if lines[-1] != "Serving 5 files (3.0 MB) on /conduit/meshes, 6 files not served. Ctrl-C stops.":
+        if lines[-1] != "Serving 6 files (3.0 MB) on /conduit/meshes, 6 files not served. Ctrl-C stops.":
             sys.exit("last line: %r" % lines[-1])
         if json.loads(catalog.index_text()) != index:
             sys.exit("the index text is not the index")

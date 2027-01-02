@@ -54,7 +54,7 @@ for line in \
   "not found: no package no_such_package in this ROS 2 environment" \
   "too large: 64.0 MB (a file can have 64 MB at most)" \
   "not served: it links to a file that is no mesh" \
-  "Serving 5 files (3.0 MB) on /conduit/meshes, 6 files not served." \
+  "Serving 6 files (3.0 MB) on /conduit/meshes, 6 files not served." \
   "B) on /conduit/types. Ctrl-C stops."; do
   if ! grep -qF -- "$line" "$work/helper.log"; then
     echo "meshes.py did not print: $line" >&2

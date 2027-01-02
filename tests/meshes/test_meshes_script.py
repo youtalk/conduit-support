@@ -218,3 +218,5 @@ def test_the_names_on_the_wire(meshes):
     assert meshes.WIRE_VERSION == 1
     assert meshes.NODE_NAME == "conduit_meshes"
     assert meshes.MESH_SUFFIXES == (".stl", ".obj", ".dae", ".mtl")
+    assert meshes.PICTURE_SUFFIXES == (".jpg", ".jpeg", ".png", ".bmp", ".tga", ".tif", ".tiff")
+    assert meshes.MAX_PICTURES == 64

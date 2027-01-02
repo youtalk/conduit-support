@@ -114,9 +114,14 @@ helper runs.
     | `/conduit/meshes/f/…` | `visualization_msgs/msg/MeshFile` | One topic a file, with the file's bytes |
     | `/conduit/types` | `std_msgs/msg/String` | The definitions in JSON: for each type the text of its `.msg` or `.srv` file |
 
-- Besides the definitions it publishes only files that a description names, and the material file (`.mtl`) that an OBJ
-  file names beside itself. Of those it publishes only files that end in `.stl`, `.obj`, `.dae` or
-  `.mtl`, and it holds a link that leads to any other file to the same rule.
+- Besides the definitions it publishes only files that a description names, and what such a mesh
+  file names itself: the material file (`.mtl`) beside an OBJ, and the pictures that lie on a mesh.
+  Of the first two it publishes only files that end in `.stl`, `.obj`, `.dae` or `.mtl`, and it
+  holds a link that leads to any other file to the same rule.
+- A picture is a `.jpg`, `.png`, `.bmp`, `.tga` or `.tif` file that gives a material of a DAE file
+  or of an OBJ its colour. It must lie in the package of the mesh, which is the folder with the
+  `package.xml`; a mesh in no package has the pictures beside it and in the folders below. A mesh
+  can have 64 pictures. A description cannot name a picture.
 - It takes no requests and writes nothing to the robot's disk: it tells ROS 2 to start no log file
   for it, and Python to leave no compiled files.
 - It holds the files in memory while it runs: about their size, and for a moment at the start a
@@ -126,13 +131,17 @@ helper runs.
     The helper sends any `.stl`, `.obj`, `.dae` or `.mtl` file that a description names, and that
     the user who runs it can read, to every device on the ROS 2 network. A description is a topic
     too, and any device on that network can publish one. So every device there can get any file of
-    these four kinds from this computer's disk, not only the robot's meshes, and the definition of
-    any message or service type installed on it. Files of other kinds are never sent. Run the helper only on a network you trust with that.
+    these four kinds from this computer's disk, not only the robot's meshes, the pictures that
+    those meshes name in their own packages, and the definition of any message or service type
+    installed on it. Files of other kinds are never sent. Run the helper only on a network you
+    trust with that.
 
 Conduit fetches the files it does not have, two at a time, and checks each against the SHA-256
 of the index before it keeps it. It reads STL, OBJ and DAE files. It draws the colours of a file's
 materials and vertices, and for a file without colours, such as every STL, the colour of the
-description's material. Textures are not drawn.
+description's material. From Conduit 3.4 on it also draws the pictures (textures) that lie on a
+mesh. A robot that you showed with an earlier version of the helper gets them once you run the
+helper again; until then such a robot is often plain white.
 
 ## Start it with the robot
 
@@ -173,6 +182,8 @@ are missing ("2 files missing"). A link whose file is missing stays a shape or a
 | "not served: only package://, file:// and absolute paths are read" | The address is of another kind, such as `http://` or `model://` |
 | "not served: not an .stl, .obj, .dae or .mtl file" | Conduit reads STL, OBJ and DAE meshes |
 | "not served: it links to a file that is no mesh" | The name is a link to a file of another kind, which the helper never reads |
+| "not served: the mesh names a picture outside its own package" | The mesh file has the picture's place on the computer it was made on, such as `/home/…/paint.png`. Export the mesh again with a relative path, and put the picture into the package |
+| "not served: not a .jpg, .png, .bmp, .tga or .tif picture" | The mesh uses a picture of another kind, such as `.dds`. Save it as `.png` and name that in the mesh file |
 | "not served: it could not be published" | ROS 2 did not take the file's message. The line "Something went wrong and was skipped (…)" that the helper prints first names the error of ROS 2. The other files are served. Start the helper again to try this file once more |
 | "Cannot read /robot_description: it has a document type (<!DOCTYPE …>), which the helper does not read." | The description has a `<!DOCTYPE …>` declaration. The helper refuses every one, because that is where XML can be made to grow without end. Publish the description without it |
 | "No robot_description on this ROS 2 graph yet. Waiting for one." | `robot_state_publisher` is not running, or the helper's `ROS_DOMAIN_ID` or `RMW_IMPLEMENTATION` is not the robot's |

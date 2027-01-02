@@ -19,10 +19,12 @@ on a robot's nodes describe their types themselves; on Humble nothing else does:
     /conduit/types             std_msgs/msg/String: a JSON list of the definitions
 
 It takes no requests and writes nothing. Besides the definitions it publishes
-only files that a description names (and the material files of its OBJ files),
-and of those only .stl, .obj, .dae and .mtl files. A description is a topic that any device on
-the ROS 2 network can publish, so every device there can get any file of these
-four kinds that the helper's user can read: run it on a network you trust.
+only files that a description names, of those only .stl, .obj, .dae and .mtl
+files, and what such a mesh file names itself: an OBJ's material files, and the
+pictures (.jpg, .png, …) that lie on a mesh, out of the mesh's own package. A
+description is a topic that any device on the ROS 2 network can publish, so
+every device there can get any file of these four kinds that the helper's user
+can read, and the pictures of those meshes: run it on a network you trust.
 Of a type's package it publishes the type's .msg or .srv file and nothing else.
 
 Needs Python 3.6 or later and ROS 2 Humble or later (rclpy, ament_index_python,
@@ -72,6 +74,14 @@ WIRE_VERSION = 1
 # (67,108,864 bytes); the margin is for the message around the file.
 MAX_FILE_BYTES = 64000000
 MESH_SUFFIXES = (".stl", ".obj", ".dae", ".mtl")
+# The pictures that lie on a mesh: sent for a mesh file that names them, never for a description.
+PICTURE_SUFFIXES = (".jpg", ".jpeg", ".png", ".bmp", ".tga", ".tif", ".tiff")
+# How many pictures one mesh can have, and how many the whole index names: a name and an address
+# are 1,024 bytes at most each, and Conduit reads an index of up to 4 MiB.
+MAX_PICTURES = 64
+MAX_INDEX_PICTURES = 256
+# How deep the elements of a Collada file may be nested. Its scene is a tree of nodes.
+MAX_COLLADA_DEPTH = 1000
 TYPES_TOPIC = "/conduit/types"
 # The longest definition that is read, in bytes, and how much the list of them holds: a robot with
 # some hundred types has 100 kB of them, and Conduit reads a list of up to 4 MiB.
@@ -126,11 +136,12 @@ fetch. It also publishes the definitions of the message and service types on
 the graph on /conduit/types, so that Conduit can read types it was not built
 with. It runs until it is stopped, takes no requests and writes nothing.
 
-Besides the definitions it publishes only files that a description names, and
-of those only .stl, .obj, .dae and .mtl files of at most 64 MB. Every device on
-the ROS 2 network can read what it publishes, and can publish a description: so every device
-there can get any file of these four kinds that you can read on this computer.
-Run it only on a network you trust with that.
+Besides the definitions it publishes only files that a description names, of
+those only .stl, .obj, .dae and .mtl files of at most 64 MB, and the pictures
+that such a mesh names in its own package. Every device on the ROS 2 network can
+read what it publishes, and can publish a description: so every device there can
+get any file of these four kinds that you can read on this computer, with its
+pictures. Run it only on a network you trust with that.
 
 Options:
   -h, --help            Show this help.
@@ -184,6 +195,8 @@ def problem(reason, detail, size=None):
 
 NO_MESH = "not served: not an .stl, .obj, .dae or .mtl file"
 NOT_PUBLISHED = "not served: it could not be published"
+NO_PICTURE = "not served: not a .jpg, .png, .bmp, .tga or .tif picture"
+PICTURE_OUTSIDE = "not served: the mesh names a picture outside its own package"
 
 
 # ----- Descriptions -----
@@ -380,7 +393,7 @@ def _cannot_be_read(error):
 def real_file(path, suffixes=MESH_SUFFIXES):
     """The file a path leads to, through every link: (real path, None) or (None, problem).
 
-    The real file must be a file and must end like a mesh file too.
+    The real file must be a file and must end like one of its kind too.
     """
     try:
         real = os.path.realpath(path)
@@ -389,7 +402,8 @@ def real_file(path, suffixes=MESH_SUFFIXES):
     except (OSError, ValueError) as error:
         return None, _cannot_be_read(error)
     if not real.lower().endswith(suffixes):
-        return None, problem("unsupported", "not served: it links to a file that is no mesh")
+        kind = "picture" if suffixes is PICTURE_SUFFIXES else "mesh"
+        return None, problem("unsupported", "not served: it links to a file that is no " + kind)
     return real, None
 
 
@@ -478,6 +492,168 @@ def sibling_address(address, name):
     return address[:address.rfind("/") + 1] + name
 
 
+# ----- Pictures -----
+
+def _tidy(name):
+    """A picture's name as Conduit looks it up: with / between the folders and no ./ before them."""
+    name = name.strip(" \t\r\n").replace("\\", "/")
+    while name.startswith("./"):
+        name = name[2:]
+    return name
+
+
+_PERCENT = re.compile(br"%([0-9A-Fa-f]{2})(?=.)", re.DOTALL)
+
+
+def _collada_name(text):
+    """The file an <init_from> names, as the library that Conduit reads meshes with decodes it."""
+    name = text.strip(" \t\r\n")
+    if name.startswith("file://"):
+        name = name[len("file://"):]
+    name = _PERCENT.sub(lambda match: bytes((int(match.group(1), 16),)), name.encode("utf-8", "surrogatepass"))
+    try:
+        return _tidy(name.decode("utf-8"))
+    except UnicodeDecodeError:
+        return ""
+
+
+def collada_pictures(data):
+    """The names of the pictures that a Collada file's materials have as their colour, each once.
+
+    A material's effect says <diffuse><texture texture="…"/>: that is a
+    parameter of the effect, which leads over others to an image of the file.
+    Other pictures, such as normal maps, are not named here: Conduit does not
+    draw them. A file that cannot be read has none.
+    """
+    names = []  # of the open elements
+    images = {}  # an image's id: its file's name
+    effects = []  # (the parameters of an effect and what they lead to, what its colours name)
+    sid = [""]  # of the parameter that is read
+    image = [""]
+    words = []
+
+    def start(tag, attributes):
+        name = tag.rsplit(":", 1)[-1]
+        parent = names[-1] if names else ""
+        names.append(name)
+        if len(names) > MAX_COLLADA_DEPTH:
+            raise ValueError("nested too deep")
+        if name == "image":
+            image[0] = attributes.get("id", "")
+        elif name == "effect":
+            effects.append(({}, []))
+        elif name == "newparam":
+            sid[0] = attributes.get("sid", "")
+        elif name == "texture" and parent == "diffuse" and effects:
+            effects[-1][1].append(attributes.get("texture", ""))
+        elif name == "instance_image" and parent == "sampler2D" and effects:  # Collada 1.5
+            effects[-1][0][sid[0]] = attributes.get("url", "").lstrip("#")
+        elif (name, parent) in _COLLADA_TEXTS:
+            del words[:]
+            parser.CharacterDataHandler = words.append
+
+    def end(_):
+        name = names.pop()
+        where = _COLLADA_TEXTS.get((name, names[-1] if names else ""))
+        if where is None:
+            return
+        parser.CharacterDataHandler = None
+        text = "".join(words)
+        if where == "image":
+            if text.strip():
+                images[image[0]] = _collada_name(text)
+        elif effects:
+            effects[-1][0][sid[0]] = text.strip()
+
+    def doctype(*_):
+        raise ValueError("a document type")
+
+    parser = expat.ParserCreate()
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.StartDoctypeDeclHandler = doctype
+    try:
+        parser.Parse(data, True)
+    except (expat.ExpatError, ValueError):
+        return []
+    found = []
+    for parameters, colours in effects:
+        for name in colours:
+            for _ in range(len(parameters)):
+                name = parameters.get(name, name)
+            picture = images.get(name, "")
+            if picture and picture not in found:
+                found.append(picture)
+    return found
+
+
+# The elements whose text is read, each with the element around it, and what the text names.
+_COLLADA_TEXTS = {
+    ("init_from", "image"): "image",
+    ("ref", "init_from"): "image",  # Collada 1.5
+    ("init_from", "surface"): "parameter",
+    ("source", "sampler2D"): "parameter",
+}
+_MAP_KD = re.compile(br"^[ \t]*map_Kd[ \t]+([^\r\n]+)", re.MULTILINE | re.IGNORECASE)
+# What may stand before the file's name in such a line, and how many words each takes with it.
+_MAP_OPTIONS = {
+    "-blendu": 1, "-blendv": 1, "-boost": 1, "-texres": 1, "-clamp": 1, "-bm": 1, "-imfchan": 1, "-type": 1,
+    "-mm": 2, "-o": 3, "-s": 3, "-t": 3,
+}
+
+
+def material_pictures(mtl):
+    """The names of the pictures that a material file's map_Kd lines give, as written, each once."""
+    found = []
+    for match in _MAP_KD.finditer(mtl):
+        try:
+            rest = match.group(1).decode("utf-8").strip()
+        except UnicodeDecodeError:
+            continue
+        while rest.startswith("-"):
+            count = 1 + _MAP_OPTIONS.get(rest.split(None, 1)[0].lower(), 0)
+            rest = "".join(rest.split(None, count)[count:])
+        if rest and rest not in found:
+            found.append(rest)
+    return found
+
+
+def package_folder(mesh_path):
+    """The folder that the pictures of a mesh may lie in: its package's (package.xml), or the mesh's own."""
+    own = folder = os.path.dirname(mesh_path)
+    while not os.path.isfile(os.path.join(folder, "package.xml")):
+        above = os.path.dirname(folder)
+        if above == folder:
+            return own
+        folder = above
+    return folder
+
+
+def picture_path(mesh_path, name):
+    """The file a mesh's picture name means: (path, None) or (None, problem).
+
+    It is named from the mesh's folder, with or without "..", never leaves the
+    mesh's package, and ends like a picture.
+    """
+    if not name.lower().endswith(PICTURE_SUFFIXES) or any(c < " " or c == "\x7f" for c in name):
+        return None, problem("unsupported", NO_PICTURE)
+    path = os.path.normpath(os.path.join(os.path.dirname(mesh_path), name))
+    root = os.path.normpath(package_folder(mesh_path))
+    if name.startswith("/") or not path.startswith(root.rstrip("/") + "/"):
+        return None, problem("unsupported", PICTURE_OUTSIDE)
+    return path, None
+
+
+def picture_address(address, name):
+    """A picture's address: its mesh's, with the way from the mesh to the picture."""
+    folder = address[:address.rfind("/")]
+    steps = os.path.normpath(name).split("/")
+    while steps[0] == "..":
+        folder = folder[:folder.rfind("/")]
+        del steps[0]
+    return folder + "/" + "/".join(steps)
+
+
 def file_topic(sha256):
     return FILE_TOPIC_PREFIX + sha256[:16]
 
@@ -485,7 +661,8 @@ def file_topic(sha256):
 # ----- What is served -----
 
 class Catalog:
-    """An entry for every address the descriptions name, and for the material files of their OBJs.
+    """An entry for every address the descriptions name, for the material files of their OBJs and
+    for the pictures of their meshes.
 
     A served entry has uri, sha256, bytes, topic, filename and real (the file's
     real path); one that is not served has uri, reason, detail and, when it is
@@ -507,14 +684,16 @@ class Catalog:
 
         The addresses are taken in the order of their text, each once, while
         the index has room: an address with the material files of its OBJ that
-        finds none is left out, and so is an address that is too long. A file is
-        read once, however many addresses lead to it.
+        finds none is left out, and so is an address that is too long. The
+        pictures come after all of them, so that no mesh is left out for a
+        picture. A file is read once, however many addresses lead to it.
 
         Returns the file topics to start, as (topic, filename, data), and the
         topics to stop, both sorted by topic.
         """
         entries = {}
         read = {}
+        pictures = {}  # the entries of the pictures that are looked up now
         real = dict(self._real)
         for address in sorted(set(addresses)):
             if address in entries or too_long(address):
@@ -522,8 +701,12 @@ class Catalog:
             if len(entries) >= self._room:
                 break
             found = self._entries.get(address)
-            if found is not None and any(uri not in self._entries for uri in found.get("materials", ())):
-                found = None  # a material file of this OBJ was forgotten (keep): it is looked up again
+            if found is not None and (found.get("is_picture") or any(
+                    uri not in self._entries
+                    for uri in found.get("materials", []) + list(found.get("pictures", {}).values()))):
+                # A material file or a picture of this mesh was forgotten (keep) or had no room: it is
+                # looked up again. A picture is never sent because a description names it.
+                found = None
             fresh = [] if found else self._read(address, real)
             if found is None:
                 found = fresh[0][0]
@@ -540,8 +723,17 @@ class Catalog:
                 continue  # no room for the OBJ with its material files: a smaller one may still fit
             entries.update(group)
             for entry, data in fresh:
+                if entry.get("is_picture"):
+                    pictures.setdefault(entry["uri"], entry)
                 if data is not None:
                     read.setdefault(entry["topic"], (entry["filename"], data))
+        for address in sorted(entries):
+            for uri in sorted(entries[address].get("pictures", {}).values()):
+                picture = pictures.get(uri) or self._entries.get(uri)
+                if picture is None or "topic" in entries.get(uri, {}):
+                    continue
+                if uri in entries or len(entries) < self._room:
+                    entries[uri] = picture
         # The topics follow the entries: a file that was read and is no entry starts no topic.
         used = {entry["topic"] for entry in entries.values() if "topic" in entry}
         # Built before anything is kept: whatever goes wrong up to here leaves the catalog as it was.
@@ -571,7 +763,8 @@ class Catalog:
         return lost
 
     def _read(self, address, real):
-        """The entry of an address and of an OBJ's material files, each with its bytes: [(entry, data)].
+        """The entries of an address, of an OBJ's material files and of a mesh's pictures, each with
+        its bytes: [(entry, data)].
 
         `real` holds what is known of the files read so far, by real path. A
         file that is in it is not read again, and its entry comes without bytes:
@@ -584,10 +777,13 @@ class Catalog:
         if trouble is not None:
             return [(dict(trouble, uri=address), None)]
         result = [(entry, data)]
+        pictures = []
+        if path.lower().endswith(".dae"):
+            pictures = self._named(entry["real"], data, real, collada_pictures)
         if path.lower().endswith(".obj"):
             entry["materials"] = []
             entry["material_notes"] = []
-            for candidates in self._material_names(entry["real"], data, real):
+            for candidates in self._named(entry["real"], data, real, material_names):
                 served = False
                 for name in candidates:
                     uri = sibling_address(address, name)
@@ -597,11 +793,44 @@ class Catalog:
                     if trouble is None and uri not in entry["materials"] and uri != address:
                         entry["materials"].append(uri)
                         result.append((found, content))
+                        # Conduit's names begin with the material file's folder, as the OBJ writes it.
+                        folder = name[:name.rfind("/") + 1]
+                        pictures += [_tidy(folder + picture) for picture in self._named(
+                            found["real"], content, real, material_pictures)]
                     served = served or trouble is None
                     if served and name == candidates[0]:
                         break  # the whole line is one file's name: its words are not files
                 if not served:
                     entry["material_notes"].append(candidates[0])
+        return result + self._pictures(entry, path, sorted(set(pictures)), real)
+
+    def _pictures(self, entry, path, names, real):
+        """The entries of the pictures that the mesh at a path names, each with its bytes.
+
+        Notes in the mesh's entry which name has which address ("pictures"), and why the others
+        are not served ("picture_notes").
+        """
+        result = []
+        if not names:
+            return result
+        entry["pictures"] = {}
+        entry["picture_notes"] = []
+        for name in names[:MAX_PICTURES]:
+            where, trouble = picture_path(path, name)
+            uri = None if trouble else picture_address(entry["uri"], name)
+            if uri is not None and (too_long(uri) or too_long(name)):
+                trouble = problem("unsupported", "not served: its address is too long")
+            if trouble is None:
+                found, data, trouble = self._file(uri, where, PICTURE_SUFFIXES, real)
+            if trouble is None:
+                found["is_picture"] = True
+                entry["pictures"][name] = uri
+                result.append((found, data))
+            else:
+                entry["picture_notes"].append((name, trouble["detail"]))
+        for name in names[MAX_PICTURES:MAX_PICTURES + 1]:  # one line for all of them
+            entry["picture_notes"].append((name, "left out, with all after it: a mesh can have {} pictures".format(
+                MAX_PICTURES)))
         return result
 
     def _file(self, address, path, suffixes, real):
@@ -625,15 +854,15 @@ class Catalog:
         }
         return entry, data, None
 
-    def _material_names(self, where, data, real):
-        """The material lines of the OBJ at a real path, read out of its bytes once."""
+    def _named(self, where, data, real, names_in):
+        """What the file at a real path names, read out of its bytes once: `names_in` them."""
         facts = real[where]
-        if "mtllib" not in facts:
+        if names_in not in facts:
             if data is None:
-                # The file was read under a name that is no OBJ's: once more, for its lines.
+                # The file was read under a name of another kind: once more, for what it names.
                 data = read_file(where, self._limit)[0] or b""
-            facts["mtllib"] = material_names(data)
-        return facts["mtllib"]
+            facts[names_in] = names_in(data)
+        return facts[names_in]
 
     def entry(self, address):
         return self._entries[address]
@@ -643,13 +872,23 @@ class Catalog:
         return self._entries.get(address)
 
     def index(self):
-        """The index as Conduit reads it: version, files and missing, both sorted by address."""
+        """The index as Conduit reads it: version, files and missing, both sorted by address.
+
+        A mesh with pictures has their addresses by the names it uses ("pictures").
+        """
         files = []
         missing = []
+        named = 0
         for uri in sorted(self._entries):
             entry = self._entries[uri]
             if "topic" in entry:
                 files.append({key: entry[key] for key in ("uri", "sha256", "bytes", "topic")})
+                pictures = {
+                    name: picture for name, picture in entry.get("pictures", {}).items()
+                    if "topic" in self._entries.get(picture, {})}
+                if pictures and named + len(pictures) <= MAX_INDEX_PICTURES:
+                    files[-1]["pictures"] = pictures
+                    named += len(pictures)
             else:
                 missing.append({key: entry[key] for key in ("uri", "reason", "bytes") if key in entry})
         return {"version": WIRE_VERSION, "files": files, "missing": missing}
@@ -701,6 +940,14 @@ def description_lines(catalog, topic, name, addresses, long=0, more=0, lost=()):
                 row(uri, None, NOT_PUBLISHED)
         for note in entry.get("material_notes", ()):
             row(sibling_address(address, note), None, "not served: no such .mtl file beside the OBJ")
+        for uri in sorted(set(entry.get("pictures", {}).values())):
+            picture = catalog.find(uri)
+            if picture is not None and "topic" in picture:
+                row(uri, size_text(picture["bytes"]), None)
+            else:
+                row(uri, None, NOT_PUBLISHED if uri in lost else "left out: the index has no room for it")
+        for note, detail in entry.get("picture_notes", ()):
+            row(sibling_address(address, note), None, detail)
     lines = [heading]
     if rows:
         width = max(len(row[0]) for row in rows)

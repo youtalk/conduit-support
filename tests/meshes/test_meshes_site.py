@@ -30,9 +30,13 @@ def test_the_page_and_the_help_say_which_files_anyone_on_the_network_can_get(mes
         "who runs it can read, to every device on the ROS 2 network."
     ) in page
     assert "any device on that network can publish one" in page
+    assert "the pictures that those meshes name in their own packages" in page
+    assert "A description cannot name a picture." in page
     assert "Files of other kinds are never sent." in page
     usage = " ".join(meshes.USAGE.split())
-    assert "every device there can get any file of these four kinds that you can read on this computer" in usage
+    assert (
+        "every device there can get any file of these four kinds that you can read on this computer, with its pictures"
+    ) in usage
     assert "Run it only on a network you trust with that." in usage
 
 

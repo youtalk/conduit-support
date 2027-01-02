@@ -79,6 +79,9 @@ class Reader(object):
                 sys.exit("bytes belongs to too_large only: %r" % entry)
             if entry["reason"] == "too_large" and entry["bytes"] != 64000001:
                 sys.exit("too_large bytes: %r" % entry)
+        pictures = dict((entry["uri"], entry["pictures"]) for entry in index["files"] if "pictures" in entry)
+        if pictures != scene.expected_pictures():
+            sys.exit("pictures: %r" % pictures)
         total = 0
         for entry in index["files"]:
             path = files[entry["uri"]]

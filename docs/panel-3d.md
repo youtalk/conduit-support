@@ -122,7 +122,8 @@ curl -fsSL https://conduit.direct/meshes.py | python3 -
 ```
 
 **Show the Robot's Shape…** in the panel's menu has the command to copy. Conduit keeps the files, so
-you run it again only when the robot changes. See
+you run it again only when the robot changes. From Conduit 3.4 on a mesh has its pictures (textures)
+too: for a robot you showed before, run the command once more. See
 [Show the robot's shape](https://conduit.direct/robot-shape/).
 
 ## Markers
