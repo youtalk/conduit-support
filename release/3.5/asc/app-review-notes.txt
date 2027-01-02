@@ -1,0 +1,28 @@
+Conduit is a developer tool for ROS 2, the robotics framework. It needs a ROS 2 computer on the same network; there is no account and no server.
+
+NEW IN 3.5
+- Record is in every Dashboard. After a tap on it, the topics that the Dashboard shows, the calls that the user makes from it and the sensors that are on are written to one file on the device. Nothing is uploaded.
+- Recordings can be played back. Tap a recording in the Recordings tab, then "Play in ...": its Dashboard shows it, with a playback bar. Meanwhile the app is not connected to the ROS 2 computer, and nothing is sent.
+- The app opens MCAP files (.mcap) of other ROS 2 tools, as a viewer: "Add a rosbag File..." in Recordings, or from Files and AirDrop. They are read as data where they are.
+- The card of the GPS sensor and a new GPS panel show a position on Apple's map (MapKit). The location is used as before, only while the user has GPS on. The card of the microphone shows the level of the sound and plays none.
+There are no new permissions, no new purchases and no new data collection.
+
+DASHBOARDS
+A robot is a Dashboard, in the Dashboards tab (iPhone, iPad and Mac):
+- A Dashboard is a grid of panels, each showing topics of the ROS 2 network: a picture, a map, a GPS position, a 3D view, a plot, a log, a message, diagnostics, or buttons. Each button calls one service of the user's own robot, or sends one message to it, when the user presses it. "New Dashboard" opens the robot's topic list; + adds a panel.
+- Mobile robot: the user drives with an on-screen stick, a game controller or a keyboard. Conduit sends standard ROS 2 joystick messages, from the user's first touch on; the robot's own software turns them into motion. On the map or in 3D the user can set a navigation goal.
+- Robot arm (iPhone and iPad): while the user holds the on-screen HOLD button, Conduit converts the device's motion (ARKit world tracking) into velocity commands for MoveIt Servo. On a Mac an arm Dashboard only watches.
+- Releasing the stick or HOLD stops the commands. The app tells users that Conduit is not an emergency stop and that the robot's own stop must stay within reach.
+
+TRYING IT WITHOUT A ROBOT
+Without a ROS 2 computer, Dashboards shows "Try the demo robots": one command, run on a Mac or Linux computer with Docker, starts a simulated mobile robot and robot arm and shows a QR code that connects the device. A demo video is at https://conduit.direct/demo/#demo-video. All sensor features, recording and playback work without a robot: turn on some sensors, tap Record, stop it, tap Play on the recording's page, and add its topics to a Dashboard.
+
+CONDUIT FOR MAC: ZENOH ROUTER
+Settings > Zenoh Router has a switch, off by default, that runs a Zenoh router inside the Mac app, so phones and ROS 2 computers on the local network can connect to the Mac (TCP port 7447 by default). This is why the Mac app uses the incoming network connections entitlement.
+
+PERMISSIONS
+The camera is used for the camera sensors and live pictures and, with ARKit, for the Device Pose sensor and arm teleoperation (motion tracking). Sensor and robot data go only to the ROS 2 computer or router the user configures.
+
+CONDUIT PLUS (SAME PRODUCTS AS 3.0)
+- Every feature is free for 5 hours of use each week on each device. Time counts only while a ROS 2 subscriber receives Conduit's data, a recording runs or plays, a Dashboard's controls run on a connected robot, or live data from the ROS 2 computer is on screen. Being connected alone does not count. The week starts on Monday at 00:00 local time.
+- Conduit Plus (Monthly, Yearly or Lifetime) removes the limit and can be bought with a sandbox account to test it. Restore Purchases is on the paywall and in Settings > Conduit Plus.

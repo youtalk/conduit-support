@@ -1,0 +1,23 @@
+Conduit 3.5 records what your robot does and plays it back in the same Dashboard, a rosbag included.
+
+RECORD YOUR ROBOT
+• Record is in every Dashboard. The file has the topics its panels show, what its controls send, and this device's sensors that are on.
+• Service calls and action goals are recorded with their answers, and so are the calls of other nodes where their introspection is on.
+• A recording is an MCAP file with the definitions of its types. It opens in Foxglove and Lichtblick, and ros2 bag play replays it.
+
+PLAY IT BACK
+• Tap a recording to see what is in it, check the topics you want, and play it in its Dashboard. No robot has to be there.
+• The playback bar moves through the time, at 0.5x to 5x. Drag it to where it covers nothing.
+• Plots show the whole recording. Tap one to go to that time.
+• When the recording comes to a service call or a goal, the bar says what was sent and how it went. Calls lists them all.
+• Send someone a recording: it carries its Dashboard along.
+
+ROSBAGS
+• Open the MCAP files of ros2 bag record, from Humble to Rolling. They stay where they are, on a USB drive too.
+
+SENSORS
+• GPS shows your position and your way on a map, and Microphone shows how loud it is. Now every sensor has a picture.
+• A new GPS panel shows your robot's NavSatFix topic on a street map.
+
+FREE TIME
+• Conduit is free for 5 hours of use a week, and playing a recording counts too. A paused one does not.
