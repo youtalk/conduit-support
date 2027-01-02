@@ -37,7 +37,8 @@ The glass bar at the lower edge of the Dashboard has the controls:
 | The line with the knob | Drag the knob to go to another time |
 | **Back 10 seconds**, **Ahead 10 seconds** | Jump by 10 seconds |
 | **Play**, **Pause** | At the end of the recording it pauses. Play then starts from the beginning |
-| The speed | 0.5×, 1×, 2× or 5×, and **Loop**, which begins again at the end |
+| **Loop** | Plays the recording again from its beginning each time it ends. On a blue circle it is on |
+| The speed | 0.5×, 1×, 2× or 5× |
 
 - Drag the bar's glass to move the bar away from what it covers: up and down on an iPhone, anywhere in
   the Dashboard on an iPad and a Mac. It stays there for the next recording too.
@@ -56,7 +57,7 @@ value there. Tap the plot, or drag along it, to go to another time. Pinch to see
 
 The marks over the bar's line are the recording's service calls and goals: green for a goal that
 succeeded, orange for one that was canceled, red for what was refused or failed, and grey for the
-rest. When the recording comes to one, the bar grows by a line for a few seconds and says what was
+rest. When the recording comes to one, the bar grows for a few seconds and says what was
 sent and how it went ("Goal · pose x 2.10, y 0.40 in map", "Result after 1:24").
 
 Tap that line, or choose **Calls** in the Dashboard's options menu (**…**), for the list of all calls.
